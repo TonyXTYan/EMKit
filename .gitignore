@@ -3,6 +3,10 @@
 .vscode/
 .idea/
 
+# Local dependencies and caches
+node_modules/
+__pycache__/
+
 # Agents' local files
 .claude/worktrees/
 .claude/settings.local.json

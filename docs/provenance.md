@@ -1,0 +1,76 @@
+# Sources and reproducible comparisons
+
+The implementations are local ES modules. EMKit can run independently of both source
+kits. The adapted code, tests and data retain Tony Yan's 2026 copyright under the
+[MIT licence](../LICENSE). The original [QMKit licence][qm-licence] and
+[GRKit licence][gr-licence] are at the revisions used here.
+
+## From QMKit at [f33b0c1][qm]
+
+- [Polarisation](polarisation.md) adapts the classical part of
+  [polarisers.js][polarisers] and the [analyser checks][analyser].
+  [QMKit's Lean proofs][lean] relate the field and Stokes formulas over the reals.
+  EMKit adds a direct Jones-to-Stokes conversion and avoids subtracting nearly equal
+  powers at extinction. Propagate a known complex field with `through` to keep phase.
+  Photon sampling and the interactive bench stay in QMKit.
+- [Crystals](crystals.md) adapts [crystals.js][crystals], [crystal tests][crystal-tests],
+  [laser tests][laser-tests] and the classical rows of [the reference data][data].
+  These cover material fits, wave surfaces, three-wave phase matching and power conversion.
+  Pair creation, spectra, entanglement and detection statistics stay in QMKit.
+- EMKit uses the principal indices directly for axial KTP wave numbers and chooses the
+  grating order at the **requested frequencies**. QMKit's `Cut.mismatch` chooses the
+  order at equal signal and idler frequencies. In type-II KTP at 25 °C, pump 0.5 µm,
+  signal 1.5 µm and idler 0.75 µm, the required sign is −1. Assuming equal frequencies
+  gives +1 and leaves about −0.361 rad/µm mismatch for a 34.803 µm period. The
+  [regression test](../tests/crystals.test.mjs) checks the result against the principal
+  indices. EMKit also bounds integration work and retains the accumulated phase in
+  the weak-focusing limit.
+
+## From GRKit at [0a15a86][gr]
+
+[Maxwell](maxwell.md) follows the [Kerr–Newman geometry][geometry] and
+[electrovacuum calculation][electrovac]. The JavaScript code differentiates the
+four-potential analytically, and exposes the exterior derivative and stress calculation
+separately for other fields and metrics. The [Rust reference](../oracle/grkit/README.md)
+uses GRKit dual numbers to obtain the field and computes curvature from the geometry.
+The test compares 8πT with that independent Ricci tensor. The spacetime integrator and
+renderer stay in GRKit.
+
+## Reproduction
+
+`npm test` uses local fixtures and independent calculations. `npm run example` checks
+the connection between all three modules. For the optional comparisons, pass a QMKit
+repository containing the pinned commit and a clean GRKit checkout at its pinned
+commit with the SRKit submodule initialised.
+
+```sh
+node oracle/qmkit.mjs ../QMKit
+python3 oracle/grkit/generate.py ../GRKit --check
+```
+
+The [QMKit comparison](../oracle/qmkit.mjs) reads and executes its two original modules
+from the pinned Git objects. The 667 shared values include mixed and pure optical
+trains, propagation, phase matching and second-harmonic power. On Node 24.22.3
+the maximum |EMKit − QMKit| / max(1, |QMKit|) was 3.83 × 10⁻¹⁴ rounded up,
+against a tolerance of 2 × 10⁻¹². This measures agreement on common cases.
+The independent checks and their tolerances are in the three module guides.
+
+The GRKit command rebuilds the [eight reference events](../tests/reference/grkit.json)
+in a temporary directory and compares the bytes. See the [generator notes](../oracle/grkit/README.md)
+for toolchain details. To update a port, review changes in the source equations, units
+and tests, then update the pinned links, comparison scripts and any affected fixtures
+together. Record any intentional differences here.
+
+[qm]: https://github.com/TonyXTYan/QMKit/tree/f33b0c1b81ca7e1accac5d2112fbfa56886a59ac
+[qm-licence]: https://github.com/TonyXTYan/QMKit/blob/f33b0c1b81ca7e1accac5d2112fbfa56886a59ac/LICENSE
+[polarisers]: https://github.com/TonyXTYan/QMKit/blob/f33b0c1b81ca7e1accac5d2112fbfa56886a59ac/demos/parts/polarisers.js
+[analyser]: https://github.com/TonyXTYan/QMKit/blob/f33b0c1b81ca7e1accac5d2112fbfa56886a59ac/tests/js/demos/polarisers.test.mjs
+[lean]: https://github.com/TonyXTYan/QMKit/blob/f33b0c1b81ca7e1accac5d2112fbfa56886a59ac/lean/QMKitChecks/Polarisers.lean
+[crystals]: https://github.com/TonyXTYan/QMKit/blob/f33b0c1b81ca7e1accac5d2112fbfa56886a59ac/js/crystals.js
+[crystal-tests]: https://github.com/TonyXTYan/QMKit/blob/f33b0c1b81ca7e1accac5d2112fbfa56886a59ac/tests/js/crystals.test.mjs
+[laser-tests]: https://github.com/TonyXTYan/QMKit/blob/f33b0c1b81ca7e1accac5d2112fbfa56886a59ac/tests/js/demos/laser-doubling.test.mjs
+[data]: https://github.com/TonyXTYan/QMKit/blob/f33b0c1b81ca7e1accac5d2112fbfa56886a59ac/tests/reference/crystals.json
+[gr]: https://github.com/TonyXTYan/GRKit/tree/0a15a86d0ecf77301ef9a296c563d43b3a299236
+[gr-licence]: https://github.com/TonyXTYan/GRKit/blob/0a15a86d0ecf77301ef9a296c563d43b3a299236/LICENSE
+[geometry]: https://github.com/TonyXTYan/GRKit/blob/0a15a86d0ecf77301ef9a296c563d43b3a299236/crates/grkit-metric/src/kerr_newman.rs
+[electrovac]: https://github.com/TonyXTYan/GRKit/blob/0a15a86d0ecf77301ef9a296c563d43b3a299236/crates/grkit-metric/tests/metric_algebra.rs#L164-L254
