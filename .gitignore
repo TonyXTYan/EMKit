@@ -6,6 +6,7 @@
 # Local dependencies and caches
 node_modules/
 __pycache__/
+/dist/
 
 # Agents' local files
 .claude/worktrees/

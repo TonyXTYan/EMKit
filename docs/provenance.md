@@ -5,6 +5,23 @@ kits. The adapted code, tests and data retain Tony Yan's 2026 copyright under th
 [MIT licence](../LICENSE). The original [QMKit licence][qm-licence] and
 [GRKit licence][gr-licence] are at the revisions used here.
 
+## Lab interface from [QMKit at adba4ab](https://github.com/TonyXTYan/QMKit/tree/adba4ab1d2e9a4741fa63ff2a57715703d11b267)
+
+The [labs](labs.md) share QMKit's tab strip, themes, controls, canvas and SVG
+drawing, playback and export tools. The game, molecular diagrams, signals and
+physics are local to EMKit. The [manifest](../labs/qmkit.json) lists 23 files
+from QMKit, including nine with code adaptations and one with a trailing blank
+line removed. The [import script](../labs/tools/from_qmkit.mjs)
+records the changes. These keep the JavaScript lab usable offline and remove
+dependencies on the quantum library, workers and volume rendering. The
+[offline bundler](../labs/tools/bundle.mjs) separately adapts QMKit's
+`tools/bundle.mjs` at the same revision.
+
+Run `node labs/tools/from_qmkit.mjs --sums` to check the local copies.
+With a sibling checkout containing the pinned commit, run
+`node labs/tools/from_qmkit.mjs ../QMKit --check` to reproduce the comparison.
+Omitting `--check` regenerates the copies and their manifest.
+
 ## From QMKit at [f33b0c1][qm]
 
 - [Polarisation](polarisation.md) adapts the classical part of
