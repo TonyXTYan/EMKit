@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090d12">
 <title>PCB antenna sandbox · EMKit</title>
-<meta name="description" content="Draw copper, place a feed and watch Maxwell's equations evolve on a 3D Yee grid.">
+<meta name="description" content="Draw copper, place a feed and compare the near and far fields from a 3D Yee simulation.">
 <link rel="icon" href="../signal.svg">
 <link rel="stylesheet" href="../theme.css">
 <link rel="stylesheet" href="../kit/demos.css">
@@ -28,7 +28,7 @@
 </header>
 <div class="intro">
   <div><h1>PCB antenna sandbox</h1>
-    <p>Draw a copper trace, move the feed and measure the electric field.</p>
+    <p>Draw copper, move the feed and compare local fields with the radiation pattern.</p>
   </div>
   <span class="backend" id="engine">Starting solver…</span>
 </div>
@@ -59,7 +59,17 @@
         <label class="check"><input type="checkbox" id="ground"> Copper ground plane</label>
       </div>
     </div>
-    <div class="group">
+    <div class="group" id="far-settings" hidden>
+      <h3>Far field</h3>
+      <label for="cycles">Simulation length</label>
+      <select id="cycles">
+        <option value="10">10 cycles</option>
+        <option value="20" selected>20 cycles</option>
+        <option value="40">40 cycles</option>
+      </select>
+      <p class="small">Compare longer runs to check for ringing. Directivity is estimated at the drive frequency. Gain and efficiency are unknown.</p>
+    </div>
+    <div class="group" id="near-settings">
       <h3>Field display</h3>
       <div id="slice">
         <label for="level">Sampling height <output id="level-val"></output></label>
@@ -78,6 +88,7 @@
         <button data-view="orbit"><i data-icon="cube"></i>3D field</button>
         <button data-view="plan">Board</button>
         <button data-view="section">Section</button>
+        <button data-view="far">Far field</button>
       </div>
       <div class="row edits">
         <div class="row" id="tools" aria-label="Edit">
@@ -93,7 +104,7 @@
       </div>
       <button id="hide"><i data-icon="panel"></i></button>
     </div>
-    <div class="board-field">
+    <div class="board-field" id="near-view">
       <canvas id="board" tabindex="0" aria-label="Board and signed electric field. Use the drawing tools or arrow keys, then Enter to place."></canvas>
       <div class="hud">
         <div><b id="grid"></b> <span id="status"></span></div>
@@ -113,7 +124,7 @@
         </div>
       </div>
     </div>
-    <div class="readings">
+    <div class="readings" id="near-readings">
       <div class="scope">
         <div class="row"><h2>Time trace</h2>
           <div class="legend row"><span>Feed</span><span>Probe</span></div>
@@ -130,6 +141,55 @@
         </dl>
       </div>
     </div>
+    <div class="board-field" id="far-view" hidden>
+      <canvas id="radiation" tabindex="0" aria-label="3D relative radiation pattern. Drag to orbit. Click the surface or use arrow keys to select a direction."></canvas>
+      <div class="hud">
+        <div><b id="far-frequency"></b> Relative power</div>
+        <span id="far-directivity"></span>
+      </div>
+      <button id="layout-preview" title="Edit this layout">
+        <canvas id="layout-map" width="224" height="160" aria-label="Top copper and feed"></canvas>
+        <span class="row"><i data-icon="pen"></i>Edit board</span>
+      </button>
+      <div class="transport" id="far-tools" hidden>
+        <button id="peak">Find peak</button>
+        <span id="far-hint">Drag to orbit · Click a lobe to sample</span>
+        <div class="row">
+          <button id="far-out" aria-label="Zoom out"><i data-icon="minus"></i></button>
+          <button id="far-centre" aria-label="Fit pattern"><i data-icon="focus"></i></button>
+          <button id="far-in" aria-label="Zoom in"><i data-icon="plus"></i></button>
+        </div>
+      </div>
+      <div id="far-progress" role="status">
+        <canvas id="loading-map" width="224" height="160" aria-label="Top copper and feed"></canvas>
+        <span id="far-status"></span>
+        <progress id="far-bar" aria-label="Far-field calculation" value="0" max="1"></progress>
+        <span id="far-detail"></span>
+        <button id="retry" hidden>Try again</button>
+      </div>
+    </div>
+    <div id="far-readings" hidden>
+      <canvas id="polar" aria-label="Polar cut. Outer ring is the global peak. Rings are spaced 10 dB apart."></canvas>
+      <div class="angles">
+        <div class="row segmented" id="cuts" aria-label="Angular cut">
+          <button data-cut="az" aria-pressed="false">Azimuth cut</button>
+          <button data-cut="el" aria-pressed="true">Elevation cut</button>
+        </div>
+        <label for="az">Azimuth <output id="az-val"></output></label>
+        <input type="range" id="az" min="0" max="355" step="5">
+        <label for="el">Elevation <output id="el-val"></output></label>
+        <input type="range" id="el" min="-90" max="90" step="5">
+      </div>
+      <div class="far-values">
+        <h2>Direction sample</h2>
+        <dl>
+          <dt>Relative power</dt><dd id="db"></dd>
+          <dt>Directivity</dt><dd id="direction-d"></dd>
+          <dt>Axial ratio</dt><dd id="ar"></dd>
+          <dt>Peak az / el</dt><dd id="far-peak"></dd>
+        </dl>
+      </div>
+    </div>
   </section>
 </main>
 <dialog id="guide-box">
@@ -139,10 +199,15 @@
   <p>Drag the 3D view to orbit. Section shows a vertical cut through the probe, looking along +y. The horizontal field map samples the same height as the probe. Change the colour scale to see weak fields. Colours saturate at the labelled limits.</p>
   <h3>Try an experiment</h3>
   <p>Send a pulse and watch it reach the probe. Compare two probe positions, or increase the permittivity and observe the delay. Restart rewinds time. Editing the geometry or drive starts a new run. Space toggles playback.</p>
+  <h3>From board to far field</h3>
+  <p>In 3D, select Far field to pause playback and run the current layout from zero. The solver samples E and H on a closed surface around the board. It combines their phases in each direction at the drive frequency, including for a pulse. Switch back to resume playback.</p>
+  <p>Drag to orbit and click the surface to sample a direction. Azimuth increases from +y towards +x. Elevation starts in the board plane and reaches +90° above it. The white cut matches the polar plot. A dashed marker lies behind the visible surface. Choose Azimuth cut to sweep around the board at a fixed elevation, initially 0°, or Elevation cut to sweep through both poles. Tap the plot to move the marker.</p>
+  <p>Radius and colour show power relative to the global peak, down to −30 dB. Each ring is 10 dB. Directivity compares power in one direction with the spherical mean. A 0 dB axial ratio indicates circular polarisation. A large ratio indicates nearly linear polarisation. Export saves the whole sphere as CSV or the current view as PNG.</p>
+  <p>Angles are sampled every 5°. Change the number of cycles and compare peaks. A short run can miss slow resonances. The 2D line source has no finite 3D radiation pattern.</p>
   <h3>What the model means</h3>
   <p>3D advances all six field components on a 2 mm Yee grid. The foil is a perfect conductor. A 1 V peak ideal vertical gap drives the board through a lossless substrate. Without ground or copper contact this acts as an impressed field source. The outer ten cells absorb waves imperfectly.</p>
   <p>2D TM<sub>z</sub> assumes infinitely tall conductors and a line source at the nearest open site. It cannot represent a layered PCB. The independently scaled trace shows the drive voltage and signed probe field. CSV contains the values in physical units.</p>
-  <p>These are illustrative layouts. The solver displays local, time-dependent fields on a coarse grid. It does not provide calibrated gain, S-parameters or a fabrication design.</p>
+  <p>These are illustrative layouts. The solver estimates local fields and relative radiation on a coarse grid. It does not provide calibrated gain, S-parameters or a fabrication design.</p>
 </dialog>
 <dialog id="library">
   <form method="dialog"><h2>All labs</h2><button>Close</button></form>

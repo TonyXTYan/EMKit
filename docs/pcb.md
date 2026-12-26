@@ -27,6 +27,46 @@ does not read the external fabrication files.
    scales the two series independently. Use the numerical data to compare
    amplitudes. The PNG captures the field canvas.
 
+## Far field
+
+Open `/lab/pcb/?view=far&design=patch&cycles=40`, or choose **3D full wave**
+and **Far field**. Start with **Four patches**, click a lobe, then move the
+feed towards a corner of one patch and calculate the pattern again. Another
+experiment is to remove the ground plane and compare radiation above and
+below the board.
+
+- Drag to orbit. Click the surface, drag the marker on the polar plot or
+  use the angle sliders to sample a direction. Arrow keys work on the
+  focused surface. **Find peak** returns to the largest sampled power.
+- Azimuth runs clockwise in plan view from +y towards +x. Elevation is
+  zero in the board plane and +90° along +z. **Azimuth cut** starts in
+  the board plane. Change elevation to move that cut. **Elevation cut**
+  follows a vertical great circle through the selected azimuth and its
+  opposite. The white line follows the cut. A dashed marker is on the
+  far side of the surface.
+- The outer polar ring is the maximum across the entire sphere. Colour
+  and radius show relative power from −30 to 0 dB. A small cut can
+  disappear below this floor. Read the numerical value or export CSV
+  to inspect deep nulls. Peak D and directional directivity are in dBi
+  relative to the spherical average. The axial ratio describes the
+  polarisation ellipse. Circular gives 0 dB and linear tends to infinity.
+- **Export** saves the 3D view as PNG or the full 5° grid as CSV. Linear
+  power is normalised to one at the peak. An exact zero has blank logarithmic
+  values. Axial ratio is omitted at or below 10⁻¹⁰ relative power. A shared
+  link includes the board, view and run length. It recomputes the fields.
+
+The calculation pauses the live solver and starts a separate 3D run from
+rest on the CPU using Wasm SIMD or JavaScript. Returning to a local view
+resumes the original run unless you edited its inputs. Changes to copper,
+feed, dielectric, ground, frequency or waveform require a new solve.
+Moving the probe leaves the radiation pattern unchanged. The infinite 2D
+line source cannot define this 3D pattern.
+
+Choose 10, 20 (default) or 40 cycles. Compare the longer runs before
+interpreting a peak. For example, on the four-patch preset the sampled
+peak moved from 60° to 80° elevation between 10 and 20 cycles. Sharp
+resonances can take longer than 40 cycles to settle.
+
 ## Physical model
 
 The [solver](../labs/radio/web/board/fdtd.js) advances the curl equations on a
@@ -63,19 +103,47 @@ zero fields on the outer edge. This sponge permits some reflections.
   invalid indices and malformed board files are rejected. A zero reading
   can result from the initial condition, a conductor or cancellation.
 
+### Near-to-far transform
+
+The [surface sampler](../labs/radio/web/board/far.js) uses a closed
+rectangular surface in air at x = 12 and 76, y = 12 and 60, z = 12 and
+28 in grid units. Tangential E and G = Z₀H are interpolated to each face
+centre. With exp(+iωt) time dependence, accumulate complex coefficients
+using exp(−iωt) at the actual sample times nΔt for E and (n−½)Δt for G.
+The sine run applies a Hann window to the last 40% of the simulation.
+The pulse run integrates the entire record at the carrier frequency.
+
+For outward normal **n** and observation direction **u**, form surface
+sums **J** of **n** × **G** and **N** of **n** × **E**. Weight each
+face element by exp(+ik **u**·**r**), with **r** relative to the box
+centre and k = 2πf/c. Surface equivalence gives electric current **J**/Z₀
+and magnetic current −**N** in these units. Apart from common factors
+the radiated transverse field is
+
+> **F** = **J** − **u**(**u**·**J**) + **u** × **N**.
+
+Power is proportional to P = |**F**|². Normalise by the largest sample for
+the display and by the spherical mean for directivity. The mean uses each
+latitude band's exact solid angle, including the two half-width polar caps.
+For transverse components A and B let s = 2|Im(A B*)|/P. The ratio of the
+ellipse axes is (1 + √(1 − s²))/s. Linear polarisation has s = 0.
+The source phase, equal cell area and common propagation factor cancel
+in these ratios. A nonfinite or vanishing pattern has no usable reference.
+
 ## Interpretation and checks
 
 Use this for qualitative wave propagation on a coarse mesh. At 6 GHz and
 εᵣ = 6 the wavelength in the material is only about ten cells. Thin traces,
 sharp corners, the ideal feed and the nearby absorbing rim limit accuracy.
 The model omits finite metal thickness, losses, dispersion of materials,
-connectors and a calibrated port. The displayed values describe the local
-field under this source. They cannot establish return loss, absolute gain,
+connectors and a calibrated port. The pattern describes relative radiation
+under this source. The calculations cannot establish return loss, absolute gain,
 radiation efficiency or safe power levels.
 
 See the [plane-wave, reflection and conductor tests](board-checks.md),
+[near-to-far checks and settling study](board-far-checks.md),
 [Lean and symbolic checks](radio-verification.md), [Rust and Wasm SIMD
-benchmarks](wasm.md) and [WebGPU comparisons](webgpu.md). The 3D worker
+benchmarks](wasm.md) and [WebGPU comparisons](webgpu.md). The live 3D worker
 tries WebGPU first and uses Wasm SIMD or scalar JavaScript when unavailable.
 A lost GPU device rewinds the simulation on the CPU. If the browser blocks
 module workers the solver runs on the page. The original antenna radiation

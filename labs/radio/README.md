@@ -8,7 +8,9 @@ From `labs/radio/`, serve `web` with any static HTTP server. For example, run `p
 
 Open **All labs → PCB antenna sandbox** or serve `web/board/` from the same
 server as the rest of the radio lab. The [field solver guide](../../docs/pcb.md)
-covers the feed, 2D and 3D material models, grid and time trace.
+covers the feed, 2D and 3D material models, grid, time trace and near-to-far
+transform. Open `web/board/?view=far&design=patch&cycles=40` for the four-patch
+radiation pattern. Edit the copper, then select **Far field** again to compare.
 
 ## Experiment
 

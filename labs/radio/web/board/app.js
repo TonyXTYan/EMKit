@@ -3,10 +3,12 @@ import {appearance,reduced} from '../appearance.js'
 import {preset,designs,encode,decode,stroke} from './board.js'
 import {nx,ny,nz,inset,width,height,cell,dt,C,at} from './fdtd.js'
 import {createDisplay,drawScope} from './draw.js'
+import {createFarView} from './far-view.js'
 
 const $=id=>document.getElementById(id)
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi))
 const canvas=$('board'),display=createDisplay(canvas)
+const far=createFarView(save)
 const ui={tool:'',view:'orbit',brush:0,show:true,limit:10**1.4,cursor:null,editing:false}
 let timer
 function notify(text){
@@ -45,6 +47,7 @@ function redraw(){
 function request(){
   if(!frame)frame=requestAnimationFrame(()=>{
     frame=0
+    if(ui.view==='far'){far.show(b);return}
     redraw()
     if(busy||ui.editing||(!dirty&&!sliceDirty&&!playing&&!pausedSteps))return
     const count=playing?Number($('rate').value):pausedSteps>0?Math.min(16,pausedSteps):0
@@ -77,7 +80,7 @@ function receive(result){
     history.push(...result.signals)
     if(history.length>1024)history.splice(0,history.length-1024)
   }
-  $('engine').textContent=result.backend+' · '+(b.volume?'3D Yee':'2D TMz')
+  if(ui.view!=='far')$('engine').textContent=result.backend+' · '+(b.volume?'3D Yee':'2D TMz')
   if(b.pulse&&steps*dt*b.frequency*1e9>=10&&playing){
     playing=false
     playback()
@@ -106,6 +109,11 @@ function pressed(parent,attr,value){
 }
 function selectView(view,tool=''){
   if(!b.volume)view='plan'
+  if(view!=='far'&&ui.view==='far'){
+    far.show(null)
+    $('engine').textContent=data?.backend?data.backend+' · 3D Yee':'Starting solver…'
+  }
+  if(view==='far')far.show(b)
   ui.view=view;ui.tool=view==='plan'?tool||'copper':''
   ui.cursor=null
   display.camera.zoom=1
@@ -124,7 +132,7 @@ function updateHistory(){
 function sync(){
   $('preset').value=b.id
   $('description').textContent=b.volume?'112 × 80 mm · 2 mm cells. Ideal conductors on a lossless board.':
-    'Infinite conductors in 2D. The line feed snaps to the nearest open cell.'
+    'The line feed snaps to the nearest open cell. Switch to 3D for far field.'
   $('grid').textContent=b.volume?nx+' × '+ny+' × '+nz:nx+' × '+ny
   $('stack').hidden=$('slice').hidden=!b.volume
   $('views').querySelectorAll('button').forEach(btn=>btn.hidden=!b.volume&&btn.dataset.view!=='plan')
@@ -181,7 +189,7 @@ function load(board){
   commit(previous)
   sync()
   display.reset()
-  selectView(b.volume?'orbit':'plan')
+  selectView(ui.view==='far'?'far':'orbit')
   restart()
 }
 function toggle(){
@@ -200,6 +208,7 @@ $('preset').onchange=e=>load(preset(e.target.value))
 $('reset').onclick=()=>load(preset(b.id))
 $('undo').onclick=()=>restore(undo,redo)
 $('redo').onclick=()=>restore(redo,undo)
+$('layout-preview').onclick=()=>selectView('plan')
 $('clear').onclick=()=>{change(()=>b.metal.fill(0));selectView('plan')}
 $('run').onclick=toggle
 $('restart').onclick=restart
@@ -277,7 +286,7 @@ document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){
     e.preventDefault();e.shiftKey?restore(redo,undo):restore(undo,redo)
   }else if(e.key.toLowerCase()==='s'&&!e.ctrlKey&&!e.metaKey){$('hide').click()}
-  else if(e.code==='Space'){e.preventDefault();toggle()}
+  else if(e.code==='Space'&&ui.view!=='far'){e.preventDefault();toggle()}
   else if(e.target===canvas&&ui.view==='plan'){
     const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key]
     ui.cursor??=[nx/2,ny/2]
@@ -296,6 +305,13 @@ $('guide').onclick=()=>$('guide-box').showModal()
 $('export').onclick=()=>{
   const url=new URL(location.href)
   url.searchParams.delete('design')
+  if(ui.view==='far'){
+    url.searchParams.set('view','far')
+    url.searchParams.set('cycles',$('cycles').value)
+  }else{
+    url.searchParams.delete('view')
+    url.searchParams.delete('cycles')
+  }
   url.hash='board='+encodeURIComponent(encode(b))
   $('link').value=url.href
   $('message').textContent=''
@@ -313,8 +329,9 @@ function save(name,blob){
   setTimeout(()=>URL.revokeObjectURL(a.href),10000)
 }
 $('save').onclick=()=>save('board.json',new Blob([encode(b)],{type:'application/json'}))
-$('png').onclick=()=>canvas.toBlob(blob=>save('field.png',blob))
+$('png').onclick=()=>ui.view==='far'?far.png():canvas.toBlob(blob=>save('field.png',blob))
 $('csv').onclick=()=>{
+  if(ui.view==='far')return far.csv()
   let csv='time_s,drive_V,probe_Ez_V_per_m\n'
   for(let i=0;i<history.length;i+=2){
     const t=(steps+1-history.length/2+i/2)*dt
@@ -339,6 +356,6 @@ new ResizeObserver(request).observe($('scope'))
 appearance(request)
 setLabel('gain')
 sync()
-selectView(b.volume?'orbit':'plan')
+selectView(new URL(location.href).searchParams.get('view')==='far'?'far':'orbit')
 playback()
 request()

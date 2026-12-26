@@ -35,7 +35,8 @@ the return from different directions.
 
 The [full-wave PCB sandbox](https://tonyxtyan.github.io/EMKit/lab/pcb/) lets you draw
 copper on a board, excite a feed and measure the time-dependent electric field.
-[Try a pulse](docs/pcb.md) or compare the three-dimensional solver with the
+Select **Far field** to explore the [3D radiation pattern](docs/pcb.md#far-field)
+of your layout. [Try a pulse](docs/pcb.md) or compare the full-wave solver with the
 two-dimensional teaching model. The browser can use [WebGPU](docs/webgpu.md)
 or [Rust compiled to WebAssembly SIMD](docs/wasm.md), with a JavaScript fallback.
 [Lean and symbolic checks](docs/radio-verification.md) and

@@ -134,6 +134,7 @@ everyone using the same version.
 | `lab/antenna/` | Antenna array editor and radiation patterns |
 | `lab/antenna/#pcb` | PCB design library with eight editable Butler inputs |
 | `lab/pcb/` | [Draw copper and solve Maxwell’s equations](pcb.md) on the board |
+| `lab/pcb/?view=far&design=patch&cycles=40` | Explore the 3D radiation pattern of four patches |
 | `embed/pcb/?design=cubesat` | Full-wave sandbox with a clipped patch layout |
 | `lab/radar/` | Radar scope and range–Doppler map |
 | `lab/solid/` | 3D targets with angular response and range profile |
