@@ -8,10 +8,12 @@ or Node without a build or third-party packages.
 ## Play NMR detective
 
 What’s in the tube? Inspect a simulated ¹H spectrum and compare four structures.
-Play a set of five unknowns from **28 pure substances** or **378 two-compound
-mixtures**. Practise one of five chemical families or try them all. After each
-guess, select a peak to see its source highlighted on the molecule. For a
-mixture you can also isolate each component against the full spectrum.
+Play a set of five unknowns from **50 pure substances in nine families** or
+**1,225 two-compound pairs**. In **Mixture**, adjust the molar ratio to see
+how each ingredient changes the trace. In **Ratios**, identify both compounds
+and deduce their relative amounts. Nine ratios give **11,025 possible mixtures**.
+After each guess, select a peak to see its source on the molecule, isolate
+either component and check the calculation.
 
 Run `npm run labs` with Node 22 or later and open **`dist/index.html`** in a
 browser. The file works offline. The **Spin echo** tab lets you fire a radio

@@ -1,5 +1,6 @@
 import { mount } from "./index.js";
 import { structure } from "./parts/structures.js";
+import { area, ratioKeys } from "./parts/ratios.js";
 import { detail } from "./parts/spectrum.js";
 
 const $ = id => document.getElementById(id);
@@ -42,19 +43,21 @@ function inspection(f, mhz) {
   const combined = mixture && isolated === null;
   const same = groups.filter(g => g.ppm === group.ppm);
   $("zoom").innerHTML = detail(group, mhz);
-  $("sites").innerHTML = source ? structure(source.id, source.groups.indexOf(group)) : "";
+  $("sites").innerHTML = source ? structure(source.id, f.sourceIndex) : "";
   $("instruction").hidden = Boolean(mixture && source);
   $("instruction").textContent = source
     ? "Select a signal to see where its protons sit on the molecule."
+    : f.relative ? "Divide each group’s relative area by its H count to compare molar amounts."
     : combined ? "The blue trace adds both spectra. Inspect one proton group at a time."
       : "Select a peak to inspect its splitting and area.";
   $("shift").textContent = `${group.ppm.toFixed(2)} ppm`;
   $("coupling").textContent = group.j ? `${group.j.toFixed(1)} Hz` : "—";
-  $("count").textContent = `${group.h} H`;
+  $("area-label").textContent = f.relative ? "Rel. area" : "Area";
+  $("count").textContent = f.relative ? area(group) : `${group.h} H`;
   $("pattern").textContent = f.splitting;
   $("assignment").textContent = source
-    ? (mixture ? source.name + " · " : "") + group.label
-    : same.length > 1 ? `Overlap · ${same.reduce((sum, g) => sum + g.h, 0)} H total` : "";
+    ? (mixture ? source.name + " · " : "") + group.label + (f.relative ? ` · ${group.h} H` : "")
+    : same.length > 1 ? `Overlap · ${same.reduce((sum, g) => sum + area(g), 0)}${f.relative ? "" : " H"} total` : "";
   $("peak").textContent = `${combined ? "Group" : "Signal"} ${focus + 1} of ${groups.length}`;
   $("prev").disabled = $("next").disabled = groups.length === 1;
   for (const b of $("isolate").children) {
@@ -62,14 +65,61 @@ function inspection(f, mhz) {
   }
 }
 
+const ratioText = key => key.replace(":", "∶");
+const percent = x => Number((x * 100).toFixed(1)) + "%";
+
+// Use card order even if the player clicks the lower card first.
+function composition({ quantify, mixture, selected, options, ratio, estimate, result }) {
+  $("composition").hidden = !mixture || Boolean(result);
+  if (!mixture || result) return;
+  const ready = selected.length === 2;
+  const indices = [...selected].sort((a, b) => a - b);
+  const key = quantify ? estimate : ratio;
+  $("ratio").disabled = quantify && !ready;
+  $("ratio").value = key ?? "";
+  $("ratio").setAttribute("aria-label", quantify ? "Guess the molar ratio" : "Practise a molar ratio");
+  const [a, b] = key ? key.split(":").map(Number) : [];
+  for (const [i, side] of ["first", "second"].entries()) {
+    const index = indices[i];
+    $(side + "-name").textContent = ready
+      ? letters[index] + " · " + options[index].name
+      : i ? "Second" : "First";
+    $(side + "-share").textContent = key ? percent((i ? b : a) / (a + b)) : "—";
+  }
+  $("proportions").style.background = key
+    ? `linear-gradient(to right, var(--blue) ${100 * a / (a + b)}%, var(--accent) 0)`
+    : "var(--line)";
+}
+
+function working({ answers, examples, ratio, estimate, result }) {
+  $("working").replaceChildren();
+  if (!examples) return;
+  const title = document.createElement("strong");
+  title.textContent = "Molar ratio " + ratioText(ratio);
+  if (estimate && !result.correct) title.textContent += " · You chose " + ratioText(estimate);
+  $("working").append(title);
+  const sum = examples.reduce((total, g) => total + g.weight, 0);
+  for (const [i, g] of examples.entries()) {
+    const row = document.createElement("p");
+    const amount = document.createElement("b");
+    amount.textContent = answers[i].name + " · " + percent(g.weight / sum);
+    row.append(amount, document.createElement("br"),
+      `${g.ppm.toFixed(2)} ppm · area ${area(g)} ÷ ${g.h} H = ${g.weight} ${g.weight === 1 ? "part" : "parts"}`);
+    $("working").append(row);
+  }
+}
+
 // Once marked, each component can be inspected on its own without changing the score.
-function feedback({ result, answers, options, mixture }) {
+function feedback(f) {
+  const { result, answers, options, mixture } = f;
+  working(f);
   $("verdict").hidden = !result;
   $("isolate").hidden = !result || !mixture;
   $("isolate").replaceChildren();
   $("why").replaceChildren();
   if (!result) return;
   $("winner").textContent = result.correct ? `Correct!  +${result.points}`
+    : result.matches === 2 ? `Both found, ratio missed · +${result.points}`
     : mixture ? `${result.matches} of 2 matched` : `It was ${result.name}.`;
   $("winner").className = result.correct ? "right" : "miss";
   if (mixture) {
@@ -92,6 +142,9 @@ function settings(view) {
   const { mode, family } = view.demo.params;
   $("mode").innerHTML = mode.options.map(([id, text]) => `<button value="${id}">${text}</button>`).join("");
   $("family").innerHTML = family.options.map(([id, text]) => `<option value="${id}">${text}</option>`).join("");
+  $("ratio").innerHTML = '<option value="" disabled>Ratio</option>' +
+    ratioKeys.map(key => `<option value="${key}">${ratioText(key)}</option>`).join("");
+  $("ratio").onchange = e => view.act(view.shown.frame.quantify ? "ratio" : "blend", e.target.value);
   function change(key, value) {
     if (view.params[key] === value) return;
     const f = view.shown.frame;
@@ -119,9 +172,9 @@ function settings(view) {
   };
 }
 
-function summary({ results, score, rounds }) {
+function summary({ results, score, rounds, quantify }) {
   const count = results.filter(r => r.correct).length;
-  $("total").textContent = `${count} of ${rounds} identified`;
+  $("total").textContent = `${count} of ${rounds} ${quantify ? "fully correct" : "identified"}`;
   $("points").textContent = `${score} / ${100 * rounds} points`;
   $("breakdown").innerHTML = results.map((r, i) => `<li>
     <span class="${r.correct ? "right" : "miss"}">${r.correct ? "✓" : "×"}</span>
@@ -146,11 +199,12 @@ export function detective(options) {
       $("choices").innerHTML = candidates(f);
       $("family").value = view.params.family;
       for (const b of $("mode").children) b.setAttribute("aria-pressed", String(b.value === view.params.mode));
-      const size = `${f.total} ${mixture ? "pairs" : "substances"}`;
+      const size = `${f.total.toLocaleString("en-GB")} ${f.quantify ? "mixes" : mixture ? "pairs" : "substances"}`;
       $("bank-size").textContent = size;
       $("short-size").textContent = "¹H NMR · " + size;
-      $("prompt").textContent = mixture
-        ? "Choose both compounds in this 1∶1 molar mixture."
+      $("prompt").textContent = f.quantify
+        ? "Find both compounds and their molar ratio."
+        : mixture ? "Pick two compounds. Try changing the ratio."
         : "Choose the structure that matches the spectrum.";
       feedback(f);
     }
@@ -163,13 +217,15 @@ export function detective(options) {
     $("field").value = view.params.mhz;
     $("area").checked = view.params.integrals === "on";
     inspection(f, view.params.mhz);
+    composition(f);
     $("help").hidden = Boolean(result);
     $("help").disabled = Boolean(hint);
     $("clue").textContent = result ? "" : hint ?? "";
-    $("submit").disabled = remaining > 0;
+    const needRatio = f.quantify && !f.estimate;
+    $("submit").disabled = remaining > 0 || needRatio;
     $("submit").textContent = result ? (round === rounds ? "See results" : "Next sample →")
       : mixture && remaining ? (remaining === 2 ? "Select two compounds" : "Select one more")
-        : "Check answer";
+        : needRatio ? "Choose a molar ratio" : "Check answer";
     if (f.finished && !last?.finished) summary(f);
     last = f;
   }
@@ -228,7 +284,8 @@ export function detective(options) {
     if (i >= 0 && !frame().result) {
       e.preventDefault();
       view.act("choose", i);
-      const target = $("submit").disabled ? $("choices").children[i] : $("submit");
+      const target = frame().quantify && frame().selected.length === 2 ? $("ratio")
+        : $("submit").disabled ? $("choices").children[i] : $("submit");
       target.focus({ preventScroll: true });
     }
   });

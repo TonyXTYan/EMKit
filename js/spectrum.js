@@ -1,4 +1,4 @@
-// First-order proton spectra. Areas count protons, shifts are in ppm.
+// First-order proton spectra. Areas count protons times molar parts, shifts are in ppm.
 // See docs/spectrum.md for the assumptions and independent checks.
 
 const names = ["singlet", "doublet", "triplet", "quartet", "quintet", "sextet", "septet"];
@@ -15,17 +15,20 @@ export function multiplet(n) {
 export function lines(groups, mhz = 400) {
   if (!Number.isFinite(mhz) || mhz < 60 || mhz > 800) throw new RangeError("Expected 60–800 MHz");
   const result = [];
-  for (const [group, { ppm, h, n, j }] of groups.entries()) {
+  for (const [group, { ppm, h, n, j, weight = 1 }] of groups.entries()) {
     multiplet(n);
     if (!Number.isFinite(ppm) || ppm < -1 || ppm > 15) throw new RangeError("Expected −1 to 15 ppm");
     if (!Number.isSafeInteger(h) || h < 1) throw new RangeError("Expected a positive proton count");
+    if (!Number.isSafeInteger(weight) || weight < 1 || !Number.isSafeInteger(weight * h)) {
+      throw new RangeError("Expected positive integer molar parts with a safe weighted count");
+    }
     if (!Number.isFinite(j) || (n === 0 ? j !== 0 : j <= 0)) {
       throw new RangeError("Expected zero splitting for a singlet and positive splitting otherwise");
     }
     const spacing = j / mhz;
     let ways = 1;
     for (let k = 0; k <= n; k++) {
-      result.push({ ppm: ppm + (n / 2 - k) * spacing, area: h * ways / 2 ** n, group });
+      result.push({ ppm: ppm + (n / 2 - k) * spacing, area: h * weight * ways / 2 ** n, group });
       ways = ways * (n - k) / (k + 1);
     }
   }

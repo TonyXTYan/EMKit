@@ -104,6 +104,9 @@ test("an empty spectrum is zero and unsupported inputs fail explicitly", () => {
   for (const patch of [{ ppm: 16 }, { h: 0 }, { n: 7 }, { n: 1.5 }, { j: 7 }, { n: 2, j: 0 }]) {
     assert.throws(() => lines([{ ...singlet, ...patch }]), RangeError);
   }
+  for (const weight of [0, -1, 0.5, "2", NaN, Infinity, Number.MAX_SAFE_INTEGER]) {
+    assert.throws(() => lines([{ ...singlet, h: 3, weight }]), RangeError);
+  }
   for (const mhz of [59, 801, NaN]) assert.throws(() => spectrum([], mhz), RangeError);
   for (const w of [0, 8.1, Infinity]) assert.throws(() => spectrum([], 400, w), RangeError);
   assert.throws(() => spectrum([]).integral(NaN), RangeError);

@@ -17,10 +17,10 @@ function solve({ groups, options }) {
   return matches[0].map(s => options.indexOf(s));
 }
 
-test("28 substances yield 378 distinct unordered pairs and no self-pairs", () => {
-  assert.equal(samples.length, 28);
-  assert.equal(new Set(pairs.map(identity)).size, 378);
-  assert.equal(pairs.length, 378);
+test("50 substances yield 1225 distinct unordered pairs and no self-pairs", () => {
+  assert.equal(samples.length, 50);
+  assert.equal(new Set(pairs.map(identity)).size, 1225);
+  assert.equal(pairs.length, 1225);
   for (const [a, b] of pairs) assert.notEqual(a, b);
 });
 
@@ -96,7 +96,7 @@ test("partial choices never count and only a complete correct pair earns points"
 });
 
 test("coincident groups keep their own assignments when isolating and recombining", () => {
-  const { options, wrong } = read(demo, "?mode=mixture&family=all&seed=10&mhz=600");
+  const { options, wrong } = read(demo, "?mode=mixture&family=all&seed=30&mhz=600");
   assert.deepEqual(wrong, []);
   const game = run("nmr", options.params, options);
   const first = game.frame;

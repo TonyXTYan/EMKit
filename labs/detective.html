@@ -31,7 +31,7 @@
           <div class="peak-title"><span id="pattern"></span> <span id="assignment"></span></div>
           <dl class="values">
             <div><dt>Shift</dt><dd id="shift"></dd></div>
-            <div><dt>Area</dt><dd id="count"></dd></div>
+            <div><dt id="area-label">Area</dt><dd id="count"></dd></div>
             <div><dt>Coupling J</dt><dd id="coupling"></dd></div>
           </dl>
         </div>
@@ -49,11 +49,19 @@
     <h2>What’s in the tube?</h2>
     <p id="prompt"></p>
     <div id="choices" role="group" aria-label="Candidate substances"></div>
+    <div id="composition" hidden>
+      <div class="amounts">
+        <div><span id="first-name"></span><strong id="first-share"></strong></div>
+        <select id="ratio" aria-label="Molar ratio" aria-describedby="first-name second-name"></select>
+        <div><span id="second-name"></span><strong id="second-share"></strong></div>
+      </div>
+      <div id="proportions" aria-hidden="true"></div>
+    </div>
     <button id="submit" disabled>Check answer</button>
     <button id="help">Get a hint <span>−25 pts</span></button>
     <p id="clue" role="status"></p>
     <div id="verdict" hidden>
-      <div role="status"><h3 id="winner"></h3><div id="why"></div></div>
+      <div role="status"><h3 id="winner"></h3><div id="working"></div><div id="why"></div></div>
       <button type="button" id="review">See which protons give each signal ↑</button>
     </div>
   </aside>

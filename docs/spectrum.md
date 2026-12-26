@@ -8,6 +8,9 @@ higher resonance frequencies and appear on the left of a conventional plot.
 Each group has a centre `ppm` from −1 to 15, a positive integer proton count
 `h`, an integer neighbour count `n` from 0 to 6 and a coupling magnitude `j`
 in Hz. Set `j` to zero for a singlet and to a positive value otherwise.
+The optional `weight` gives the number of molar parts of that compound and
+defaults to 1. Both `weight` and `h` must be positive safe integers, with
+`weight * h` at most `Number.MAX_SAFE_INTEGER` (2⁵³ − 1).
 The optional `label` has no effect on the calculation.
 
 - `multiplet(n)` names the pattern from singlet to septet.
@@ -17,11 +20,12 @@ The optional `label` has no effect on the calculation.
 - `spectrum(groups, mhz = 400, widthHz = 1.2)` returns those `lines`,
   `intensity(ppm)` in H/ppm and `integral(ppm)` in H. The full width at half
   maximum ranges from 0.2 to 8 Hz. The integral runs from +∞ down to the
-  query shift. At −∞ it counts all protons. No display window clips a line.
+  query shift. At −∞ it counts all protons weighted by molar parts. No
+  display window clips a line.
 
 Each neighbour shifts a transition by +J/2 or −J/2 Hz with equal probability.
 For k negative shifts among n neighbours the offset is (n/2 − k)J Hz, and
-the area is h times the binomial coefficient C(n,k) divided by 2ⁿ. One ppm
+the area is `weight × h` times the binomial coefficient C(n,k) divided by 2ⁿ. One ppm
 corresponds to `mhz` Hz, so increasing the field narrows a multiplet in ppm.
 
 For a line of area A and half-width a in ppm, let x be the query shift minus
@@ -53,39 +57,54 @@ the 7.2 Hz splittings back from ppm differed by at most 4.38 × 10⁻¹³ Hz at
 400 MHz, against a tolerance of 3 × 10⁻¹² Hz. These observations use binary64
 on Node 24.22.3 and cover only the cases tested.
 
-## Equimolar mixtures
+## Two-component mixtures
 
 Combine the proton groups of two distinct substances in decreasing shift
-order. Each contributes one molecule's worth of protons. With equal molar
-amounts and equal response per proton, both intensity and cumulative area
-are sums of the two pure signals. This assumes mixing leaves the shifts,
-couplings and widths unchanged. It also assumes the substances do not react.
+order. For m molar parts of A and n of B, give every A group weight m
+and every B group weight n. Each group's proton count and neighbour count
+stay fixed. Its area scales with the amount of its compound. The resulting
+intensity is m times the pure A signal plus n times the pure B signal, and
+the same rule holds for cumulative areas. This assumes mixing leaves the
+shifts, couplings and widths unchanged and the substances do not react.
+
+The [game](../labs/parts/ratios.js) uses the nine ratios 1∶4, 1∶3, 1∶2,
+2∶3, 1∶1, 3∶2, 2∶1, 3∶1 and 4∶1. Use **areas** to recover the ratio.
+For example, a 2H group from A and a 3H group from B with equal areas
+imply 2m = 3n, hence A and B are present in a 3∶2 ratio.
 
 Overlapping lines give useful clues. Ethyl acetate and ethyl propanoate
-share a triplet at 1.26 ppm with J = 7.1 Hz. Together its lines contribute
+share a triplet at 1.26 ppm with J = 7.1 Hz. At 1∶1 its lines contribute
 1.5, 3 and 1.5 H. Methyl tert-butyl ether (MTBE) contributes a 9H singlet
 at 1.19 ppm, exactly on the central 1.5H line of methoxyethane's triplet.
-The 10.5H centre has two 0.75H neighbours. These coincidences are specific
-to the [rounded inputs](samples.md).
+At 1∶1 the centre has area 10.5 H and the outer lines 0.75 H each.
+At 2∶3 the centre has area 2 × 9 + 3 × 1.5 = 22.5 H and each outer
+line has area 3 × 0.75 = 2.25 H. These coincidences are specific to
+the [rounded inputs](samples.md).
 
-Run `node --test tests/mixture-spectra.test.mjs`. All 28 × 27 / 2 = 378
-pairs were checked at 200, 400 and 600 MHz. The shifts and J values in
-this set allow independent enumeration of each neighbour orientation
-in integer units of 0.05 Hz. Grouping by frequency gave exactly the same
-areas as the model. At each field all 378 lists of frequencies and relative
-areas were distinct after merging coincident lines and removing the overall
-gain. This checks the ideal spectra. Finite resolution can hide differences.
+### Mixture checks
 
-At 1.2 Hz linewidth, comparison against the sum of two separate calculations
-covered every line centre and both half-height offsets, 35,964 evaluations
-of each quantity. The largest intensity and cumulative area differences were
-both at 400 MHz, for MTBE with durene at 2.21 ppm and ethyl acetate with
-durene at 1.26 ppm respectively. These are binary64 observations on Node
-24.22.3.
+Run `node --test tests/mixture-spectra.test.mjs`. The checks cover all
+50 × 49 / 2 = 1,225 distinct pairs in all nine proportions at 200, 400 and
+600 MHz. The reference enumerates every neighbour orientation independently
+for each pure substance. With these shifts, couplings and fields, all
+frequencies are integer multiples of 0.05 Hz. At most six neighbours
+split a group, so the areas are integer multiples of 1/64 H.
 
-| Absolute difference | Largest observed | Tolerance |
-| --- | ---: | ---: |
-| Frequency against integer enumeration, Hz | 4.55 × 10⁻¹³ | 10⁻¹⁰ |
-| Total area against proton count, H | 3.55 × 10⁻¹⁵ | 10⁻¹² |
-| Intensity, H/ppm | 9.09 × 10⁻¹³ | 10⁻¹⁰ |
-| Cumulative area, H | 1.07 × 10⁻¹⁴ | 10⁻¹² |
+Weighting these integer counts and adding all contributions at each
+frequency agreed exactly with the model's line areas. Dividing the merged
+counts by their greatest common divisor removes the overall gain. At each
+field all 11,025 lists of frequencies and relative areas were distinct.
+This checks the ideal spectra. Finite resolution can hide differences.
+
+At 1.2 Hz linewidth, comparison against the weighted sum of two pure spectra
+covered every component centre and both half-height offsets (±0.6 Hz).
+This gives 928,746 evaluations of each quantity, including repeated shifts.
+The table gives the largest absolute differences observed in binary64 on
+Node 24.22.3 and one case attaining each.
+
+| Quantity | Largest observed | Tolerance | Compounds, molar parts and field |
+| --- | ---: | ---: | --- |
+| Frequency, Hz | 4.55 × 10⁻¹³ | 10⁻¹⁰ | Ethyl acetate and ethyl formate, 1∶4 at 400 MHz, 8.05 ppm |
+| Total area, H | 2.84 × 10⁻¹⁴ | 10⁻¹² | tert-Butyl acetate and propane, 4∶1 at 200 MHz |
+| Intensity, H/ppm | 5.46 × 10⁻¹² | 10⁻¹⁰ | Diethyl ether and durene, 2∶3 at 600 MHz, 2.21 ppm |
+| Cumulative area, H | 3.55 × 10⁻¹⁴ | 10⁻¹² | Ethyl propanoate and durene, 2∶3 at 400 MHz, 1.26 ppm |

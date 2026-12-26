@@ -7,8 +7,10 @@ test("unanswered diagrams carry no assignment", () => {
   for (const { id, groups, formula } of samples) {
     const plain = structure(id);
     assert.doesNotMatch(plain, /<circle|var\(--blue\)/);
-    const chlorines = formula.endsWith("Cl₂") ? 2 : formula.endsWith("Cl") ? 1 : 0;
-    assert.equal(plain.match(/>Cl<\/text>/g)?.length ?? 0, chlorines, id);
+    const labels = [...plain.matchAll(/>(Cl|Br|O|S|N)<\/text>/g)].map(match => match[1]);
+    const elements = [...formula.matchAll(/(Cl|Br|O|S|N)(₂?)/g)].flatMap(([, symbol, two]) =>
+      two ? [symbol, symbol] : [symbol]);
+    assert.deepEqual(labels.sort(), elements.sort(), id);
     for (const focus of [null, -1, groups.length]) assert.equal(structure(id, focus), plain);
   }
 });
@@ -60,6 +62,14 @@ const order = {
   benzene: "000000", mesitylene: "100011", durene: "110011", "p-diethylbenzene": "21000012",
   dichloromethane: "0", chloroethane: "10", "2-chloropropane": "101",
   "1-2-dichloroethane": "00", "1-1-dichloroethane": "10",
+  acetonitrile: "0", propanenitrile: "10", isobutyronitrile: "110",
+  pivalonitrile: "000", malononitrile: "0", succinonitrile: "00",
+  dibromomethane: "0", bromoethane: "10", "2-bromopropane": "101",
+  "1-2-dibromoethane": "00", "1-1-dibromoethane": "10",
+  "dimethyl-sulfide": "00", "ethyl-methyl-sulfide": "102", "diethyl-sulfide": "1001",
+  "diisopropyl-sulfide": "101011", "methyl-tert-butyl-sulfide": "0111",
+  ethane: "00", propane: "101", neopentane: "0000",
+  cyclopropane: "000", cyclopentane: "00000", cyclohexane: "000000",
 };
 
 test("each assignment marks the right sites and accounts for its proton count", () => {
