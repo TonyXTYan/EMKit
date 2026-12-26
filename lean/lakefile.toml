@@ -1,0 +1,5 @@
+name = "EMKitChecks"
+defaultTargets = ["EMKitChecks"]
+
+[[lean_lib]]
+name = "EMKitChecks"

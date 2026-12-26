@@ -11,7 +11,7 @@ test("radio links resolve from each hosted NMR page and stay inert in offline fi
   execFileSync(process.execPath, ["labs/tools/pages.mjs", out], { cwd: new URL("../", import.meta.url) });
   const read = path => readFileSync(join(out, path, "index.html"), "utf8");
   const root = "https://example.org/teaching/EMKit/";
-  const routes = ["antenna/", "radar/", "solid/", "shape/", "antenna/#pcb"];
+  const routes = ["antenna/", "radar/", "solid/", "shape/", "antenna/#pcb", "pcb/"];
   for (const path of ["", "lab/nmr/", "lab/spin-echo/"]) {
     const page = read(path);
     const cards = page.match(/<template id="radio-links">([\s\S]*?)<\/template>/);
@@ -36,6 +36,21 @@ test("radio links resolve from each hosted NMR page and stay inert in offline fi
         assert.ok(existsSync(join(out, url.slice(root.length))), asset);
       }
     }
+  }
+  for (const kind of ["lab", "embed"]) {
+    const path = kind + "/pcb/";
+    const page = read(path);
+    assert.equal(page.includes('data-embedded="true"'), kind === "embed");
+    assert.ok(page.includes('href="../../lab/antenna/#pcb"'));
+    assert.ok(page.includes('src="../../radio/board/app.js"'));
+    for (const [, asset] of page.matchAll(/(?:href|src)="([^"#]+)(?:#[^"]*)?"/g)) {
+      const url = new URL(asset, root + path).href;
+      assert.ok(url.startsWith(root), asset);
+      assert.ok(existsSync(join(out, url.slice(root.length))), asset);
+    }
+  }
+  for (const file of ["board/worker.js", "board/gpu.js", "board/fdtd.js", "wasm-radio.wasm"]) {
+    assert.ok(existsSync(join(out, "radio", file)), file);
   }
   for (const path of ["embed/nmr/", "embed/spin-echo/"]) {
     assert.doesNotMatch(read(path), /<template id="radio-links">/);

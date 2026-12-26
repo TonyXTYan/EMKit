@@ -1,3 +1,5 @@
+import {angularSweep} from './wasm.js'
+
 // Educational surface model, in local metres with right-handed xyz axes.
 // Azimuth increases clockwise from +y towards +x, elevation towards +z.
 // The viewing vector points from the origin to the receiver. A nearer
@@ -68,10 +70,16 @@ function angularCut(mesh, elevation) {
   const horizontal = clean(Math.cos(elevation * rad))
   const z = clean(Math.sin(elevation * rad)), n = mesh.normals
   const values = new Float64Array(360).fill(NaN)
+  let misses = 0
   function aspect(degrees) {
     if (!Number.isFinite(degrees)) throw new TypeError('Expected a finite azimuth')
     const a = (degrees % 360 + 360) % 360
-    if (Number.isInteger(a) && !Number.isNaN(values[a])) return values[a]
+    if (Number.isInteger(a)) {
+      if (!Number.isNaN(values[a])) return values[a]
+      // Don't turn a point probe into a full sweep. A chart asks for many
+      // distinct integer bearings, after which this cache is complete.
+      if (++misses === 8 && n.length >= 256 && angularSweep(n,horizontal,z,values)) return values[a]
+    }
     const x = horizontal * clean(Math.sin(a*rad)), y = horizontal * clean(Math.cos(a*rad))
     let power = 0
     for (let j = 0; j < n.length; j += 4)

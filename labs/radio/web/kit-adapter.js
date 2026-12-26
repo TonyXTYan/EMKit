@@ -4,7 +4,7 @@ import {titleFor} from './labs.js'
 
 // One bridge for the two linked models. The V23 host sees primitives and
 // frame events. The sandbox continues to own geometry, history and playback.
-export function createKitView({read,apply,playing,canvas,palette}){
+export function createKitView({read,apply,playing,canvas,palette,backend}){
   const frames=new Set()
   return {
     get demo(){return {...demo,title:titleFor(read().mode)}},
@@ -12,7 +12,7 @@ export function createKitView({read,apply,playing,canvas,palette}){
     get theme(){return palette()},
     get playing(){return playing()},
     get main(){return {canvas:canvas()}},
-    get using(){return {backend:'Canvas 2D'}},
+    get using(){return {backend:backend?.()??'Canvas 2D'}},
     settle,
     set(delta){
       // Parse, settle and validate the entire proposal before changing history.

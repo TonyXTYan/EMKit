@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d12">
+<title>PCB antenna sandbox · EMKit</title>
+<meta name="description" content="Draw copper, place a feed and watch Maxwell's equations evolve on a 3D Yee grid.">
+<link rel="icon" href="../signal.svg">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="../kit/demos.css">
+<link rel="stylesheet" href="../ui/themes.css">
+<link rel="stylesheet" href="../ui/fonts.css">
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+<header class="head">
+  <div class="row">
+    <button id="all"><i data-icon="grid"></i>All labs</button>
+    <span class="brand">EMKit</span>
+  </div>
+  <nav class="row">
+    <a href="../#pcb" aria-label="PCB designs"><i data-icon="pcb"></i><span>PCB designs</span></a>
+    <button id="guide"><i data-icon="book"></i>Guide</button>
+    <button id="export"><i data-icon="download"></i>Export</button>
+    <button id="look" aria-label="Change appearance"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9" stroke="currentColor" fill="none"/><path d="M12 3a9 9 0 0 1 0 18Z"/></svg></button>
+  </nav>
+</header>
+<div class="intro">
+  <div><h1>PCB antenna sandbox</h1>
+    <p>Draw a copper trace, move the feed and measure the electric field.</p>
+  </div>
+  <span class="backend" id="engine">Starting solver…</span>
+</div>
+<main>
+  <aside>
+    <div class="panehead row"><h2>Simulation</h2><button id="reset" title="Reload this preset"><i data-icon="reset"></i>Reset</button></div>
+    <div class="group">
+      <label for="preset">Example layout</label>
+      <select id="preset"></select>
+      <div class="row segmented" id="solver" aria-label="Field model">
+        <button data-dim="3" aria-pressed="true">3D full wave</button><button data-dim="2">2D TM<sub>z</sub></button>
+      </div>
+      <p class="small" id="description"></p>
+    </div>
+    <div class="group">
+      <h3>Excitation</h3>
+      <div class="row segmented" id="source"><button data-pulse="no">Sine wave</button><button data-pulse="yes">Pulse</button></div>
+      <label for="freq">Frequency <output id="freq-val"></output></label>
+      <input type="range" id="freq" min=".5" max="6" step=".05">
+    </div>
+    <div class="group">
+      <h3>Substrate</h3>
+      <label for="er">Relative permittivity <output id="er-val"></output></label>
+      <input type="range" id="er" min="1" max="6" step=".1">
+      <div id="stack">
+        <label for="layers">Thickness <output id="layers-val"></output></label>
+        <input type="range" id="layers" min="1" max="4" step="1">
+        <label class="check"><input type="checkbox" id="ground"> Copper ground plane</label>
+      </div>
+    </div>
+    <div class="group">
+      <h3>Field display</h3>
+      <div id="slice">
+        <label for="level">Sampling height <output id="level-val"></output></label>
+        <input type="range" id="level" min="0" max="9" step="1">
+      </div>
+      <label for="gain">Colour scale <output id="gain-val"></output></label>
+      <input type="range" id="gain" min="0" max="3" step=".1" value="1.4">
+      <label for="rate">Steps per frame <output id="rate-val">4</output></label>
+      <input type="range" id="rate" min="1" max="16" step="1" value="4">
+      <label class="check"><input type="checkbox" id="show" checked> Show electric field</label>
+    </div>
+  </aside>
+  <section class="board-stage">
+    <div class="tools">
+      <div class="row segmented" id="views" aria-label="View">
+        <button data-view="orbit"><i data-icon="cube"></i>3D field</button>
+        <button data-view="plan">Board</button>
+        <button data-view="section">Section</button>
+      </div>
+      <div class="row edits">
+        <div class="row" id="tools" aria-label="Edit">
+          <button data-tool="copper" title="Draw copper"><i data-icon="pen"></i>Trace</button>
+          <button data-tool="erase" title="Erase copper"><i data-icon="erase"></i>Erase</button>
+          <button data-tool="feed" title="Place the feed"><i data-icon="pulse"></i>Feed</button>
+          <button data-tool="probe" title="Place the probe"><i data-icon="probe"></i>Probe</button>
+        </div>
+        <select id="brush" aria-label="Trace width" title="Trace width"><option value="0">2 mm</option><option value="1">6 mm</option><option value="2">10 mm</option></select>
+        <button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><i data-icon="undo"></i></button>
+        <button id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><i data-icon="redo"></i></button>
+        <button id="clear" title="Clear copper" aria-label="Clear copper"><i data-icon="bin"></i></button>
+      </div>
+      <button id="hide"><i data-icon="panel"></i></button>
+    </div>
+    <div class="board-field">
+      <canvas id="board" tabindex="0" aria-label="Board and signed electric field. Use the drawing tools or arrow keys, then Enter to place."></canvas>
+      <div class="hud">
+        <div><b id="grid"></b> <span id="status"></span></div>
+        <span id="clock">0.000 ns</span>
+      </div>
+      <div class="transport">
+        <div class="row">
+          <button id="run" aria-label="Pause"></button>
+          <button id="step" title="Advance one time step" aria-label="Advance one time step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4l12 8-12 8ZM20 4v16"/></svg></button>
+          <button id="restart" title="Restart field" aria-label="Restart field"><i data-icon="reset"></i></button>
+        </div>
+        <span id="hint"></span>
+        <div class="row">
+          <button id="out" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button>
+          <button id="centre" title="Fit view" aria-label="Fit view"><i data-icon="focus"></i></button>
+          <button id="in" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="readings">
+      <div class="scope">
+        <div class="row"><h2>Time trace</h2>
+          <div class="legend row"><span>Feed</span><span>Probe</span></div>
+        </div>
+        <canvas id="scope" aria-label="Gap voltage and electric field history, independently scaled"></canvas>
+      </div>
+      <div class="values">
+        <div class="scale"><span id="low"></span><b>E<sub>z</sub> · V/m</b><span id="high"></span></div>
+        <div class="ramp"></div>
+        <dl>
+          <dt>Probe E<sub>z</sub></dt><dd id="reading">0 V/m</dd>
+          <dt>Free-space λ</dt><dd id="lambda"></dd>
+          <dt>Time step</dt><dd id="dt"></dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+</main>
+<dialog id="guide-box">
+  <form method="dialog"><h2>PCB field guide</h2><button>Close</button></form>
+  <h3>From copper to waves</h3>
+  <p>Pick a design or start with Bare substrate. Trace and Erase switch to a top view. Drag on the green board. Place the feed on a trace, then place the probe near a radiating edge. Arrow keys and Enter work on the focused board too.</p>
+  <p>Drag the 3D view to orbit. Section shows a vertical cut through the probe, looking along +y. The horizontal field map samples the same height as the probe. Change the colour scale to see weak fields. Colours saturate at the labelled limits.</p>
+  <h3>Try an experiment</h3>
+  <p>Send a pulse and watch it reach the probe. Compare two probe positions, or increase the permittivity and observe the delay. Restart rewinds time. Editing the geometry or drive starts a new run. Space toggles playback.</p>
+  <h3>What the model means</h3>
+  <p>3D advances all six field components on a 2 mm Yee grid. The foil is a perfect conductor. A 1 V peak ideal vertical gap drives the board through a lossless substrate. Without ground or copper contact this acts as an impressed field source. The outer ten cells absorb waves imperfectly.</p>
+  <p>2D TM<sub>z</sub> assumes infinitely tall conductors and a line source at the nearest open site. It cannot represent a layered PCB. The independently scaled trace shows the drive voltage and signed probe field. CSV contains the values in physical units.</p>
+  <p>These are illustrative layouts. The solver displays local, time-dependent fields on a coarse grid. It does not provide calibrated gain, S-parameters or a fabrication design.</p>
+</dialog>
+<dialog id="library">
+  <form method="dialog"><h2>All labs</h2><button>Close</button></form>
+  <nav><a href="../#antenna">Antenna sandbox</a><a href="../#pcb">Open-source PCB antennas</a><a href="../#radar">Radar sandbox</a><a href="../#solid">3D radar targets</a><a href="../#shape">Target shapes</a><!-- Other labs --></nav>
+</dialog>
+<dialog id="files">
+  <form method="dialog"><h2>Export &amp; open</h2><button>Close</button></form>
+  <button id="share">Copy board link</button><button id="save">Save board JSON</button>
+  <button id="open">Open board JSON</button><input type="file" accept=".json,application/json" hidden id="file">
+  <button id="csv">Download trace CSV</button><button id="png">Save field image</button>
+  <label for="link">Board link</label><textarea id="link" readonly rows="3"></textarea>
+  <p id="message" role="status"></p>
+</dialog>
+<div id="notice" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body></html>

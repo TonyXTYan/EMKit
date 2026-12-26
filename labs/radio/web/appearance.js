@@ -104,7 +104,7 @@ export function appearance(onUpdate){
   const byId=id=>document.getElementById(id)
   const controls=Object.keys(choices).filter(k=>byId('pref-'+k))
   const look=byId('look'),hide=byId('hide'),font=byId('pref-font')
-  font.replaceChildren(...fontChoices.map(([value,textContent])=>
+  font?.replaceChildren(...fontChoices.map(([value,textContent])=>
     Object.assign(document.createElement('option'),{value,textContent})))
   function update(){
     apply()
