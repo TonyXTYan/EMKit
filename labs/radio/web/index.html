@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#090d12">
+<title>EMKit Labs · Antenna</title>
+<meta name="description" content="Build antenna arrays, shape wavefronts and measure radar echoes from editable 3D targets.">
+<link rel="icon" href="./signal.svg">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/stix-two.woff2">
+<link rel="stylesheet" href="./theme.css">
+<link rel="stylesheet" href="./kit/demos.css">
+<link rel="stylesheet" href="./ui/themes.css">
+<link rel="stylesheet" href="./ui/density.css">
+<link rel="stylesheet" href="./ui/fonts.css">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body class="pilot">
+<header class="head"><div class="lab-toolbar">
+  <nav aria-label="Labs"><button id="all" aria-haspopup="dialog"><i data-icon="grid"></i>All labs</button>
+    <span class="brand">EMKit</span></nav>
+  <div class="actions">
+    <button id="scenes" aria-label="Scenes" title="Scenes"><i data-icon="folder"></i><span>Scenes</span></button>
+    <button id="guide" aria-label="Lab guide" title="Lab guide"><i data-icon="book"></i><span>Lab guide</span></button>
+    <button class="look" id="look" type="button" aria-label="Switch between dark and light" title="Switch between dark and light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg></button>
+  </div>
+</div></header>
+<div class="pilot-intro">
+  <h1 id="view-title">Antenna sandbox</h1>
+  <div class="figure-toolbar">
+    <p class="lead figure-legend" id="intro"></p>
+    <div class="lab-actions" aria-label="Lab tools">
+      <details class="lab-view-options" id="preferences">
+        <summary id="settings">View</summary>
+        <div class="lab-view-panel">
+          <fieldset class="lab-rendering-fieldset" id="rendering" hidden>
+            <legend>Display</legend>
+            <div class="rendering-controls">
+              <label id="pose-row">Camera
+                <select id="pose" aria-label="Camera view"><option value="" disabled selected>Choose angle</option><option value="iso">Perspective</option><option value="top">Top</option><option value="side">Side</option></select>
+              </label>
+              <button id="heat" aria-pressed="true"><i data-icon="pulse"></i>Glints</button>
+              <label id="wire-row"><input type="checkbox" id="wire" checked> Show surface mesh</label>
+            </div>
+          </fieldset>
+          <fieldset class="pref-list">
+            <legend>Appearance</legend>
+            <label>Theme<select id="pref-layout"><option value="workbench">Modern</option><option value="plain">Academic</option></select></label>
+            <label>Page<select id="pref-theme"><option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">High contrast</option></select></label>
+            <label>Canvas<select id="pref-canvas"><option value="auto">Match page</option><option value="light">Light</option><option value="dark">Dark</option><option value="contrast">High contrast</option></select></label>
+            <label>Controls<select id="pref-panel"><option value="auto">Theme default</option><option value="left">Left</option><option value="right">Right</option><option value="hidden">Hidden</option></select></label>
+            <label>Text font<select id="pref-font"></select></label>
+          </fieldset>
+          <fieldset class="pref-list">
+            <legend>Accessibility</legend>
+            <label>Contrast<select id="pref-contrast"><option value="auto">System</option><option value="normal">Normal</option><option value="more">High</option></select></label>
+            <label>Motion<select id="pref-motion"><option value="auto">System</option><option value="full">Full</option><option value="reduce">Start paused</option></select></label>
+            <label class="large-check"><input type="checkbox" id="pref-largeText"> Larger text and controls</label>
+          </fieldset>
+          <button id="closeLabView">Done</button>
+        </div>
+      </details>
+    </div>
+  </div>
+</div>
+<details class="saving" hidden>
+  <summary>Files and scenes</summary>
+  <div class="inside">
+    <div class="buttons">
+      <button id="snapshot"><i data-icon="image"></i>Save image (PNG)</button>
+      <button id="data"><i data-icon="chart"></i>Save data (CSV)</button>
+      <button id="json"><i data-icon="layers"></i>Save scene (JSON)</button>
+      <button id="copy"><i data-icon="link"></i>Copy full scene link</button>
+    </div>
+    <small>A scene saves both labs, including path progress and playback speeds.</small>
+  </div>
+</details>
+<main class="demo split">
+  <div class="stage scene full" aria-label="Simulation">
+    <div class="lab-bar">
+      <div class="segmented" id="modes" role="group" aria-label="Lab stages"></div>
+      <a id="open-pcb" href="#pcb" data-pcb aria-haspopup="dialog"><i data-icon="pcb"></i>PCB antennas</a>
+      <button id="hide" aria-controls="simulation" title="Hide settings (S)" aria-label="Hide settings"><i data-icon="panel"></i></button>
+    </div>
+    <div class="editor">
+      <div class="editor-left" id="edit-tools" role="group" aria-label="Editing tools"></div>
+      <div id="solid-tools" hidden>
+        <select id="model" data-param="solid" aria-label="3D target"></select>
+      </div>
+      <div class="editor-right">
+        <button id="undo" aria-label="Undo" title="Undo (Ctrl or ⌘ Z)" disabled><i data-icon="undo"></i></button>
+        <button id="redo" aria-label="Redo" title="Redo (Ctrl or ⌘ Shift Z)" disabled><i data-icon="redo"></i></button>
+        <button id="clear" aria-label="Clear scene" title="Clear scene"><i data-icon="bin"></i><span>Clear</span></button>
+      </div>
+    </div>
+    <div id="stage">
+      <canvas id="antenna-view" aria-label="Antenna radiation pattern" tabindex="0"></canvas>
+      <canvas id="waves" aria-label="Animated horizontal wave field" hidden></canvas>
+      <canvas id="solid-view" tabindex="0" aria-label="3D radar target. Drag or use arrow keys to orbit." hidden></canvas>
+      <canvas id="shape-view" tabindex="0" aria-label="Editable target outline in metres" hidden></canvas>
+      <canvas id="radar-view" aria-label="Radar targets" hidden></canvas>
+      <div id="legend" aria-label="Relative power from 0 to minus 30 decibels">
+        <span>dB</span><div class="scale"></div>
+        <div class="ticks"><span>0</span><span>−5</span><span>−10</span><span>−15</span><span>−20</span><span>−25</span><span>−30</span></div>
+      </div>
+      <div id="tools">
+        <div id="transport">
+          <button id="play" class="mini"><i data-icon="rotate"></i></button>
+          <div class="rate"><select id="rate" aria-label="Playback speed" title="Playback speed">
+            <option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+          </select><i data-icon="chevron"></i></div>
+          <span id="instruction">Drag to rotate</span>
+        </div>
+        <div id="camera">
+          <div class="joined"><button id="minus" aria-label="Zoom out" title="Zoom out"><i data-icon="minus"></i></button><button id="plus" aria-label="Zoom in" title="Zoom in"><i data-icon="plus"></i></button></div>
+          <button class="mini" id="centre" title="Reset view" aria-label="Reset view"><i data-icon="focus"></i></button>
+          <button class="mini" id="expand" title="Expand view" aria-label="Expand view"><i data-icon="expand"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="graphs">
+      <div class="trace-panel">
+        <div class="heading">
+          <h2 id="chart-title">Azimuth cut</h2>
+          <span class="chart-key"></span>
+        </div>
+        <div id="trace"><canvas id="plot" tabindex="0" aria-label="Azimuth cut"></canvas><canvas id="profile" tabindex="0" aria-label="Echo power in dB by range offset in metres. Use arrow keys to inspect." hidden></canvas></div>
+      </div>
+      <div id="aspect-panel" hidden>
+        <div class="heading"><h2>Angular response</h2></div>
+        <svg id="aspect" tabindex="0" role="slider" aria-label="Radar azimuth. Select a bearing or press an arrow key." aria-valuemin="0" aria-valuemax="360" aria-valuenow="0" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+    </div>
+  </div>
+  <aside class="beside" aria-label="Simulation controls and readings">
+    <details id="simulation" class="advanced" open>
+    <summary>Simulation</summary>
+    <div class="column panel">
+      <div class="lab-intro">
+        <div class="title">
+          <h2>Model parameters</h2>
+          <button id="reset" class="restore-parameters" title="Reset lab"><i data-icon="reset"></i>Reset</button>
+        </div>
+
+      </div>
+      <div id="compact-preset">
+        <div class="quick"><select id="preset" title="Load example" aria-label="Load example"></select><i data-icon="chevron"></i></div>
+      </div>
+      <div class="controls" id="controls"></div>
+      <div class="numbers">
+        <div class="heading"><h2>Physicist readings</h2>
+        <button id="explain" aria-label="Explain measurements" title="Explain measurements"><i data-icon="info"></i></button></div>
+        <dl id="measures"></dl>
+        <p id="model-note"></p>
+      </div>
+    </div>
+    </details>
+  </aside>
+</main>
+<footer>
+  <nav id="related" aria-label="Related labs"><span>Related labs</span></nav>
+  <div id="diagnostics"></div>
+</footer>
+<dialog id="labs" aria-labelledby="labs-title">
+  <form method="dialog" class="heading"><h2 id="labs-title">All labs</h2><button class="mini" aria-label="Close"><i data-icon="close"></i></button></form>
+  <div class="lab-list">
+    <!-- Other EMKit labs -->
+    <a href="#pcb" data-pcb aria-haspopup="dialog"><i data-icon="pcb"></i><div><h3>PCB antennas</h3><p>Browse eight open-source designs and try the Butler array.</p></div></a>
+  </div>
+</dialog>
+<dialog id="pcb" aria-labelledby="pcb-title">
+  <form method="dialog" class="heading">
+    <h2 id="pcb-title">Open-source PCB antennas</h2>
+    <button class="mini" aria-label="Close"><i data-icon="close"></i></button>
+  </form>
+  <div class="pcb-library">
+    <nav id="pcb-index" aria-label="Antenna designs"></nav>
+    <select id="pcb-picker" aria-label="Antenna design"></select>
+    <section id="pcb-page" aria-labelledby="pcb-name">
+      <div class="pcb-caption"><span id="pcb-band"></span><span id="pcb-evidence"></span></div>
+      <h3 id="pcb-name" aria-live="polite"></h3>
+      <p id="pcb-author"></p>
+      <div id="pcb-links">
+        <a id="pcb-file" target="_blank" rel="noopener noreferrer"></a>
+        <a id="pcb-repo" target="_blank" rel="noopener noreferrer">Project</a>
+        <a id="pcb-data" target="_blank" rel="noopener noreferrer">Results</a>
+      </div>
+      <figure><div id="pcb-board"></div><figcaption>Illustration · use the original files for dimensions</figcaption></figure>
+      <p id="pcb-summary"></p>
+      <div id="pcb-beams">
+        <div class="pcb-caption"><span>Butler input</span><output id="pcb-comparison"></output></div>
+        <div id="pcb-ports" role="group" aria-label="Butler matrix input"></div>
+        <button id="pcb-load" class="accent"></button>
+        <p>EMKit uses one dipole per column with the published amplitudes and phases. This simplified model also produces a mirror beam behind the array.</p>
+      </div>
+      <p class="pcb-licence">Licence · <a id="pcb-license" target="_blank" rel="noopener noreferrer"></a></p>
+    </section>
+  </div>
+</dialog>
+<dialog id="help" aria-labelledby="help-title">
+  <form method="dialog" class="heading"><h2 id="help-title">Lab guide</h2><button class="mini" title="Close" aria-label="Close"><i data-icon="close"></i></button></form>
+  <article></article>
+</dialog>
+<dialog id="library" aria-labelledby="library-title">
+  <form method="dialog" class="heading"><h2 id="library-title"><i data-icon="folder"></i>Scenes</h2><button class="mini" title="Close" aria-label="Close"><i data-icon="close"></i></button></form>
+  <section class="library-content">
+    <h3 id="examples-heading">Starting points</h3>
+    <div id="examples"></div>
+    <a href="#pcb" data-pcb id="pcb-scenes" aria-haspopup="dialog">Browse open-source PCB antennas</a>
+    <h3>Saved in this browser</h3>
+    <form id="save-form"><input id="scene-name" type="text" placeholder="Scene name" aria-label="Scene name" maxlength="60" required><button type="submit" class="accent">Save both labs</button></form>
+    <div id="saves"></div>
+    <button id="import" class="action"><i data-icon="folder"></i>Open JSON file</button>
+    <input hidden type="file" id="import-file" accept=".json,application/json">
+    <span id="file-error" role="status"></span>
+  </section>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

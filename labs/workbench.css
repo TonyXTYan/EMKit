@@ -37,6 +37,11 @@
 #catalogue .picture { aspect-ratio: 380 / 195; }
 #catalogue .model { font-size: 14px; color: var(--blue); margin: 10px 0 0; }
 #catalogue .card[aria-current] h3::after { content: "Current"; font: 14px var(--sans); margin-left: 12px; color: var(--soft); }
+#catalogue .radio-card { display: flex; gap: 14px; align-items: flex-start; padding-top: 14px; border-top: 1px solid var(--line); }
+#catalogue .radio-card svg { flex: none; width: 32px; height: 32px; color: var(--blue); }
+#catalogue .radio-card h3 { margin: 0; }
+#catalogue .radio-card p { margin: 4px 0 0; }
+#catalogue .radio-card:last-child { grid-column: 1 / -1; }
 [data-experience="academic"] { --corner: 1px; --gutter: clamp(12px, 2vw, 32px); }
 [data-experience="academic"] :is(h1,h2,h3,.identity,.peak-title) { font-family: serif; }
 [data-experience="academic"] #answer, [data-experience="academic"] .instrument { padding-block: 14px; }
