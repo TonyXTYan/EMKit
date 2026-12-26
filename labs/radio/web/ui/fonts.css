@@ -1,0 +1,1293 @@
+@font-face {
+  font-family: 'CMU Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(./fonts/cmu/cmu-serif-latin-500-normal.woff2) format(woff2);
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+329, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+
+@font-face {
+  font-family: 'CMU Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(./fonts/cmu/cmu-serif-cyrillic-500-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
+@font-face {
+  font-family: 'CMU Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(./fonts/cmu/cmu-serif-greek-500-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+374-375, U+37A, U+37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE, U+3D1, U+3D5, U+3D8-3DD, U+3DF-3E1, U+3F1, U+3F5;
+}
+
+@font-face {
+  font-family: 'CMU Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(./fonts/cmu/cmu-serif-extra-500-normal.woff2) format(woff2);
+  unicode-range: U+100-130, U+132-151, U+154-2BA, U+2BD-2C3, U+2C7-2D9, U+2DB, U+2DD-2E9, U+2F9-2FA, U+302, U+305-307, U+30A-30F, U+311, U+313-31A, U+31C-322, U+324-328, U+32A-332, U+334-335, U+337-33D, U+346-349, U+34D, U+35C-35D, U+360-362, U+460-477, U+47A-486, U+488-48F, U+492-4AF, U+4B2-4CE, U+4D0-4F9, U+4FC-4FF, U+512-513, U+51A-51D, U+E3F, U+1D00, U+1D07, U+1D0A-1D0B, U+1D0D, U+1D18-1D19, U+1D1C, U+1D43-1D4B, U+1D4D, U+1D4F-1D53, U+1D56-1D58, U+1D5A-1D5B, U+1D5D-1D5E, U+1D60-1D61, U+1D78, U+1D90-1D93, U+1D97, U+1DC4-1DC5, U+1DC8-1DC9, U+1E00-1E13, U+1E18-1E27, U+1E2A-1E2D, U+1E30-1E4B, U+1E54-1E63, U+1E68-1E77, U+1E7C-1E99, U+1E9B, U+1EA0-1EF9, U+1F00-1F15, U+1F18-1F1D, U+1F20-1F45, U+1F48-1F4D, U+1F50-1F57, U+1F59, U+1F5B, U+1F5D, U+1F5F-1F7D, U+1F80-1FB4, U+1FB6-1FC4, U+1FC6-1FD3, U+1FD6-1FDB, U+1FDD-1FEF, U+1FF2-1FF4, U+1FF6-1FFE, U+2000-2001, U+2003-2008, U+200A, U+200C-200D, U+2010-2012, U+2016, U+201B, U+201F-2021, U+2029, U+2030-2031, U+203B, U+203D, U+203F-2040, U+2045-2046, U+2052, U+2054, U+207F-2080, U+20A1, U+20A4, U+20A6, U+20A9, U+20AB, U+20B2, U+2103, U+2117, U+211E, U+2120, U+2126-2127, U+212E, U+2190, U+2192, U+2197-2198, U+2206, U+2217, U+221A, U+22C6, U+2322, U+2329-232A, U+2422-2423, U+2502, U+2551, U+25CB, U+25E6, U+262D, U+2640, U+266A, U+26AD-26AE, U+26B2, U+271D, U+2C71, U+2E18, U+301A-301B, U+A46A-A46B, U+A640-A641, U+A648-A649, U+A656-A657, U+A71B-A71C, U+A727, U+A72D, U+A730, U+A735, U+EFF5, U+F100-F10F, U+F111-F11E, U+F121-F123, U+F126-F15C, U+F15F-F175, U+F177-F180, U+F182-F185, U+F187-F19C, U+F19E-F1A1, U+F1A3-F1A4, U+F1A6-F210, U+F212-F24E, U+F25C-F2A1, U+F2A4, U+F2A6-F2A9, U+F2AC, U+F2AE-F2AF, U+F460-F468, U+F46A-F472, U+F500-F510, U+F512-F51F, U+F6C9, U+F6CE-F6D0, U+F6D3-F6D6, U+F6DE, U+F6F9-F6FA, U+F6FD, U+F6FF, U+F724, U+F730-F739, U+F761-F77A, U+F7A2, U+F7E0-F7F6, U+F7F8-F7FF, U+FB00-FB04, U+FE66, U+10144-10147, U+1D703;
+}
+@font-face {
+  font-family: 'CMU Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 500;
+  src: url(./fonts/cmu/cmu-serif-latin-500-italic.woff2) format(woff2);
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+
+@font-face {
+  font-family: 'CMU Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 500;
+  src: url(./fonts/cmu/cmu-serif-cyrillic-500-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
+@font-face {
+  font-family: 'CMU Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 500;
+  src: url(./fonts/cmu/cmu-serif-greek-500-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+374-375, U+37A, U+37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE, U+3D1, U+3D8-3DD, U+3DF-3E1, U+3F5;
+}
+
+@font-face {
+  font-family: 'CMU Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 500;
+  src: url(./fonts/cmu/cmu-serif-extra-500-italic.woff2) format(woff2);
+  unicode-range: U+100-121, U+124-125, U+128-12D, U+130, U+132-135, U+139-13A, U+13D-13E, U+141-144, U+147-148, U+14A-151, U+154-155, U+158-165, U+168-171, U+174-17F, U+186, U+18F-190, U+192, U+1A0-1A1, U+1AF-1B0, U+1B7, U+1C4-1D4, U+1DD, U+1E2-1E3, U+1E6-1E9, U+1EE-1F5, U+1F8-1F9, U+1FC-21B, U+21E-21F, U+226-227, U+22E-22F, U+232-233, U+237, U+245, U+254, U+259, U+25B-25C, U+265, U+26F, U+275, U+279, U+283, U+287, U+28C, U+292, U+2B9, U+2C7, U+2CE-2CF, U+2D8-2D9, U+2DB, U+2DD, U+302, U+305-307, U+30A-30C, U+30F, U+311, U+313-317, U+324-328, U+32C-332, U+334-335, U+337-338, U+347, U+35C-35D, U+361, U+460-477, U+47A-486, U+488-48F, U+492-4AF, U+4B2-4C9, U+4CB-4CE, U+4D0-4F9, U+4FC-4FF, U+512-513, U+51A-51D, U+E3F, U+1E00-1E13, U+1E18-1E1B, U+1E1E-1E27, U+1E2A-1E2D, U+1E30-1E4B, U+1E54-1E63, U+1E68-1E77, U+1E7C-1E99, U+1E9B, U+1EA0-1EF9, U+1F00-1F15, U+1F18-1F1D, U+1F20-1F45, U+1F48-1F4D, U+1F50-1F57, U+1F59, U+1F5B, U+1F5D, U+1F5F-1F7D, U+1F80-1FB4, U+1FB6-1FC4, U+1FC6-1FD3, U+1FD6-1FDB, U+1FDD-1FEF, U+1FF2-1FF4, U+1FF6-1FFE, U+2000-2001, U+2003-2008, U+200A, U+200C-200D, U+2010-2012, U+2016, U+201B, U+201F-2021, U+2029, U+2030-2031, U+203B, U+203D, U+203F-2040, U+2045-2046, U+2052, U+2054, U+2080, U+20A1, U+20A4, U+20A6, U+20A9, U+20AB, U+20B2, U+2103, U+2117, U+211E, U+2120, U+2126-2127, U+212E, U+2190, U+2192, U+2206, U+2217, U+221A, U+22C6, U+2329-232A, U+2422-2423, U+25CB, U+25E6, U+262D, U+266A, U+26AD-26AE, U+271D, U+2E18, U+301A-301B, U+A46A-A46B, U+A640, U+A648, U+A656, U+EFF5, U+F100-F10F, U+F111-F11E, U+F121-F123, U+F126-F140, U+F1AB-F1AC, U+F1B1-F1B5, U+F24C-F24E, U+F25C-F2A1, U+F2A4, U+F2A6-F2A8, U+F460-F468, U+F46A-F472, U+F6C4, U+F6C6-F6C9, U+F6CE-F6D0, U+F6D3-F6D6, U+F6DE, U+F724, U+F730-F739, U+F7A2, U+FB00-FB04, U+FE66, U+10144-10147;
+}
+@font-face {
+  font-family: 'CMU Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/cmu/cmu-serif-latin-700-normal.woff2) format(woff2);
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+329, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+
+@font-face {
+  font-family: 'CMU Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/cmu/cmu-serif-cyrillic-700-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
+@font-face {
+  font-family: 'CMU Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/cmu/cmu-serif-greek-700-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+374-375, U+37A, U+37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE, U+3D1, U+3D5, U+3D8-3DD, U+3DF-3E1, U+3F1, U+3F5;
+}
+
+@font-face {
+  font-family: 'CMU Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/cmu/cmu-serif-extra-700-normal.woff2) format(woff2);
+  unicode-range: U+100-121, U+124-125, U+127-12D, U+130, U+132-135, U+139-13A, U+13D-13E, U+141-144, U+147-148, U+14A-151, U+154-155, U+158-165, U+168-171, U+174-180, U+186, U+188, U+18E-190, U+192, U+195, U+199-19B, U+19E, U+1A0-1A1, U+1A5, U+1A7-1A8, U+1AA-1AB, U+1AD, U+1AF-1B0, U+1B7, U+1B9-1BA, U+1BF-1D4, U+1DD, U+1E2-1E3, U+1E6-1E9, U+1EE-1F5, U+1F8-1F9, U+1FC-21B, U+21E-21F, U+221, U+225-227, U+22E-22F, U+232-233, U+235-239, U+245, U+250-2BA, U+2BD-2C3, U+2C7-2D9, U+2DB, U+2DD-2E9, U+2F9-2FA, U+302, U+305-307, U+30A-30F, U+311, U+313-31A, U+31C-322, U+324-328, U+32A-332, U+334-335, U+337-33D, U+346-349, U+34D, U+35C-35D, U+360-362, U+460-477, U+47A-486, U+488-48F, U+492-4AF, U+4B2-4CE, U+4D0-4F9, U+4FC-4FF, U+512-513, U+51A-51D, U+E3F, U+1D00, U+1D07, U+1D0A-1D0B, U+1D0D, U+1D18-1D19, U+1D1C, U+1D43-1D4B, U+1D4D, U+1D4F-1D53, U+1D56-1D58, U+1D5A-1D5B, U+1D5D-1D5E, U+1D60-1D61, U+1D78, U+1D90-1D93, U+1D97, U+1DC4-1DC5, U+1DC8-1DC9, U+1E00-1E13, U+1E18-1E1B, U+1E1E-1E27, U+1E2A-1E2D, U+1E30-1E4B, U+1E54-1E63, U+1E68-1E77, U+1E7C-1E99, U+1E9B, U+1EA0-1EF9, U+1F00-1F15, U+1F18-1F1D, U+1F20-1F45, U+1F48-1F4D, U+1F50-1F57, U+1F59, U+1F5B, U+1F5D, U+1F5F-1F7D, U+1F80-1FB4, U+1FB6-1FC4, U+1FC6-1FD3, U+1FD6-1FDB, U+1FDD-1FEF, U+1FF2-1FF4, U+1FF6-1FFE, U+2000-2001, U+2003-2008, U+200A, U+200C-200D, U+2010-2012, U+2016, U+201B, U+201F-2021, U+2029, U+2030-2031, U+203B, U+203D, U+203F-2040, U+2045-2046, U+2052, U+2054, U+207F-2080, U+20A1, U+20A4, U+20A6, U+20A9, U+20AB, U+20B2, U+2103, U+2117, U+211E, U+2120, U+2126-2127, U+212E, U+2190, U+2192, U+2197-2198, U+2206, U+2217, U+221A, U+22C6, U+2322, U+2329-232A, U+2422-2423, U+2502, U+2551, U+25CB, U+25E6, U+262D, U+2640, U+266A, U+26AD-26AE, U+26B2, U+271D, U+2C71, U+2E18, U+301A-301B, U+A46A-A46B, U+A640-A641, U+A648-A649, U+A656-A657, U+A71B-A71C, U+A727, U+A72D, U+A730, U+A735, U+EFF5, U+F100-F10F, U+F111-F11E, U+F121-F123, U+F126-F15C, U+F15F-F175, U+F177-F180, U+F182-F185, U+F187-F19C, U+F19E-F1A1, U+F1A3-F1A4, U+F1A6-F210, U+F212-F24E, U+F25C-F2A1, U+F2A4, U+F2A6-F2A9, U+F2AC, U+F2AE-F2AF, U+F460-F468, U+F46A-F472, U+F500-F510, U+F512-F51F, U+F6C9, U+F6CE-F6D0, U+F6D3-F6D6, U+F6DE, U+F6F9-F6FA, U+F6FD, U+F6FF, U+F724, U+F730-F739, U+F761-F77A, U+F7A2, U+F7E0-F7F6, U+F7F8-F7FF, U+FB00-FB04, U+FE66, U+10144-10147, U+1D703;
+}
+@font-face {
+  font-family: 'CMU Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/cmu/cmu-serif-latin-700-italic.woff2) format(woff2);
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+
+@font-face {
+  font-family: 'CMU Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/cmu/cmu-serif-cyrillic-700-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
+@font-face {
+  font-family: 'CMU Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/cmu/cmu-serif-greek-700-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+374-375, U+37A, U+37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE, U+3D1, U+3D8-3DD, U+3DF-3E1, U+3F5;
+}
+
+@font-face {
+  font-family: 'CMU Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/cmu/cmu-serif-extra-700-italic.woff2) format(woff2);
+  unicode-range: U+100-121, U+124-125, U+128-12D, U+130, U+132-135, U+139-13A, U+13D-13E, U+141-144, U+147-148, U+14A-151, U+154-155, U+158-165, U+168-171, U+174-17F, U+186, U+18F-190, U+192, U+1A0-1A1, U+1AF-1B0, U+1B7, U+1C4-1D4, U+1DD, U+1E2-1E3, U+1E6-1E9, U+1EE-1F5, U+1F8-1F9, U+1FC-21B, U+21E-21F, U+226-227, U+22E-22F, U+232-233, U+237, U+245, U+254, U+259, U+25B-25C, U+265, U+26F, U+275, U+279, U+287, U+292, U+2B9, U+2C7, U+2CE-2CF, U+2D8-2D9, U+2DB, U+2DD, U+302, U+305-307, U+30A-30C, U+30F, U+311, U+313-317, U+324-328, U+32C-332, U+334-335, U+337-338, U+347, U+35C-35D, U+361, U+460-477, U+47A-486, U+488-48F, U+492-4AF, U+4B2-4C9, U+4CB-4CE, U+4D0-4F9, U+4FC-4FF, U+512-513, U+51A-51D, U+E3F, U+1E00-1E13, U+1E18-1E1B, U+1E1E-1E27, U+1E2A-1E2D, U+1E30-1E4B, U+1E54-1E63, U+1E68-1E77, U+1E7C-1E99, U+1E9B, U+1EA0-1EF9, U+1F00-1F15, U+1F18-1F1D, U+1F20-1F45, U+1F48-1F4D, U+1F50-1F57, U+1F59, U+1F5B, U+1F5D, U+1F5F-1F7D, U+1F80-1FB4, U+1FB6-1FC4, U+1FC6-1FD3, U+1FD6-1FDB, U+1FDD-1FEF, U+1FF2-1FF4, U+1FF6-1FFE, U+2000-2001, U+2003-2008, U+200A, U+200C-200D, U+2010-2012, U+2016, U+201B, U+201F-2021, U+2029, U+2030-2031, U+203B, U+203D, U+203F-2040, U+2045-2046, U+2052, U+2054, U+2080, U+20A1, U+20A4, U+20A6, U+20A9, U+20AB, U+20B2, U+2103, U+2117, U+211E, U+2120, U+2126-2127, U+212E, U+2190, U+2192, U+2206, U+2217, U+221A, U+22C6, U+2329-232A, U+2422-2423, U+25CB, U+25E6, U+262D, U+266A, U+26AD-26AE, U+271D, U+2E18, U+301A-301B, U+A46A-A46B, U+A640, U+A648, U+A656, U+EFF5, U+F100-F10F, U+F111-F11E, U+F121-F123, U+F126-F140, U+F1AB-F1AC, U+F1B1-F1B5, U+F24C-F24E, U+F25C-F2A1, U+F2A4, U+F2A6-F2A8, U+F460-F468, U+F46A-F472, U+F6C4, U+F6C6-F6C9, U+F6CE-F6D0, U+F6D3-F6D6, U+F6DE, U+F724, U+F730-F739, U+F7A2, U+FB00-FB04, U+FE66, U+10144-10147;
+}
+@font-face {
+  font-family: 'CMU Sans Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(./fonts/cmu-sans/cmu-sans-serif-latin-500-normal.woff2) format(woff2);
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+329, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+
+@font-face {
+  font-family: 'CMU Sans Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(./fonts/cmu-sans/cmu-sans-serif-cyrillic-500-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
+@font-face {
+  font-family: 'CMU Sans Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(./fonts/cmu-sans/cmu-sans-serif-greek-500-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+374-375, U+37A, U+37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE, U+3D1, U+3D8-3DD, U+3DF-3E1, U+3F5;
+}
+
+@font-face {
+  font-family: 'CMU Sans Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(./fonts/cmu-sans/cmu-sans-serif-extra-500-normal.woff2) format(woff2);
+  unicode-range: U+100-121, U+124-125, U+127-12D, U+130, U+132-135, U+139-13A, U+13D-13E, U+141-144, U+147-148, U+14A-151, U+154-155, U+158-165, U+168-171, U+174-180, U+186, U+188, U+18E-190, U+192, U+195, U+199-19B, U+19E, U+1A0-1A1, U+1A5, U+1A7-1A8, U+1AA-1AB, U+1AD, U+1AF-1B0, U+1B7, U+1B9-1BA, U+1BF-1D4, U+1DD, U+1E2-1E3, U+1E6-1E9, U+1EB, U+1ED-1F5, U+1F8-1F9, U+1FC-21B, U+21E-21F, U+221, U+225-227, U+22E-22F, U+232-233, U+235-239, U+245, U+250-2BA, U+2BD-2C3, U+2C7-2D9, U+2DB, U+2DD-2E9, U+2F9-2FA, U+302, U+305-307, U+30A-30F, U+311, U+313-31A, U+31C-322, U+324-328, U+32A-332, U+334-335, U+337-33D, U+346-349, U+34D, U+35C-35D, U+360-362, U+460-477, U+47A-486, U+488-48F, U+492-4AF, U+4B2-4CE, U+4D0-4F9, U+4FC-4FF, U+512-513, U+51A-51D, U+E3F, U+1D00, U+1D07, U+1D0A-1D0B, U+1D0D, U+1D18-1D19, U+1D1C, U+1D43-1D4B, U+1D4D, U+1D4F-1D53, U+1D56-1D58, U+1D5A-1D5B, U+1D5D-1D5E, U+1D60-1D61, U+1D78, U+1D90-1D93, U+1D97, U+1DC4-1DC5, U+1DC8-1DC9, U+1E00-1E13, U+1E18-1E1B, U+1E1E-1E27, U+1E2A-1E2D, U+1E30-1E4B, U+1E54-1E63, U+1E68-1E77, U+1E7C-1E99, U+1E9B, U+1EA0-1EF9, U+1F00-1F15, U+1F18-1F1D, U+1F20-1F45, U+1F48-1F4D, U+1F50-1F57, U+1F59, U+1F5B, U+1F5D, U+1F5F-1F7D, U+1F80-1FB4, U+1FB6-1FC4, U+1FC6-1FD3, U+1FD6-1FDB, U+1FDD-1FEF, U+1FF2-1FF4, U+1FF6-1FFE, U+2000-2001, U+2003-2008, U+200A, U+200C-200D, U+2010-2012, U+2016, U+201B, U+201F-2021, U+2029, U+2030-2031, U+203B, U+203D, U+203F-2040, U+2045-2046, U+2052, U+2054, U+207F-2080, U+20A1, U+20A4, U+20A6, U+20A9, U+20AB, U+20B2, U+2103, U+2117, U+211E, U+2120, U+2126-2127, U+212E, U+2190, U+2192, U+2197-2198, U+2206, U+2217, U+221A, U+22C6, U+2322, U+2329-232A, U+2422-2423, U+2502, U+2551, U+25CB, U+25E6, U+262D, U+2640, U+266A, U+26AD-26AE, U+26B2, U+271D, U+2C71, U+2E18, U+301A-301B, U+A46A-A46B, U+A640-A641, U+A648-A649, U+A656-A657, U+A71B-A71C, U+A727, U+A72D, U+A730, U+A735, U+EFF5, U+F100-F10F, U+F111-F11E, U+F121-F123, U+F126-F15C, U+F15F-F175, U+F177-F180, U+F182-F185, U+F187-F19C, U+F19E-F1A1, U+F1A3-F1A4, U+F1A6-F1B5, U+F24C-F24E, U+F25C-F2A1, U+F2A4, U+F2A6-F2A9, U+F2AC, U+F2AE-F2AF, U+F460-F468, U+F46A-F472, U+F500-F510, U+F512-F51F, U+F6C9, U+F6CE-F6D0, U+F6D3-F6D6, U+F6DE, U+F724, U+F730-F739, U+F7A2, U+FB00-FB04, U+FE66, U+10144-10147;
+}
+@font-face {
+  font-family: 'CMU Sans Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 500;
+  src: url(./fonts/cmu-sans/cmu-sans-serif-latin-500-italic.woff2) format(woff2);
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+329, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+
+@font-face {
+  font-family: 'CMU Sans Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 500;
+  src: url(./fonts/cmu-sans/cmu-sans-serif-cyrillic-500-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
+@font-face {
+  font-family: 'CMU Sans Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 500;
+  src: url(./fonts/cmu-sans/cmu-sans-serif-greek-500-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+374-375, U+37A, U+37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE, U+3D1, U+3D8-3DD, U+3DF-3E1, U+3F5;
+}
+
+@font-face {
+  font-family: 'CMU Sans Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 500;
+  src: url(./fonts/cmu-sans/cmu-sans-serif-extra-500-italic.woff2) format(woff2);
+  unicode-range: U+100-121, U+124-125, U+127-12D, U+130, U+132-135, U+139-13A, U+13D-13E, U+141-144, U+147-148, U+14A-151, U+154-155, U+158-165, U+168-171, U+174-180, U+186, U+188, U+18E-190, U+192, U+195, U+199-19B, U+19E, U+1A0-1A1, U+1A5, U+1A7-1A8, U+1AA-1AB, U+1AD, U+1AF-1B0, U+1B7, U+1B9-1BA, U+1BF-1D4, U+1DD, U+1E2-1E3, U+1E6-1E9, U+1EE-1F5, U+1F8-1F9, U+1FC-21B, U+21E-21F, U+221, U+225-227, U+22E-22F, U+232-233, U+235-239, U+245, U+250-2BA, U+2BD-2C3, U+2C7-2D9, U+2DB, U+2DD-2E9, U+2F9-2FA, U+302, U+305-307, U+30A-30F, U+311, U+313-31A, U+31C-322, U+324-328, U+32A-332, U+334-335, U+337-33D, U+346-349, U+34D, U+35C-35D, U+360-362, U+460-477, U+47A-486, U+488-48F, U+492-4AF, U+4B2-4CE, U+4D0-4F9, U+4FC-4FF, U+512-513, U+51A-51D, U+E3F, U+1D00, U+1D07, U+1D0A-1D0B, U+1D0D, U+1D18-1D19, U+1D1C, U+1D43-1D4B, U+1D4D, U+1D4F-1D53, U+1D56-1D58, U+1D5A-1D5B, U+1D5D-1D5E, U+1D60-1D61, U+1D78, U+1D90-1D93, U+1D97, U+1DC4-1DC5, U+1DC8-1DC9, U+1E00-1E13, U+1E18-1E1B, U+1E1E-1E27, U+1E2A-1E2D, U+1E30-1E4B, U+1E54-1E63, U+1E68-1E77, U+1E7C-1E99, U+1E9B, U+1EA0-1EF9, U+1F00-1F15, U+1F18-1F1D, U+1F20-1F45, U+1F48-1F4D, U+1F50-1F57, U+1F59, U+1F5B, U+1F5D, U+1F5F-1F7D, U+1F80-1FB4, U+1FB6-1FC4, U+1FC6-1FD3, U+1FD6-1FDB, U+1FDD-1FEF, U+1FF2-1FF4, U+1FF6-1FFE, U+2000-2001, U+2003-2008, U+200A, U+200C-200D, U+2010-2012, U+2016, U+201B, U+201F-2021, U+2029, U+2030-2031, U+203B, U+203D, U+203F-2040, U+2045-2046, U+2052, U+2054, U+207F-2080, U+20A1, U+20A4, U+20A6, U+20A9, U+20AB, U+20B2, U+2103, U+2117, U+211E, U+2120, U+2126-2127, U+212E, U+2190, U+2192, U+2197-2198, U+2206, U+2217, U+221A, U+22C6, U+2322, U+2329-232A, U+2422-2423, U+2502, U+2551, U+25CB, U+25E6, U+262D, U+2640, U+266A, U+26AD-26AE, U+26B2, U+271D, U+2C71, U+2E18, U+301A-301B, U+A46A-A46B, U+A640-A641, U+A648-A649, U+A656-A657, U+A71B-A71C, U+A727, U+A72D, U+A730, U+A735, U+EFF5, U+F100-F10F, U+F111-F11E, U+F121-F123, U+F126-F15C, U+F15F-F175, U+F177-F180, U+F182-F185, U+F187-F19C, U+F19E-F1A1, U+F1A3-F1A4, U+F1A6-F1B5, U+F24C-F24E, U+F25C-F2A1, U+F2A4, U+F2A6-F2A9, U+F2AC, U+F2AE-F2AF, U+F460-F468, U+F46A-F472, U+F6C9, U+F6CE-F6D0, U+F6D3-F6D6, U+F6DE, U+F724, U+F730-F739, U+F7A2, U+FB00-FB04, U+FE66, U+10144-10147;
+}
+@font-face {
+  font-family: 'CMU Sans Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/cmu-sans/cmu-sans-serif-latin-700-normal.woff2) format(woff2);
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+329, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+
+@font-face {
+  font-family: 'CMU Sans Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/cmu-sans/cmu-sans-serif-cyrillic-700-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
+@font-face {
+  font-family: 'CMU Sans Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/cmu-sans/cmu-sans-serif-greek-700-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+374-375, U+37A, U+37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE, U+3D1, U+3D8-3DD, U+3DF-3E1, U+3F5;
+}
+
+@font-face {
+  font-family: 'CMU Sans Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/cmu-sans/cmu-sans-serif-extra-700-normal.woff2) format(woff2);
+  unicode-range: U+100-121, U+124-125, U+127-12D, U+130, U+132-135, U+139-13A, U+13D-13E, U+141-144, U+147-148, U+14A-151, U+154-155, U+158-165, U+168-171, U+174-180, U+186, U+188, U+18E-190, U+192, U+195, U+199-19B, U+19E, U+1A0-1A1, U+1A5, U+1A7-1A8, U+1AA-1AB, U+1AD, U+1AF-1B0, U+1B7, U+1B9-1BA, U+1BF-1D4, U+1DD, U+1E2-1E3, U+1E6-1E9, U+1EE-1F5, U+1F8-1F9, U+1FC-21B, U+21E-21F, U+221, U+225-227, U+22E-22F, U+232-233, U+235-239, U+245, U+250-2BA, U+2BD-2C3, U+2C7-2D9, U+2DB, U+2DD-2E9, U+2F9-2FA, U+302, U+305-307, U+30A-30F, U+311, U+313-31A, U+31C-322, U+324-328, U+32A-332, U+334-335, U+337-33D, U+346-349, U+34D, U+35C-35D, U+360-362, U+460-477, U+47A-486, U+488-48F, U+492-4AF, U+4B2-4CE, U+4D0-4F9, U+4FC-4FF, U+512-513, U+51A-51D, U+E3F, U+1D00, U+1D07, U+1D0A-1D0B, U+1D0D, U+1D18-1D19, U+1D1C, U+1D43-1D4B, U+1D4D, U+1D4F-1D53, U+1D56-1D58, U+1D5A-1D5B, U+1D5D-1D5E, U+1D60-1D61, U+1D78, U+1D90-1D93, U+1D97, U+1DC4-1DC5, U+1DC8-1DC9, U+1E00-1E13, U+1E18-1E1B, U+1E1E-1E27, U+1E2A-1E2D, U+1E30-1E4B, U+1E54-1E63, U+1E68-1E77, U+1E7C-1E99, U+1E9B, U+1EA0-1EF9, U+1F00-1F15, U+1F18-1F1D, U+1F20-1F45, U+1F48-1F4D, U+1F50-1F57, U+1F59, U+1F5B, U+1F5D, U+1F5F-1F7D, U+1F80-1FB4, U+1FB6-1FC4, U+1FC6-1FD3, U+1FD6-1FDB, U+1FDD-1FEF, U+1FF2-1FF4, U+1FF6-1FFE, U+2000-2001, U+2003-2008, U+200A, U+200C-200D, U+2010-2012, U+2016, U+201B, U+201F-2021, U+2029, U+2030-2031, U+203B, U+203D, U+203F-2040, U+2045-2046, U+2052, U+2054, U+207F-2080, U+20A1, U+20A4, U+20A6, U+20A9, U+20AB, U+20B2, U+2103, U+2117, U+211E, U+2120, U+2126-2127, U+212E, U+2190, U+2192, U+2197-2198, U+2206, U+2217, U+221A, U+22C6, U+2322, U+2329-232A, U+2422-2423, U+2502, U+2551, U+25CB, U+25E6, U+262D, U+2640, U+266A, U+26AD-26AE, U+26B2, U+271D, U+2C71, U+2E18, U+301A-301B, U+A46A-A46B, U+A640-A641, U+A648-A649, U+A656-A657, U+A71B-A71C, U+A727, U+A72D, U+A730, U+A735, U+EFF5, U+F100-F10F, U+F111-F11E, U+F121-F123, U+F126-F15C, U+F15F-F175, U+F177-F180, U+F182-F185, U+F187-F19C, U+F19E-F1A1, U+F1A3-F1A4, U+F1A6-F1B5, U+F24C-F24E, U+F25C-F2A1, U+F2A4, U+F2A6-F2A9, U+F2AC, U+F2AE-F2AF, U+F460-F468, U+F46A-F472, U+F500-F510, U+F512-F51F, U+F6C9, U+F6CE-F6D0, U+F6D3-F6D6, U+F6DE, U+F724, U+F730-F739, U+F7A2, U+FB00-FB04, U+FE66, U+10144-10147;
+}
+@font-face {
+  font-family: 'CMU Sans Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/cmu-sans/cmu-sans-serif-latin-700-italic.woff2) format(woff2);
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+
+@font-face {
+  font-family: 'CMU Sans Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/cmu-sans/cmu-sans-serif-cyrillic-700-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
+@font-face {
+  font-family: 'CMU Sans Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/cmu-sans/cmu-sans-serif-greek-700-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+374-375, U+37A, U+37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE, U+3D1, U+3D8-3DD, U+3DF-3E1;
+}
+
+@font-face {
+  font-family: 'CMU Sans Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/cmu-sans/cmu-sans-serif-extra-700-italic.woff2) format(woff2);
+  unicode-range: U+100-121, U+124-125, U+128-12D, U+130, U+132-135, U+139-13A, U+13D-13E, U+141-144, U+147-148, U+14A-151, U+154-155, U+158-165, U+168-171, U+174-17F, U+186, U+18E-190, U+192, U+1A0-1A1, U+1A7-1A8, U+1AF-1B0, U+1B7, U+1C4-1D4, U+1DD, U+1E2-1E3, U+1E6-1E9, U+1EE-1F5, U+1F8-1F9, U+1FC-21B, U+21E-21F, U+226-227, U+22E-22F, U+232-233, U+237, U+245, U+250, U+254, U+258-259, U+25B-25C, U+265, U+26A, U+26F, U+275, U+279, U+287, U+28C-28E, U+292, U+299, U+29C, U+29E, U+2B0, U+2B2-2B4, U+2B7-2B9, U+2C7, U+2CE-2CF, U+2D8-2D9, U+2DB, U+2DD, U+2E1-2E3, U+302, U+305-307, U+30A-30C, U+30F, U+311, U+313-317, U+324-328, U+32C-332, U+334-335, U+337-338, U+347, U+35C-35D, U+361, U+460-477, U+47A-486, U+488-48F, U+492-4AF, U+4B2-4CE, U+4D0-4F9, U+4FC-4FF, U+512-513, U+51A-51D, U+E3F, U+1D43-1D44, U+1D46-1D4B, U+1D4D, U+1D4F-1D53, U+1D56-1D58, U+1D5A-1D5B, U+1D5D-1D5E, U+1D60-1D61, U+1D78, U+1E00-1E13, U+1E18-1E1B, U+1E1E-1E27, U+1E2A-1E2D, U+1E30-1E4B, U+1E54-1E63, U+1E68-1E77, U+1E7C-1E99, U+1E9B, U+1EA0-1EF9, U+1F00-1F15, U+1F18-1F1D, U+1F20-1F45, U+1F48-1F4D, U+1F50-1F57, U+1F59, U+1F5B, U+1F5D, U+1F5F-1F7D, U+1F80-1FB4, U+1FB6-1FC4, U+1FC6-1FD3, U+1FD6-1FDB, U+1FDD-1FEF, U+1FF2-1FF4, U+1FF6-1FFE, U+2000-2001, U+2003-2008, U+200A, U+200C-200D, U+2010-2012, U+2016, U+201B, U+201F-2021, U+2029, U+2030-2031, U+203B, U+203D, U+203F-2040, U+2045-2046, U+2052, U+2054, U+207F-2080, U+20A1, U+20A4, U+20A6, U+20A9, U+20AB, U+20B2, U+2103, U+2117, U+211E, U+2120, U+2126-2127, U+212E, U+2190, U+2192, U+2206, U+2217, U+221A, U+22C6, U+2329-232A, U+2422-2423, U+25CB, U+25E6, U+262D, U+266A, U+26AD-26AE, U+271D, U+2C71, U+2E18, U+301A-301B, U+A46A-A46B, U+A640-A641, U+A648-A649, U+A656-A657, U+EFF5, U+F100-F10F, U+F111-F11E, U+F121-F123, U+F126-F140, U+F1AB-F1AC, U+F1B1-F1B5, U+F24C-F24E, U+F25C-F2A1, U+F2A4, U+F2A6-F2A9, U+F2AC, U+F2AE-F2AF, U+F460-F468, U+F46A-F472, U+F6C9, U+F6CE-F6D0, U+F6D3-F6D6, U+F6DE, U+F724, U+F730-F739, U+F7A2, U+FB00-FB04, U+FE66, U+10144-10147;
+}
+/* Self-hosted, unmodified Fontsource web assets; SIL OFL 1.1 licenses in fonts/. */
+@font-face {
+  font-family: 'STIX Two Text Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url(./fonts/stix/stix-two-text-cyrillic-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+2116;
+}
+
+@font-face {
+  font-family: 'STIX Two Text Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url(./fonts/stix/stix-two-text-cyrillic-ext-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+20, U+A0, U+462-463, U+46A-46B, U+472-475;
+}
+
+@font-face {
+  font-family: 'STIX Two Text Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url(./fonts/stix/stix-two-text-greek-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+20, U+A0, U+37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE, U+3D0-3D2, U+3D5-3D6, U+3D8-3E1, U+3F0-3F1, U+3F4-3F6;
+}
+
+@font-face {
+  font-family: 'STIX Two Text Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url(./fonts/stix/stix-two-text-latin-ext-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+20, U+A0, U+100-130, U+132-151, U+154-180, U+188, U+190, U+192, U+195, U+199-19B, U+19E, U+1A0-1A1, U+1A5, U+1AA-1AB, U+1AD, U+1AF-1B0, U+1B5, U+1BA-1BB, U+1BE, U+1C0-1C3, U+1DE-1DF, U+1F0, U+1FA-1FF, U+218-21B, U+221, U+228-229, U+234-237, U+250-2BA, U+2BC-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2E9, U+2EC-2ED, U+2F7, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1D00, U+1D07, U+1D1C, U+1D81, U+1D84-1D85, U+1D8A, U+1D8D-1D8E, U+1D98, U+1DA3, U+1E00-1E9F, U+1EF2-1EF9, U+2020, U+20A3-20A4, U+20A7, U+20AB, U+20B9-20BA, U+20BD, U+2113, U+A727, U+A792;
+}
+
+@font-face {
+  font-family: 'STIX Two Text Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url(./fonts/stix/stix-two-text-vietnamese-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+20, U+A0, U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: 'STIX Two Text Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url(./fonts/stix/stix-two-text-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+329, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: 'STIX Two Text Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url(./fonts/stix/stix-two-text-extra-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+2CD, U+2D8-2D9, U+2DB, U+302, U+305-307, U+30A-322, U+324-328, U+32A-33F, U+346-347, U+34C, U+359, U+35C, U+360-362, U+2000-2001, U+2003-2008, U+200A, U+200C-200D, U+2010-2012, U+2015-2017, U+201B, U+201F, U+2021, U+2025, U+202F-2031, U+2034-2038, U+203B-203C, U+203E, U+2040, U+2043, U+2047, U+204B-2052, U+2057, U+205F, U+2070-2071, U+2074-208E, U+20D0-20D2, U+20D6-20D7, U+20DB-20DF, U+20E1, U+20E4-20F0, U+2100-2112, U+2114-2115, U+2117-2121, U+2123-214F, U+2153-215E, U+2423, U+25CC, U+FB00-FB04;
+}
+@font-face {
+  font-family: 'STIX Two Text Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url(./fonts/stix/stix-two-text-cyrillic-wght-italic.woff2) format('woff2-variations');
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+2116;
+}
+
+@font-face {
+  font-family: 'STIX Two Text Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url(./fonts/stix/stix-two-text-cyrillic-ext-wght-italic.woff2) format('woff2-variations');
+  unicode-range: U+20, U+A0, U+462-463, U+46A-46B, U+472-475;
+}
+
+@font-face {
+  font-family: 'STIX Two Text Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url(./fonts/stix/stix-two-text-greek-wght-italic.woff2) format('woff2-variations');
+  unicode-range: U+20, U+A0, U+37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE, U+3D0-3D2, U+3D5-3D6, U+3D8-3E1, U+3F0-3F1, U+3F4-3F6;
+}
+
+@font-face {
+  font-family: 'STIX Two Text Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url(./fonts/stix/stix-two-text-latin-ext-wght-italic.woff2) format('woff2-variations');
+  unicode-range: U+20, U+A0, U+100-130, U+132-151, U+154-180, U+188, U+190, U+192, U+195, U+199-19B, U+19E, U+1A0-1A1, U+1A5, U+1AA-1AB, U+1AD, U+1AF-1B0, U+1B5, U+1BA-1BB, U+1BE, U+1C0-1C3, U+1DE-1DF, U+1F0, U+1FA-1FF, U+218-21B, U+221, U+228-229, U+234-237, U+250-2BA, U+2BC-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2E9, U+2EC-2ED, U+2F7, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1D00, U+1D07, U+1D1C, U+1D81, U+1D84-1D85, U+1D8A, U+1D8D-1D8E, U+1D98, U+1DA3, U+1E00-1E9F, U+1EF2-1EF9, U+2020, U+20A3-20A4, U+20A7, U+20AB, U+20B9-20BA, U+20BD, U+2113, U+A727, U+A792;
+}
+
+@font-face {
+  font-family: 'STIX Two Text Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url(./fonts/stix/stix-two-text-vietnamese-wght-italic.woff2) format('woff2-variations');
+  unicode-range: U+20, U+A0, U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: 'STIX Two Text Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url(./fonts/stix/stix-two-text-latin-wght-italic.woff2) format('woff2-variations');
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+329, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: 'STIX Two Text Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url(./fonts/stix/stix-two-text-extra-wght-italic.woff2) format('woff2-variations');
+  unicode-range: U+2CD, U+2D8-2D9, U+2DB, U+302, U+305-307, U+30A-322, U+324-328, U+32A-33F, U+346-347, U+34C, U+359, U+35C, U+360-362, U+2000-2001, U+2003-2008, U+200A, U+200C-200D, U+2010-2012, U+2015-2017, U+201B, U+201F, U+2021, U+2025, U+202F-2031, U+2034-2038, U+203B-203C, U+203E, U+2040, U+2043, U+2047, U+204B-2052, U+2057, U+205F, U+2070-2071, U+2074-208E, U+20D0-20D2, U+20D6-20D7, U+20DB-20DF, U+20E1, U+20E4-20F0, U+2100-2112, U+2114-2115, U+2117-2121, U+2123-214F, U+2153-215E, U+2423, U+25CC, U+FB00-FB04;
+}
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url(./fonts/source/source-serif-4-cyrillic-standard-normal.woff2) format('woff2-variations');
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url(./fonts/source/source-serif-4-cyrillic-ext-standard-normal.woff2) format('woff2-variations');
+  unicode-range: U+20, U+A0, U+462-463, U+472-475, U+492-493, U+496-49B, U+4A0-4A3, U+4AA-4AB, U+4AE-4AF, U+4B2-4B3, U+4B6-4B7, U+4BA-4BB, U+4C0-4C2, U+4CF-4D1, U+4D4-4D9, U+4E2-4E3, U+4E6-4E9, U+4EE-4EF, U+4F2-4F3, U+20B4;
+}
+
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url(./fonts/source/source-serif-4-greek-standard-normal.woff2) format('woff2-variations');
+  unicode-range: U+20, U+A0, U+374-375, U+37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE, U+3D7, U+3D9, U+3DB, U+3DD, U+3E1;
+}
+
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url(./fonts/source/source-serif-4-latin-ext-standard-normal.woff2) format('woff2-variations');
+  unicode-range: U+20, U+A0, U+100-12B, U+12E-130, U+134-151, U+154-165, U+168-17F, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1CD-1DC, U+1E6-1E7, U+1F8-1F9, U+218-21B, U+237, U+251, U+259, U+261, U+2B0, U+2B2-2B3, U+2B7-2B8, U+2BC, U+2BE-2BF, U+2C7-2CC, U+2DD, U+2E1-2E3, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1D43, U+1D47-1D49, U+1D4D, U+1D4F-1D50, U+1D52, U+1D56-1D58, U+1D5B, U+1D9C, U+1DA0, U+1DBB, U+1E0C-1E0F, U+1E20-1E21, U+1E24-1E25, U+1E2A-1E2B, U+1E36-1E3B, U+1E3E-1E3F, U+1E42-1E49, U+1E5A-1E63, U+1E6C-1E6F, U+1E80-1E85, U+1E8E-1E8F, U+1E92-1E93, U+1E97, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A4, U+20A6-20A7, U+20A9, U+20AB, U+20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF, U+2113;
+}
+
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url(./fonts/source/source-serif-4-vietnamese-standard-normal.woff2) format('woff2-variations');
+  unicode-range: U+20, U+A0, U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url(./fonts/source/source-serif-4-latin-standard-normal.woff2) format('woff2-variations');
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+329, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url(./fonts/source/source-serif-4-extra-standard-normal.woff2) format('woff2-variations');
+  unicode-range: U+2D8-2D9, U+2DB, U+302, U+306-307, U+30A-30C, U+31B, U+324, U+326-328, U+32E, U+331, U+2003-2007, U+200A, U+2010, U+2012, U+2015, U+2021, U+2025, U+202F-2030, U+203C, U+2047-2049, U+2070-2071, U+2074-2079, U+207D-2089, U+208D-208E, U+2117, U+2120, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190, U+2192, U+2196-2199, U+2202, U+2206, U+220F, U+2211, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25A0, U+25B2-25B3, U+25B6-25B7, U+25BC-25BD, U+25C0-25C1, U+25C6, U+25C9-25CA, U+2610-2611, U+266A, U+2713, U+2752, U+2E3A-2E3B, U+FB00-FB04, U+1F12F, U+1F16A-1F16B;
+}
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url(./fonts/source/source-serif-4-cyrillic-standard-italic.woff2) format('woff2-variations');
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url(./fonts/source/source-serif-4-cyrillic-ext-standard-italic.woff2) format('woff2-variations');
+  unicode-range: U+20, U+A0, U+462-463, U+472-475, U+492-493, U+496-49B, U+4A0-4A3, U+4AA-4AB, U+4AE-4AF, U+4B2-4B3, U+4B6-4B7, U+4BA-4BB, U+4C0-4C2, U+4CF-4D1, U+4D4-4D9, U+4E2-4E3, U+4E6-4E9, U+4EE-4EF, U+4F2-4F3, U+20B4;
+}
+
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url(./fonts/source/source-serif-4-greek-standard-italic.woff2) format('woff2-variations');
+  unicode-range: U+20, U+A0, U+374-375, U+37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE, U+3D7, U+3D9, U+3DB, U+3DD, U+3E1;
+}
+
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url(./fonts/source/source-serif-4-latin-ext-standard-italic.woff2) format('woff2-variations');
+  unicode-range: U+20, U+A0, U+100-12B, U+12E-130, U+134-151, U+154-165, U+168-17F, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1CD-1DC, U+1E6-1E7, U+1F8-1F9, U+218-21B, U+237, U+251, U+259, U+261, U+2B0, U+2B2-2B3, U+2B7-2B8, U+2BC, U+2BE-2BF, U+2C7-2CC, U+2DD, U+2E1-2E3, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1D43, U+1D47-1D49, U+1D4D, U+1D4F-1D50, U+1D52, U+1D56-1D58, U+1D5B, U+1D9C, U+1DA0, U+1DBB, U+1E0C-1E0F, U+1E20-1E21, U+1E24-1E25, U+1E2A-1E2B, U+1E36-1E3B, U+1E3E-1E3F, U+1E42-1E49, U+1E5A-1E63, U+1E6C-1E6F, U+1E80-1E85, U+1E8E-1E8F, U+1E92-1E93, U+1E97, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A4, U+20A6-20A7, U+20A9, U+20AB, U+20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF, U+2113;
+}
+
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url(./fonts/source/source-serif-4-vietnamese-standard-italic.woff2) format('woff2-variations');
+  unicode-range: U+20, U+A0, U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url(./fonts/source/source-serif-4-latin-standard-italic.woff2) format('woff2-variations');
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+329, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url(./fonts/source/source-serif-4-extra-standard-italic.woff2) format('woff2-variations');
+  unicode-range: U+2D8-2D9, U+2DB, U+302, U+306-307, U+30A-30C, U+31B, U+324, U+326-328, U+32E, U+331, U+2003-2007, U+200A, U+2010, U+2012, U+2015, U+2021, U+2025, U+202F-2030, U+203C, U+2047-2049, U+2070-2071, U+2074-2079, U+207D-2089, U+208D-208E, U+2117, U+2120, U+2126, U+212E, U+2153-2154, U+215B-215E, U+2190, U+2192, U+2196-2199, U+2202, U+2206, U+220F, U+2211, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25A0, U+25B2-25B3, U+25B6-25B7, U+25BC-25BD, U+25C0-25C1, U+25C6, U+25C9-25CA, U+2610-2611, U+266A, U+2713, U+2752, U+2E3A-2E3B, U+FB00-FB04, U+1F12F, U+1F16A-1F16B;
+}
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/libertinus/libertinus-serif-cyrillic-400-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/libertinus/libertinus-serif-cyrillic-ext-400-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+460-477, U+47C-47F, U+483, U+48C-48F, U+492-4AF, U+4B2-4C4, U+4C7-4CC, U+4D0-4F9, U+A656-A657;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/libertinus/libertinus-serif-greek-400-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+374-375, U+37A-37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE, U+3D0-3E1, U+3F0-3F6, U+3F8-3F9, U+3FB, U+3FD-3FF;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/libertinus/libertinus-serif-greek-ext-400-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+1F00-1F15, U+1F18-1F1D, U+1F20-1F45, U+1F48-1F4D, U+1F50-1F57, U+1F59, U+1F5B, U+1F5D, U+1F5F-1F7D, U+1F80-1FB4, U+1FB6-1FC4, U+1FC6-1FD3, U+1FD6-1FDB, U+1FDD-1FEF, U+1FF2-1FF4, U+1FF6-1FFE;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/libertinus/libertinus-serif-hebrew-400-normal.woff2) format(woff2);
+  unicode-range: U+20, U+2D, U+A0, U+307-308, U+5B0-5C3, U+5C6, U+5D0-5EA, U+5F0-5F4, U+200B-2010, U+25CC, U+FB20, U+FB29-FB36, U+FB38-FB3C, U+FB3E, U+FB40-FB41, U+FB43-FB44, U+FB46-FB4E;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/libertinus/libertinus-serif-latin-ext-400-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+100-130, U+132-151, U+154-2BA, U+2BC-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2E4, U+2EA-301, U+303-304, U+308-309, U+323, U+329, U+1D15, U+1D35, U+1D43-1D5F, U+1D62-1D67, U+1D9C, U+1DA0, U+1DA4, U+1DB6, U+1DBB, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A2-20A4, U+20A7-20A8, U+20AB, U+20AF, U+20B1, U+20B9, U+20BF, U+2113, U+2C60-2C6C, U+2C6E-2C6F, U+2C74-2C77, U+A720-A721, U+A765, U+A789-A78C, U+A793;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/libertinus/libertinus-serif-vietnamese-400-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/libertinus/libertinus-serif-latin-400-normal.woff2) format(woff2);
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+329, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/libertinus/libertinus-serif-extra-400-normal.woff2) format(woff2);
+  unicode-range: U+2CD, U+2D8-2D9, U+2DB, U+302, U+305-306, U+30A-322, U+324-328, U+32A-34E, U+350-36F, U+2000-2001, U+2003-2008, U+200A, U+2011-2012, U+2015-2017, U+201B, U+201F, U+2021, U+2023-2025, U+2027, U+202F-2031, U+2034-2037, U+203B-203E, U+2042, U+2047-204B, U+204F, U+2070-2071, U+2074-208E, U+2090-209C, U+2100-2103, U+2105-2106, U+2109, U+210C-210F, U+2111, U+2115, U+2119-211A, U+211C-211D, U+2120, U+2124, U+2126-2127, U+212E, U+2132, U+2135-2139, U+214F, U+2153-2184, U+2190, U+2192, U+2194-219B, U+21A6, U+21A8, U+21AE, U+21BC-21BD, U+21C0-21C1, U+21CB-21D9, U+2200-220D, U+220F-2211, U+2213-2214, U+2216-222E, U+2236, U+223C, U+2241, U+2245, U+2248-2249, U+2259, U+2260-2262, U+2264-2265, U+226A-226B, U+226E-2271, U+2282-2285, U+2295-2298, U+22A2-22A6, U+22B6-22B7, U+22C5, U+22EE-22EF, U+2300, U+2302-2303, U+2310, U+2320-2321, U+2326-2327, U+2329-232B, U+237D, U+2380, U+239B-23AE, U+23D3, U+2423, U+2460-2487, U+24B6-24FF, U+25A0-25A1, U+25B2-25B3, U+25B6-25B7, U+25BC-25BD, U+25C0-25C1, U+25C6-25C7, U+25C9-25CB, U+25CE-25D7, U+25E6, U+2605, U+2609, U+2619, U+261B, U+261E, U+2627, U+262F, U+2639-2653, U+2660, U+2663, U+2665-2666, U+2669-266F, U+2695, U+2698, U+26A2-26A7, U+26AC-26AF, U+2714, U+2718, U+271D, U+2767, U+2776-277F, U+27C2, U+27E6-27E9, U+2E02-2E05, U+2E08-2E0A, U+2E17-2E18, U+A71B-A71D, U+AB52, U+E801-E803, U+1D106-1D107, U+1F12F;
+}
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/libertinus/libertinus-serif-cyrillic-400-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/libertinus/libertinus-serif-cyrillic-ext-400-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+460-477, U+47C-47F, U+483, U+48C-48F, U+492-4AF, U+4B2-4C4, U+4C7-4CC, U+4D0-4F9;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/libertinus/libertinus-serif-greek-400-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+374-375, U+37A-37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE, U+3D0-3E1, U+3F0-3F6, U+3F8-3F9, U+3FB, U+3FD-3FF;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/libertinus/libertinus-serif-greek-ext-400-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+1F00-1F15, U+1F18-1F1D, U+1F20-1F45, U+1F48-1F4D, U+1F50-1F57, U+1F59, U+1F5B, U+1F5D, U+1F5F-1F7D, U+1F80-1FB4, U+1FB6-1FC4, U+1FC6-1FD3, U+1FD6-1FDB, U+1FDD-1FEF, U+1FF2-1FF4, U+1FF6-1FFE;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/libertinus/libertinus-serif-hebrew-400-italic.woff2) format(woff2);
+  unicode-range: U+20, U+2D, U+A0, U+307-308, U+5B0-5C3, U+5C6, U+5D0-5EA, U+5F0-5F4, U+200B-2010, U+25CC, U+FB29-FB36, U+FB38-FB3C, U+FB3E, U+FB40-FB41, U+FB43-FB44, U+FB46-FB4E;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/libertinus/libertinus-serif-latin-ext-400-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+100-130, U+132-151, U+154-241, U+243, U+247, U+249, U+24D, U+250-2BA, U+2BC-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2E4, U+2EA-301, U+303-304, U+308-309, U+323, U+329, U+1D35, U+1D43-1D44, U+1D47-1D4B, U+1D4D, U+1D4F-1D53, U+1D56-1D58, U+1D5A-1D5B, U+1D9C, U+1DA0, U+1DA4, U+1DB4, U+1DB6, U+1DBB, U+1E00-1E9F, U+1EF2-1EF9, U+2020, U+20A2-20A4, U+20A7-20A8, U+20AB, U+20AF, U+20B1, U+20BF, U+2113, U+2C60-2C6C, U+2C74-2C77, U+A720-A721, U+A789-A78C;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/libertinus/libertinus-serif-vietnamese-400-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/libertinus/libertinus-serif-latin-400-italic.woff2) format(woff2);
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+329, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/libertinus/libertinus-serif-extra-400-italic.woff2) format(woff2);
+  unicode-range: U+2CD, U+2D8-2D9, U+2DB, U+302, U+305-306, U+30A-322, U+324-328, U+32A-34E, U+350-36F, U+2000-2001, U+2003-2008, U+200A, U+2011-2012, U+2015-2017, U+201B, U+201F, U+2021, U+2023-2025, U+2027, U+202F-2031, U+2034-2037, U+203B-203E, U+2042, U+2047-204B, U+204F, U+2070-2071, U+2074-208E, U+2090-209C, U+2100-2103, U+2105-2106, U+2109, U+210C-210F, U+2111, U+2115, U+2119-211A, U+211C-211D, U+2120, U+2124, U+2126-2127, U+212E, U+2135-2139, U+2153-2184, U+2190, U+2192, U+2194-219B, U+21A8, U+21AE, U+21BC-21BD, U+21C0-21C1, U+21CB-21D9, U+2200-220D, U+220F-2211, U+2213-2214, U+2216-221C, U+221E-221F, U+2223-222B, U+2236, U+223C, U+2241, U+2245, U+2248-2249, U+2259, U+2260-2262, U+2264-2265, U+226A-226B, U+226E-2271, U+2282-2285, U+2295-2298, U+22C5, U+22EF, U+2302-2303, U+2310, U+2320-2321, U+2329-232A, U+23D3, U+25A0-25A1, U+25B2-25B3, U+25B6-25B7, U+25BC-25BD, U+25C0-25C1, U+25C6-25C7, U+25C9-25CB, U+25CF-25D7, U+2605, U+2619, U+261B, U+261E, U+2627, U+262F, U+2639-2653, U+2660, U+2663, U+2665-2666, U+2669-266C, U+2695, U+2698, U+26A2-26A4, U+2767, U+27E6-27E9, U+A71B-A71D, U+E801-E803, U+1D106-1D107;
+}
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./fonts/libertinus/libertinus-serif-cyrillic-600-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./fonts/libertinus/libertinus-serif-cyrillic-ext-600-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+462-463, U+470-477, U+492-4AF, U+4B2-4C4, U+4C7-4CC, U+4D0-4F9;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./fonts/libertinus/libertinus-serif-greek-600-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+374-375, U+37A-37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE, U+3D0-3E1, U+3F0-3F6, U+3F8-3F9, U+3FB, U+3FD-3FF;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./fonts/libertinus/libertinus-serif-greek-ext-600-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+1F00-1F15, U+1F18-1F1D, U+1F20-1F45, U+1F48-1F4D, U+1F50-1F57, U+1F59, U+1F5B, U+1F5D, U+1F5F-1F7D, U+1F80-1FB4, U+1FB6-1FC4, U+1FC6-1FD3, U+1FD6-1FDB, U+1FDD-1FEF, U+1FF2-1FF4, U+1FF6-1FFE;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./fonts/libertinus/libertinus-serif-hebrew-600-normal.woff2) format(woff2);
+  unicode-range: U+20, U+2D, U+A0, U+307-308, U+5B0-5C3, U+5C6, U+5D0-5EA, U+5F0-5F4, U+200B-2010, U+25CC, U+FB29-FB36, U+FB38-FB3C, U+FB3E, U+FB40-FB41, U+FB43-FB44, U+FB46-FB4E;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./fonts/libertinus/libertinus-serif-latin-ext-600-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+100-130, U+132-151, U+154-23F, U+241, U+243, U+247-249, U+24D, U+250-2BA, U+2BC-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2E4, U+2EC-2EE, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1D35, U+1D43-1D45, U+1D47-1D4B, U+1D4D, U+1D4F-1D53, U+1D56-1D58, U+1D5A-1D5B, U+1D9C, U+1DA0, U+1DA4, U+1DB6, U+1DBB, U+1E00-1E9B, U+1E9E, U+1EF2-1EF9, U+2020, U+20A2-20A4, U+20A7-20A8, U+20AB, U+20AF, U+20B1, U+20BF, U+2113, U+2C60-2C6C, U+2C74-2C77, U+A720-A721, U+A789-A78C;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./fonts/libertinus/libertinus-serif-vietnamese-600-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./fonts/libertinus/libertinus-serif-latin-600-normal.woff2) format(woff2);
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+329, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./fonts/libertinus/libertinus-serif-extra-600-normal.woff2) format(woff2);
+  unicode-range: U+2CD, U+2D8-2D9, U+2DB, U+302, U+305-306, U+30A-322, U+324-328, U+32A-331, U+338, U+342-343, U+351, U+357-363, U+2000-2001, U+2003-2008, U+200A, U+2011-2012, U+2015-2017, U+201B, U+201F, U+2021, U+2023-2025, U+2027, U+202F-2031, U+2034-2037, U+203B-203E, U+2042, U+2047-204B, U+204F, U+2070-2071, U+2074-208E, U+2090-2094, U+2100-2103, U+2105-2106, U+2109, U+210C-210F, U+2111, U+2115, U+2119-211A, U+211C-211D, U+2120, U+2124, U+2126-2127, U+212E, U+2135-2139, U+214F, U+2153-2184, U+2190, U+2192, U+2194-219B, U+21A8, U+21AE, U+21BC-21BD, U+21C0-21C1, U+21CB-21D9, U+2200-220D, U+220F-2211, U+2213-2214, U+2216-221C, U+221E-221F, U+2223-222B, U+2236, U+223C, U+2241, U+2245, U+2248-2249, U+2259, U+2260-2262, U+2264-2265, U+226A-226B, U+226E-2271, U+2282-2285, U+2295-2298, U+22C5, U+22EF, U+2302-2303, U+2310, U+2320-2321, U+2326-2327, U+2329-232B, U+23D3, U+2460-2487, U+24EA-24FF, U+25A0-25A1, U+25B2-25B3, U+25B6-25B7, U+25BC-25BD, U+25C0-25C1, U+25C6-25C7, U+25C9-25CB, U+25CE-25D7, U+2605, U+2619, U+261B, U+261E, U+2627, U+262F, U+2639-2653, U+2660, U+2663, U+2665-2666, U+2669-266C, U+2695, U+2698, U+26A2-26A5, U+2767, U+2776-277F, U+27E6-27E7, U+2E17-2E18, U+A71B-A71D, U+E801-E803, U+1D106-1D107;
+}
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/libertinus/libertinus-serif-cyrillic-700-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/libertinus/libertinus-serif-cyrillic-ext-700-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+462-463, U+470-477, U+492-4AF, U+4B2-4C4, U+4C7-4CC, U+4D0-4F9;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/libertinus/libertinus-serif-greek-700-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+374-375, U+37A-37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE, U+3D0-3E1, U+3F0-3F6, U+3F8-3F9, U+3FB, U+3FD-3FF;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/libertinus/libertinus-serif-greek-ext-700-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+1F00-1F15, U+1F18-1F1D, U+1F20-1F45, U+1F48-1F4D, U+1F50-1F57, U+1F59, U+1F5B, U+1F5D, U+1F5F-1F7D, U+1F80-1FB4, U+1FB6-1FC4, U+1FC6-1FD3, U+1FD6-1FDB, U+1FDD-1FEF, U+1FF2-1FF4, U+1FF6-1FFE;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/libertinus/libertinus-serif-hebrew-700-normal.woff2) format(woff2);
+  unicode-range: U+20, U+2D, U+A0, U+307-308, U+5B0-5C3, U+5C6, U+5D0-5EA, U+5F0-5F4, U+200B-2010, U+25CC, U+FB29-FB36, U+FB38-FB3C, U+FB3E, U+FB40-FB41, U+FB43-FB44, U+FB46-FB4E;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/libertinus/libertinus-serif-latin-ext-700-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+100-130, U+132-151, U+154-2BA, U+2BC-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2E4, U+2EA-301, U+303-304, U+308-309, U+323, U+329, U+1D35, U+1D43-1D5F, U+1D62-1D67, U+1D9C, U+1DA0, U+1DA4, U+1DB6, U+1DBB, U+1E00-1E9B, U+1E9E, U+1EF2-1EF9, U+2020, U+20A2-20A4, U+20A7-20A8, U+20AB, U+20AF, U+20B1, U+20BF, U+2113, U+2C60-2C6C, U+2C74-2C77, U+A720-A721, U+A789-A78C;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/libertinus/libertinus-serif-vietnamese-700-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/libertinus/libertinus-serif-latin-700-normal.woff2) format(woff2);
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+329, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/libertinus/libertinus-serif-extra-700-normal.woff2) format(woff2);
+  unicode-range: U+2CD, U+2D8-2D9, U+2DB, U+302, U+305-306, U+30A-322, U+324-328, U+32A-34E, U+350-36F, U+2000-2001, U+2003-2008, U+200A, U+2011-2012, U+2015-2017, U+201B, U+201F, U+2021, U+2023-2025, U+2027, U+202F-2031, U+2034-2037, U+203B-203E, U+2042, U+2047-204B, U+204F, U+2070-2071, U+2074-208E, U+2090-209C, U+2100-2103, U+2105-2106, U+2109, U+210C-210F, U+2111, U+2115, U+2119-211A, U+211C-211D, U+2120, U+2124, U+2126-2127, U+212E, U+2135-2139, U+214F, U+2153-2184, U+2190, U+2192, U+2194-219B, U+21A8, U+21AE, U+21BC-21BD, U+21C0-21C1, U+21CB-21D9, U+2200-220D, U+220F-2211, U+2213-2214, U+2216-221C, U+221E-221F, U+2223-222B, U+2236, U+223C, U+2241, U+2245, U+2248-2249, U+2259, U+2260-2262, U+2264-2265, U+226A-226B, U+226E-2271, U+2282-2285, U+2295-2298, U+22C5, U+22EF, U+2302-2303, U+2310, U+2320-2321, U+2326-2327, U+2329-232B, U+23D3, U+2460-2473, U+24EA, U+24FF, U+25A0-25A1, U+25B2-25B3, U+25B6-25B7, U+25BC-25BD, U+25C0-25C1, U+25C6-25C7, U+25C9-25CB, U+25CE-25D7, U+2605, U+2619, U+261B, U+261E, U+2627, U+262F, U+2639-2653, U+2660, U+2663, U+2665-2666, U+2669-266C, U+2695, U+2698, U+26A2-26A5, U+2767, U+2776-277F, U+27E6-27E9, U+2E17-2E18, U+A71B-A71D, U+E801-E803, U+1D106-1D107, U+1F12F;
+}
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/libertinus/libertinus-serif-cyrillic-700-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+301, U+401, U+403-40C, U+40F-44F, U+451, U+453, U+455-458, U+45C, U+45E, U+2116;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/libertinus/libertinus-serif-cyrillic-ext-700-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+4D4-4D5;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/libertinus/libertinus-serif-greek-700-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+374-375, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE, U+3D0-3D1, U+3D5, U+3F0;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/libertinus/libertinus-serif-greek-ext-700-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+1F00-1F15, U+1F18-1F1D, U+1F20-1F45, U+1F48-1F4D, U+1F50-1F57, U+1F59, U+1F5B, U+1F5D, U+1F5F-1F7D, U+1F80-1FB4, U+1FB6-1FC4, U+1FC6-1FD3, U+1FD6-1FDB, U+1FDD-1FEF, U+1FF2-1FF4, U+1FF6-1FFE;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/libertinus/libertinus-serif-hebrew-700-italic.woff2) format(woff2);
+  unicode-range: U+20, U+2D, U+A0, U+307-308, U+5B0-5C3, U+5C6, U+5D0-5EA, U+5F0-5F4, U+200B-2010, U+25CC, U+FB29-FB36, U+FB38-FB3C, U+FB3E, U+FB40-FB41, U+FB43-FB44, U+FB46-FB4E;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/libertinus/libertinus-serif-latin-ext-700-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+100-130, U+132-151, U+154-17F, U+1DD, U+1E2-1E3, U+1FC-1FD, U+218-21B, U+226, U+228-229, U+22E, U+237, U+249, U+250, U+254, U+263, U+266, U+268, U+26F, U+279, U+27B, U+281, U+295, U+29C, U+2B0-2BA, U+2BC-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2E4, U+2EA-301, U+303-304, U+308-309, U+323, U+329, U+1D43-1D44, U+1D47-1D4A, U+1D4D, U+1D4F-1D50, U+1D52-1D53, U+1D56-1D58, U+1D5A-1D5B, U+1D9C, U+1DA0, U+1DA4, U+1DBB, U+1E00-1E9F, U+1EF2-1EF9, U+2020, U+20A2-20A4, U+20A7-20A8, U+20AB, U+20AF, U+20B1, U+20BF, U+2113, U+2C60-2C6C, U+2C74-2C77, U+A720-A721, U+A789-A78C;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/libertinus/libertinus-serif-vietnamese-700-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+102-103, U+110-111, U+128-129, U+168-169, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/libertinus/libertinus-serif-latin-700-italic.woff2) format(woff2);
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+329, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Libertinus Serif';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/libertinus/libertinus-serif-extra-700-italic.woff2) format(woff2);
+  unicode-range: U+2CD, U+2D8-2D9, U+2DB, U+302, U+305-306, U+30A-322, U+324-328, U+32A-34E, U+350-36F, U+2000-2001, U+2003-2008, U+200A, U+2011-2012, U+2015-2017, U+201B, U+201F, U+2021, U+2023-2025, U+2027, U+202F-2031, U+2034-2037, U+203B-203E, U+2042, U+2047-204B, U+204F, U+2070-2071, U+2074-208E, U+2090-209C, U+2100-2103, U+2105-2106, U+2109, U+210C-210F, U+2111, U+2115, U+2119-211A, U+211C-211D, U+2120, U+2124, U+2126-2127, U+212E, U+2135-2139, U+2153-2184, U+2190, U+2192, U+2194-219B, U+21A8, U+21AE, U+21BC-21BD, U+21C0-21C1, U+21CB-21D9, U+2200-220D, U+220F-2211, U+2213-2214, U+2216-221C, U+221E-221F, U+2223-222B, U+2236, U+223C, U+2241, U+2245, U+2248-2249, U+2259, U+2260-2262, U+2264-2265, U+226A-226B, U+226E-2271, U+2282-2285, U+2295-2298, U+22C5, U+22EF, U+2302-2303, U+2310, U+2320-2321, U+2329-232A, U+23D3, U+25A0-25A1, U+25B2-25B3, U+25B6-25B7, U+25BC-25BD, U+25C0-25C1, U+25C6-25C7, U+25C9-25CB, U+25CF-25D7, U+2605, U+2619, U+261B, U+261E, U+2627, U+262F, U+2639-2653, U+2660, U+2663, U+2665-2666, U+2669-266C, U+2695, U+2698, U+26A2-26A4, U+2767, U+27E6-27E9, U+A71B-A71D, U+E801-E803, U+1D106-1D107, U+1F12F;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/plex/ibm-plex-sans-cyrillic-400-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/plex/ibm-plex-sans-cyrillic-ext-400-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+462-463, U+46A-46B, U+472-475, U+492-4AF, U+4B2-4C2, U+4CF-4D9, U+4DC-4E9, U+4EE-4F9, U+524-525, U+20B4;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/plex/ibm-plex-sans-greek-400-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/plex/ibm-plex-sans-latin-ext-400-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+100-130, U+132-151, U+154-17F, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1CD-1DC, U+1FA-1FF, U+218-21B, U+237, U+259, U+2BC, U+2C7, U+2DD, U+300-301, U+303-304, U+308-309, U+323, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A4, U+20A6, U+20A8-20AB, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF, U+2113;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/plex/ibm-plex-sans-vietnamese-400-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/plex/ibm-plex-sans-latin-400-normal.woff2) format(woff2);
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/plex/ibm-plex-sans-extra-400-normal.woff2) format(woff2);
+  unicode-range: U+2D8-2D9, U+2DB, U+302, U+306-307, U+30A-30C, U+312, U+315, U+31B, U+326-328, U+E3F, U+2000-2001, U+2003-2008, U+200A, U+200C-200D, U+2010-2012, U+2015, U+2021, U+2028-2029, U+202F-2030, U+2070, U+2074-2079, U+2080-2089, U+2126, U+212E, U+2150-2151, U+2153-215E, U+2190, U+2192, U+2194-2199, U+21A9-21AA, U+21B0-21B3, U+21B6-21B7, U+21BA-21BB, U+21C4, U+21C6, U+2202, U+2206, U+220F, U+2211, U+2219-221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265, U+25CA, U+2713, U+274C, U+2B0E-2B11, U+ECE0, U+EFCC, U+FB01-FB02;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/plex/ibm-plex-sans-cyrillic-400-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/plex/ibm-plex-sans-cyrillic-ext-400-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+462-463, U+46A-46B, U+472-475, U+492-4AF, U+4B2-4C2, U+4CF-4D9, U+4DC-4E9, U+4EE-4F9, U+524-525, U+20B4;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/plex/ibm-plex-sans-greek-400-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/plex/ibm-plex-sans-latin-ext-400-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+100-130, U+132-151, U+154-17F, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1CD-1DC, U+1FA-1FF, U+218-21B, U+237, U+259, U+2BC, U+2C7, U+2DD, U+300-301, U+303-304, U+308-309, U+323, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A4, U+20A6, U+20A8-20AB, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF, U+2113;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/plex/ibm-plex-sans-vietnamese-400-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/plex/ibm-plex-sans-latin-400-italic.woff2) format(woff2);
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./fonts/plex/ibm-plex-sans-extra-400-italic.woff2) format(woff2);
+  unicode-range: U+2D8-2D9, U+2DB, U+302, U+306-307, U+30A-30C, U+312, U+315, U+31B, U+326-328, U+E3F, U+2000-2001, U+2003-2008, U+200A, U+200C-200D, U+2010-2012, U+2015, U+2021, U+2028-2029, U+202F-2030, U+2070, U+2074-2079, U+2080-2089, U+2126, U+212E, U+2150-2151, U+2153-215E, U+2190, U+2192, U+2194-2199, U+21A9-21AA, U+21B0-21B3, U+21B6-21B7, U+21BA-21BB, U+21C4, U+21C6, U+2202, U+2206, U+220F, U+2211, U+2219-221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265, U+25CA, U+2713, U+274C, U+2B0E-2B11, U+ECE0, U+EFCC, U+FB01-FB02;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./fonts/plex/ibm-plex-sans-cyrillic-600-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./fonts/plex/ibm-plex-sans-cyrillic-ext-600-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+462-463, U+46A-46B, U+472-475, U+492-4AF, U+4B2-4C2, U+4CF-4D9, U+4DC-4E9, U+4EE-4F9, U+524-525, U+20B4;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./fonts/plex/ibm-plex-sans-greek-600-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./fonts/plex/ibm-plex-sans-latin-ext-600-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+100-130, U+132-151, U+154-17F, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1CD-1DC, U+1FA-1FF, U+218-21B, U+237, U+259, U+2BC, U+2C7, U+2DD, U+300-301, U+303-304, U+308-309, U+323, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A4, U+20A6, U+20A8-20AB, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF, U+2113;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./fonts/plex/ibm-plex-sans-vietnamese-600-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./fonts/plex/ibm-plex-sans-latin-600-normal.woff2) format(woff2);
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./fonts/plex/ibm-plex-sans-extra-600-normal.woff2) format(woff2);
+  unicode-range: U+2D8-2D9, U+2DB, U+302, U+306-307, U+30A-30C, U+312, U+315, U+31B, U+326-328, U+E3F, U+2000-2001, U+2003-2008, U+200A, U+200C-200D, U+2010-2012, U+2015, U+2021, U+2028-2029, U+202F-2030, U+2070, U+2074-2079, U+2080-2089, U+2126, U+212E, U+2150-2151, U+2153-215E, U+2190, U+2192, U+2194-2199, U+21A9-21AA, U+21B0-21B3, U+21B6-21B7, U+21BA-21BB, U+21C4, U+21C6, U+2202, U+2206, U+220F, U+2211, U+2219-221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265, U+25CA, U+2713, U+274C, U+2B0E-2B11, U+ECE0, U+EFCC, U+FB01-FB02;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/plex/ibm-plex-sans-cyrillic-700-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/plex/ibm-plex-sans-cyrillic-ext-700-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+462-463, U+46A-46B, U+472-475, U+492-4AF, U+4B2-4C2, U+4CF-4D9, U+4DC-4E9, U+4EE-4F9, U+524-525, U+20B4;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/plex/ibm-plex-sans-greek-700-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/plex/ibm-plex-sans-latin-ext-700-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+100-130, U+132-151, U+154-17F, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1CD-1DC, U+1FA-1FF, U+218-21B, U+237, U+259, U+2BC, U+2C7, U+2DD, U+300-301, U+303-304, U+308-309, U+323, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A4, U+20A6, U+20A8-20AB, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF, U+2113;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/plex/ibm-plex-sans-vietnamese-700-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/plex/ibm-plex-sans-latin-700-normal.woff2) format(woff2);
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/plex/ibm-plex-sans-extra-700-normal.woff2) format(woff2);
+  unicode-range: U+2D8-2D9, U+2DB, U+302, U+306-307, U+30A-30C, U+312, U+315, U+31B, U+326-328, U+E3F, U+2000-2001, U+2003-2008, U+200A, U+200C-200D, U+2010-2012, U+2015, U+2021, U+2028-2029, U+202F-2030, U+2070, U+2074-2079, U+2080-2089, U+2126, U+212E, U+2150-2151, U+2153-215E, U+2190, U+2192, U+2194-2199, U+21A9-21AA, U+21B0-21B3, U+21B6-21B7, U+21BA-21BB, U+21C4, U+21C6, U+2202, U+2206, U+220F, U+2211, U+2219-221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265, U+25CA, U+2713, U+274C, U+2B0E-2B11, U+ECE0, U+EFCC, U+FB01-FB02;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/plex/ibm-plex-sans-cyrillic-700-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/plex/ibm-plex-sans-cyrillic-ext-700-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+462-463, U+46A-46B, U+472-475, U+492-4AF, U+4B2-4C2, U+4CF-4D9, U+4DC-4E9, U+4EE-4F9, U+524-525, U+20B4;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/plex/ibm-plex-sans-greek-700-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/plex/ibm-plex-sans-latin-ext-700-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+100-130, U+132-151, U+154-17F, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1CD-1DC, U+1FA-1FF, U+218-21B, U+237, U+259, U+2BC, U+2C7, U+2DD, U+300-301, U+303-304, U+308-309, U+323, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A4, U+20A6, U+20A8-20AB, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF, U+2113;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/plex/ibm-plex-sans-vietnamese-700-italic.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/plex/ibm-plex-sans-latin-700-italic.woff2) format(woff2);
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./fonts/plex/ibm-plex-sans-extra-700-italic.woff2) format(woff2);
+  unicode-range: U+2D8-2D9, U+2DB, U+302, U+306-307, U+30A-30C, U+312, U+315, U+31B, U+326-328, U+E3F, U+2000-2001, U+2003-2008, U+200A, U+200C-200D, U+2010-2012, U+2015, U+2021, U+2028-2029, U+202F-2030, U+2070, U+2074-2079, U+2080-2089, U+2126, U+212E, U+2150-2151, U+2153-215E, U+2190, U+2192, U+2194-2199, U+21A9-21AA, U+21B0-21B3, U+21B6-21B7, U+21BA-21BB, U+21C4, U+21C6, U+2202, U+2206, U+220F, U+2211, U+2219-221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265, U+25CA, U+2713, U+274C, U+2B0E-2B11, U+ECE0, U+EFCC, U+FB01-FB02;
+}
+:root{--preview-font:Optima,"Optima Nova","CMU Sans Serif","IBM Plex Sans",system-ui,sans-serif;--academic-font:var(--preview-font);--serif:var(--preview-font);--sans:var(--preview-font);--ui-font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--numeric:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--maths:"Latin Modern Math","CMU Serif","Cambria Math",math;--mono:var(--numeric)}
+:root[data-preview-font=stix]{--preview-font:"STIX Two Text Variable","Times New Roman",serif}
+:root[data-preview-font=source]{--preview-font:"Source Serif 4 Variable","Times New Roman",serif}
+:root[data-preview-font=libertinus]{--preview-font:"Libertinus Serif","Times New Roman",serif}
+:root[data-preview-font=plex]{--preview-font:"IBM Plex Sans",system-ui,sans-serif}
+:root[data-preview-font=cmu]{--preview-font:"CMU Serif","STIX Two Text Variable","Times New Roman",serif}
+:root[data-preview-font=cmu-sans]{--preview-font:"CMU Sans Serif","IBM Plex Sans",system-ui,sans-serif}
+/* Optima is a device font, not a redistributed webfont. Default and explicit Optima use the same stack. */
+:root:is([data-preview-font=default],[data-preview-font=optima]){--preview-font:Optima,"Optima Nova","CMU Sans Serif","IBM Plex Sans",system-ui,sans-serif}
+:root:is([data-preview-font=stix],[data-preview-font=source],[data-preview-font=libertinus],[data-preview-font=plex],[data-preview-font=cmu],[data-preview-font=cmu-sans],[data-preview-font=optima]){--academic-font:var(--preview-font);--serif:var(--preview-font);--sans:var(--preview-font)}
+/* Separate display/prose typography from system-native interactive chrome. */
+:root[data-preview-font] .catalogue-page :is(.site-actions,.find-bar,.subject-nav,.browse-options,.browse-tools,.preview-debug-bar),
+:root[data-preview-font] .pilot :is(.head,.lab-toolbar,.controls,.bench,.tools,.numbers dt,.readings th,.detached-toolbar,.preview-debug-bar),
+:root[data-preview-font] :is(.pilot,.catalogue-page) :is(button,select,option,input,textarea,summary,legend,label),
+:root[data-preview-font] .pilot :is(.controls,.bench,.tools) :is(.group-heading-inline,.choice span,.choice legend,.slide,.stay,.field,.pick,.line,.name),
+:root[data-preview-font] .catalogue-page :is(.subject-nav button,.find-bar label,.browse-tools legend,.preview-debug-bar),
+:root[data-preview-font] .pilot :is(.lab-view-panel legend,.lab-view-choices label,.lab-view-panel label,.pilot-nav label,.restore-parameters,.stage .qmkit-buttons button) {
+  font-family:var(--ui-font);
+}
+.font-debug{display:inline-flex;align-items:center;gap:6px;color:var(--soft);white-space:nowrap;font:13px var(--sans)}
+.font-debug select{font:inherit;min-height:28px;max-width:min(210px,68vw);color:var(--ink);background:var(--paper);border:1px solid var(--edge);border-radius:var(--corner);padding:3px 6px}
+[data-layout=plain] .font-debug{font:inherit}
+[data-layout=plain] .font-debug select{font:menu;min-height:26px;border-radius:0}
+@media(any-pointer:coarse){.font-debug select{min-height:44px;font-size:16px}}
+
+/* Orthogonal roles: UI text, numerical instruments, mathematical notation.
+   Font comparisons never change numeric or mathematical roles. */
+@font-face {
+  font-family:"Latin Modern Math";
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+  src:url(./fonts/lm-math/latinmodern-math.otf) format("opentype");
+}
+:root[data-preview-font] .pilot :is(.numbers .figure b,.numbers dd,.readings td,output,input[type=number],.controls .exact input,.bench .exact input,.controls .field input,[data-typography=number],.numeric-readout),
+:root[data-preview-font] .catalogue-page :is(.subject-nav button span,.group-count,#count,[data-typography=number]) {
+  font-family:var(--numeric);font-variant-numeric:tabular-nums lining-nums;
+}
+:root :is(.pilot,.catalogue-page) :is(.math,.equation,[data-typography=math],math) {
+  font-family:var(--maths);font-weight:400;font-variant-numeric:normal;
+}
+:root :is(.pilot,.catalogue-page) :is(.math,.equation,[data-typography=math]) {font-size:1.02em}
+:root :is(.pilot,.catalogue-page) math {font-size:1.05em}
+:root[data-preview-font] :is(.pilot,.catalogue-page) .font-debug select {font-family:var(--ui-font)}
+
+/* Shared heading rhythm: rely on the chosen typeface's natural tracking. */
+:root:is([data-layout=native],[data-layout=plain],[data-layout=workbench]) :is(.catalogue-page,.pilot) :is(h1,h2,h3,.entry-title,.wordmark) {letter-spacing:normal}
+
+:root[data-preview-font] :is(.pilot,.catalogue-page) :is(.pilot-intro,.notes,.under,.words,.entry-description,.group-explanation,.catalogue-intro,.entry-info) {font-family:var(--preview-font)}
+:root[data-preview-font] .pilot :is(.lab-actions,.lab-export-panel,.advanced .inside) :is(h3,legend,label,summary,button,select){font-family:var(--ui-font)}
+:root[data-preview-font] .pilot :is(.advanced,.saving) :is(textarea,pre,.field input,.exact input,output),:root[data-preview-font] .pilot .lab-share-section input{font-family:var(--numeric)}
+:root[data-preview-font] .pilot .numbers dd[data-reading-role=prose]{font-family:var(--preview-font);font-variant-numeric:normal}
+:root[data-preview-font] .pilot .numbers dd[data-reading-role=status]{font-family:var(--ui-font);font-variant-numeric:normal}
+:root[data-preview-font] .pilot .lab-code-body :is(textarea,pre),:root[data-preview-font] .pilot .lab-debug-readings{font-family:var(--numeric)}

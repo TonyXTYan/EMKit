@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+test("radio links resolve from each hosted NMR page and stay inert in offline files", t => {
+  const out = mkdtempSync(join(tmpdir(), "emkit-links-"));
+  t.after(() => rmSync(out, { recursive: true, force: true }));
+  execFileSync(process.execPath, ["labs/tools/pages.mjs", out], { cwd: new URL("../", import.meta.url) });
+  const read = path => readFileSync(join(out, path, "index.html"), "utf8");
+  const root = "https://example.org/teaching/EMKit/";
+  const routes = ["antenna/", "radar/", "solid/", "shape/", "antenna/#pcb"];
+  for (const path of ["", "lab/nmr/", "lab/spin-echo/"]) {
+    const page = read(path);
+    const cards = page.match(/<template id="radio-links">([\s\S]*?)<\/template>/);
+    assert.ok(cards, path);
+    assert.doesNotMatch(page.replace(cards[0], ""), /class="card radio-card"/);
+    const links = Array.from(cards[1].matchAll(/href="([^"]+)"/g), m => m[1]);
+    assert.deepEqual(links.map(href => new URL(href, root + path).href), routes.map(r => root + "lab/" + r));
+    assert.ok(links.every(href => !href.startsWith("/") && !href.includes(":")));
+  }
+  for (const name of ["antenna", "radar", "solid", "shape"]) {
+    for (const kind of ["lab", "embed"]) {
+      const path = kind + "/" + name + "/";
+      const page = read(path);
+      assert.ok(page.includes(`data-start="${name}"`), path);
+      assert.equal(page.includes('data-embedded="true"'), kind === "embed");
+      assert.equal(page.includes('href="../../lab/nmr/"'), kind === "lab");
+      assert.equal(page.includes('href="../../lab/spin-echo/"'), kind === "lab");
+      assert.match(page, /src="\.\.\/\.\.\/radio\/main\.js"/);
+      for (const [, asset] of page.matchAll(/(?:href|src)="([^"#]+)"/g)) {
+        const url = new URL(asset, root + path).href;
+        assert.ok(url.startsWith(root), asset);
+        assert.ok(existsSync(join(out, url.slice(root.length))), asset);
+      }
+    }
+  }
+  for (const path of ["embed/nmr/", "embed/spin-echo/"]) {
+    assert.doesNotMatch(read(path), /<template id="radio-links">/);
+  }
+});

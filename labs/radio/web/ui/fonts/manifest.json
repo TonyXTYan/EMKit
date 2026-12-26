@@ -1,0 +1,56 @@
+[
+  {
+    "id": "stix",
+    "family": "STIX Two Text Variable",
+    "package": "@fontsource-variable/stix-two-text",
+    "version": "6.0.0",
+    "upstream": "https://www.stixfonts.org/",
+    "license": "OFL-1.1",
+    "licenseFile": "stix/LICENSE.txt"
+  },
+  {
+    "id": "source",
+    "family": "Source Serif 4 Variable",
+    "package": "@fontsource-variable/source-serif-4",
+    "version": "6.0.0",
+    "upstream": "https://github.com/adobe-fonts/source-serif",
+    "license": "OFL-1.1",
+    "licenseFile": "source/LICENSE.txt"
+  },
+  {
+    "id": "libertinus",
+    "family": "Libertinus Serif",
+    "package": "@fontsource/libertinus-serif",
+    "version": "6.0.0",
+    "upstream": "https://github.com/alerque/libertinus",
+    "license": "OFL-1.1",
+    "licenseFile": "libertinus/LICENSE.txt"
+  },
+  {
+    "id": "plex",
+    "family": "IBM Plex Sans",
+    "package": "@fontsource/ibm-plex-sans",
+    "version": "6.0.0",
+    "upstream": "https://github.com/IBM/plex",
+    "license": "OFL-1.1",
+    "licenseFile": "plex/LICENSE.txt"
+  },
+  {
+    "id": "cmu",
+    "family": "CMU Serif",
+    "package": "@fontsource/cmu-serif",
+    "version": "6.0.0",
+    "upstream": "https://cm-unicode.sourceforge.io/",
+    "license": "OFL-1.1",
+    "licenseFile": "cmu/LICENSE.txt"
+  },
+  {
+    "id": "cmu-sans",
+    "family": "CMU Sans Serif",
+    "package": "@fontsource/cmu-sans-serif",
+    "version": "6.0.0",
+    "upstream": "https://cm-unicode.sourceforge.io/",
+    "license": "OFL-1.1",
+    "licenseFile": "cmu-sans/LICENSE.txt"
+  }
+]

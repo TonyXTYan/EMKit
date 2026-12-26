@@ -2,7 +2,9 @@
 
 Run `npm run labs` from the repository root with Node 22 or later. Open
 `dist/index.html` in a browser or copy that single file to another computer.
-It includes both labs and needs no server, packages or network connection.
+The file includes NMR detective and Spin echo and needs no server, packages or network connection.
+When served over HTTP, **All labs** also opens the [antenna and radar sandboxes](../labs/radio/README.md).
+Serve the entire `dist/` directory to include their JavaScript modules, fonts and styles.
 
 ## Identify five unknowns
 
@@ -129,6 +131,11 @@ everyone using the same version.
 
 | Path | What opens |
 | --- | --- |
+| `lab/antenna/` | Antenna array editor and radiation patterns |
+| `lab/antenna/#pcb` | PCB design library with eight editable Butler inputs |
+| `lab/radar/` | Radar scope and range–Doppler map |
+| `lab/solid/` | 3D targets with angular response and range profile |
+| `lab/shape/` | Draw a target and inspect its echoes |
 | `lab/nmr/?seed=42&mhz=400&integrals=on` | The game, with the same five unknowns for the class |
 | `lab/nmr/?mode=mixture&family=ethers&seed=17` | Five ether pairs with adjustable amounts |
 | `lab/nmr/?p.mode=mixture&blend=3:2&p.mhz=600&seed=17` | A 3∶2 practice mixture at 600 MHz |

@@ -113,6 +113,9 @@ function describe(view) {
 }
 
 export function workbench(views) {
+  if (location.protocol === "https:" || location.protocol === "http:") {
+    $("catalogue").querySelector("nav").append($("radio-links").content);
+  }
   const canvas = appearance(views);
   let current;
   const render = exporter(() => current);

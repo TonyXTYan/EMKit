@@ -13,7 +13,7 @@
     "./labs": "./labs/index.js"
   },
   "scripts": {
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --test tests/*.test.mjs labs/radio/tests/*.mjs",
     "example": "node examples/beam-stress.mjs",
     "labs": "node labs/tools/pages.mjs"
   }

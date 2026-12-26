@@ -1,0 +1,65 @@
+{
+  "plan": {
+    "repository": "TonyXTYan/TonyXTYan.github.io",
+    "branch": "labs-shared",
+    "commit": "ff3bccd72e7ffce567e19ac1de516c7258a7923f",
+    "status": "Stage 0, V23 prototype checkpoint"
+  },
+  "baseline": {
+    "repository": "TonyXTYan/QMKit",
+    "commit": "f33b0c1b81ca7e1accac5d2112fbfa56886a59ac",
+    "sources": {
+      "demos/kit/style.js": {
+        "path": "web/kit/style.js",
+        "blob": "0ca20d99cc46e971491a208d000a3b4bda22b763"
+      },
+      "demos/style.css": {
+        "path": "web/kit/demos.css",
+        "blob": "cdb11069ff75ade412ae3a91d1331c7becb93078"
+      },
+      "tools/look.mjs": {
+        "path": "tools/look.mjs",
+        "adaptation": "Local stylesheet module import path"
+      }
+    }
+  },
+  "prototype": {
+    "name": "Physics Kits UI Lab",
+    "version": 23,
+    "sources": {
+      "web/ui/density.css": {
+        "blob": "9887a91cfa1b60bf04b7e64a19ff66983411ed0f"
+      },
+      "web/ui/design.mjs": {
+        "blob": "751c26b60455b1b6965fa9af5a1715805463e616"
+      },
+      "web/ui/font-preview.mjs": {
+        "blob": "58d4a6c748af29227341548f247b813ef8d9de5e"
+      },
+      "web/ui/fonts": {
+        "tree": "4226cb134705291744b445219c90dd0c0d1fdc79"
+      },
+      "web/ui/fonts.css": {
+        "blob": "0ef86ab4afdc75166fd948863043a9869223e2fa"
+      },
+      "web/ui/lab-debug.mjs": {
+        "blob": "656c382e9f533ef61ac9c9561af8e71849784dbb"
+      },
+      "web/ui/lab-export.mjs": {
+        "blob": "c14854d58628be50e360c6e83f42cc099bf6a8d5"
+      },
+      "web/ui/lab-popovers.mjs": {
+        "blob": "21b6c44853ed282de21505ffb774dee8d980d4eb"
+      },
+      "web/ui/reading-roles.mjs": {
+        "blob": "fa2929cab6b2be5ce9f80dd3320f4ac1ac5c857b"
+      },
+      "web/ui/share-settings.mjs": {
+        "blob": "f991fa949d6e1d42af43908bf044c0959d82521b"
+      },
+      "web/ui/themes.css": {
+        "blob": "aaa81849faeb806636611f160b0509bad78d1b14"
+      }
+    }
+  }
+}

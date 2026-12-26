@@ -1,9 +1,10 @@
 // From the repository root, node labs/tools/pages.mjs builds the offline lab,
-// a catalogue, direct links to each lab and two embeds for a static web server.
+// a catalogue, direct links to each lab and embeds for a static web server.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
 import { asked, sheet } from "./look.mjs";
+import { radioCards, writeRadio } from "./radio.mjs";
 import { bundle } from "./bundle.mjs";
 import { demos, manifest, still } from "../index.js";
 
@@ -57,11 +58,14 @@ function card(lab) {
     <p class="model">${safe(lab.area)} · ${safe(lab.level)}</p>
   </a>`;
 }
-const body = `
+// These routes load their own workbench. Keep them inert until we know the
+// visitor is using the hosted catalogue rather than the portable NMR file.
+const body = root => `
 ${file("workbench.html")}
 <dialog id="catalogue" class="tool" aria-labelledby="catalogue-title">
   <form method="dialog"><h2 id="catalogue-title">All labs</h2><button>Close</button></form>
   <nav aria-label="EMKit labs">${catalogue.map(card).join("")}</nav>
+  <template id="radio-links">${radioCards(root)}</template>
 </dialog>
 <button id="restore" hidden>Show panel</button>
 <div id="nmr-page" hidden>${game}</div>
@@ -81,9 +85,9 @@ ${file("workbench.html")}
 <footer class="related">Related lab <a id="related"></a></footer>
 ${guide(detective, "Identify the contents of five tubes. Select a signal or use the arrows below the spectrum to inspect it. Pick structures with a click or the A–D keys. You can inspect the proton assignments after each answer.")}
 ${guide(echo, "In free decay, try firing the 180° pulse yourself between 25 and 175 ms. In spin echo, use Go to echo to see the moment the packets meet. Drag the sphere to turn it or the trace to set the time. Press Space on the picture to play or pause.")}`;
-write("", detective, body);
+write("", detective, body(""));
 writeFileSync(join(out, "labs.json"), JSON.stringify(catalogue, null, 2) + "\n");
-for (const lab of demos) write("lab/" + lab.name, lab, body);
+for (const lab of demos) write("lab/" + lab.name, lab, body("../../"));
 write("embed/nmr", detective, game, "embedded-game");
 write("embed/spin-echo", echo, `
 <main id="demo">
@@ -91,3 +95,4 @@ write("embed/spin-echo", echo, `
   <div id="more" class="more"></div>
 </main>
 <footer id="link"><a href="../../lab/spin-echo/" target="_blank" rel="noopener">EMKit · Spin echo</a></footer>`, "embed");
+writeRadio(out, catalogue);

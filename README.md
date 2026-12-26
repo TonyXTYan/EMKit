@@ -23,6 +23,19 @@ pulse and watch the signal return. See the [lab guide](docs/labs.md) for
 controls, classroom links and instructions for embedding a lab. The build also
 writes the [catalogue and control metadata](docs/provenance.md#shared-page-integration) to `dist/labs.json`.
 
+## Design antennas and explore radar
+
+[Arrange an antenna array](https://tonyxtyan.github.io/EMKit/lab/antenna/) or
+[browse eight PCB designs](https://tonyxtyan.github.io/EMKit/lab/antenna/#pcb).
+Select a Butler input to load its amplitudes and phases. Steer the beam towards a
+[moving radar target](https://tonyxtyan.github.io/EMKit/lab/radar/), then
+[draw an outline](https://tonyxtyan.github.io/EMKit/lab/shape/) or
+[inspect a 3D airliner](https://tonyxtyan.github.io/EMKit/lab/solid/) to compare
+the return from different directions.
+
+The [radio lab guide](labs/radio/README.md) explains the models and their limits.
+For local use, run `npm run labs`, serve `dist` over HTTP and choose **All labs**.
+
 ## Try the calculations
 
 With Node 22 or later, run these commands from the repository root.
