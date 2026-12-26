@@ -117,9 +117,15 @@ state and measurements, see [QMKit](https://github.com/TonyXTYan/QMKit).
 
 ## Use in a class or on another page
 
-Serve the contents of `dist/` on any static host. Paths below are relative
-to that directory. A numeric seed repeats the same deal and choice order
-for everyone using the same version.
+The [public labs](https://tonyxtyan.github.io/EMKit/) are hosted on GitHub
+Pages. The [Pages workflow](../.github/workflows/pages.yml) runs the tests,
+builds the labs and publishes `dist/` when the site sources change on `main`.
+To republish the current version, choose **Actions → Pages → Run workflow**
+and select `main`. Only `main` can deploy.
+
+You can also serve `dist/` on any static host. Paths below are relative to
+the site root. A numeric seed repeats the same deal and choice order for
+everyone using the same version.
 
 | Path | What opens |
 | --- | --- |
