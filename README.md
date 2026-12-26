@@ -7,6 +7,8 @@ or Node without a build or third-party packages.
 
 ## Play NMR detective
 
+[Play NMR detective](https://tonyxtyan.github.io/EMKit/) · [Try a hidden ratio](https://tonyxtyan.github.io/EMKit/lab/nmr/?mode=ratio&seed=5) · [Explore spin echo](https://tonyxtyan.github.io/EMKit/lab/spin-echo/)
+
 What’s in the tube? Inspect a simulated ¹H spectrum and compare four structures.
 Play a set of five unknowns from **50 pure substances in nine families** or
 **1,225 two-compound pairs**. In **Mixture**, adjust the molar ratio to see
