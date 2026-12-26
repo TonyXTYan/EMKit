@@ -1,7 +1,7 @@
 # Working on EMKit
 
 Read the [README](README.md) and the [memory index](.ai/memory/MEMORY.md) first, then only the records
-needed for the task. The first work is a survey. Wait for Tony to choose a model before building a library or lab.
+needed for the task. Check the [survey](docs/scout/README.md) before planning new work. Wait for Tony to choose a model before building a library or lab.
 
 ## Physics and tests
 
