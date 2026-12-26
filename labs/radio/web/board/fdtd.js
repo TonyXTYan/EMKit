@@ -62,14 +62,16 @@ export function lattice(volume=true, sponge=10, fast=false) {
   return {ex,ey,ez,hx,hy,hz,ax,ay,az,damping,backend:simd?'wasm-simd':'js',step:simd?simd.step:volume?tick3:tick2}
 }
 
-// A TMz line source cannot sit inside a perfect conductor. Snap to the
-// closest open grid node, including the rim outside a completely filled board.
-export function feedPoint({feed,volume,metal}){
+// A vertical gap must not overwrite a via. In TMz, a line source must
+// avoid the top mask. The positive rim is always open to a 3D gap.
+export function feedPoint({feed,volume,metal,vias}){
   const [u,v] = feed
-  if(volume || !metal[u+v*width])return [u+inset,v+inset]
+  const blocked=volume?vias:metal
+  if(!blocked?.[u+v*width])return [u+inset,v+inset]
   let best=Infinity, pin
-  for(let y=-1;y<=height;y++)for(let x=-1;x<=width;x++){
-    if(x>=0&&x<width&&y>=0&&y<height&&metal[x+y*width])continue
+  const first=volume?0:-1
+  for(let y=first;y<=height;y++)for(let x=first;x<=width;x++){
+    if(x>=0&&x<width&&y>=0&&y<height&&blocked[x+y*width])continue
     const d=(x-u)**2+(y-v)**2
     if(d<best){best=d;pin=[x+inset,y+inset]}
   }
@@ -77,7 +79,7 @@ export function feedPoint({feed,volume,metal}){
 }
 
 export function boardSolver(board,fast=false) {
-  const {volume,metal,er,layers,ground,frequency,pulse} = board
+  const {volume,metal,er,layers,ground,frequency,pulse,back,inner,vias} = board
   const f = lattice(volume,10,fast)
   const top = volume ? bottom+layers : 0
   for (let y=0; y<=height; y++) for (let x=0; x<=width; x++) {
@@ -89,16 +91,19 @@ export function boardSolver(board,fast=false) {
     for (let z=bottom; z<=top; z++) {
       const n=at(i,j,z)
       // Sample permittivity at edge centres, averaging the media on an
-      // interface. Each square of top copper owns all four bounding edges.
+      // interface. Each square of copper owns all four bounding edges.
       const fillX=x===0||x===width ? .5 : 1
       const fillY=y===0||y===height ? .5 : 1
       const fillZ=z===bottom||z===top ? .5 : 1
       const lower=z===bottom&&ground
-      const copperX=z===top&&((y<height&&metal[p])||(y>0&&metal[p-width]))
-      const copperY=z===top&&((x<width&&metal[p])||(x>0&&metal[p-1]))
+      const sheet=z===top?metal:z===bottom?back:inner?.[z-bottom-1]
+      const copperX=sheet&&((y<height&&sheet[p])||(y>0&&sheet[p-width]))
+      const copperY=sheet&&((x<width&&sheet[p])||(x>0&&sheet[p-1]))
       if (x<width) f.ax[n]=lower||copperX ? 0 : S/(1+(er-1)*fillY*fillZ)
       if (y<height) f.ay[n]=lower||copperY ? 0 : S/(1+(er-1)*fillX*fillZ)
-      if (z<top) f.az[n]=S/(1+(er-1)*fillX*fillY)
+      // A via spans all vertical edges at its node, never the air above
+      // the foil. The outermost x/y nodes cannot wrap to the next row.
+      if (z<top) f.az[n]=x<width&&y<height&&vias?.[p] ? 0 : S/(1+(er-1)*fillX*fillY)
     }
   }
   const drive = at(...feedPoint(board),volume?bottom:0)

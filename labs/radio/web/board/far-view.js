@@ -1,5 +1,6 @@
+import {analysisJob} from './analysis.js'
 import {encode} from './board.js'
-import {width,height} from './fdtd.js'
+import {width,height,feedPoint,inset} from './fdtd.js'
 import {drawPattern,pickPattern} from './far-draw.js'
 
 const $=id=>document.getElementById(id)
@@ -17,10 +18,17 @@ function drawBoardMap(board){
   const scale=map.width/width
   g.setTransform(scale,0,0,-scale,0,map.height)
   g.fillStyle='#174e49';g.fillRect(0,0,width,height)
-  g.fillStyle='#f0ae67'
-  board.metal.forEach((metal,i)=>{if(metal)g.fillRect(i%width,Math.floor(i/width),1,1)})
+  function sheet(mask,colour){
+    g.fillStyle=colour
+    mask?.forEach((metal,i)=>{if(metal)g.fillRect(i%width,Math.floor(i/width),1,1)})
+  }
+  if(!board.ground)sheet(board.back,'#498bae')
+  for(const mask of board.inner??[])sheet(mask,'#a786c8')
+  sheet(board.metal,'#f0ae67')
+  g.fillStyle='#061829'
+  board.vias?.forEach((via,i)=>{if(via)g.fillRect(i%width-.5,Math.floor(i/width)-.5,1,1)})
   g.fillStyle='#fff';g.strokeStyle='#002434';g.lineWidth=.8
-  g.beginPath();g.arc(...board.feed,1.8,0,2*Math.PI);g.fill();g.stroke()
+  g.beginPath();g.arc(...feedPoint(board).map(v=>v-inset),1.8,0,2*Math.PI);g.fill();g.stroke()
   $('loading-map').getContext('2d').drawImage(map,0,0)
 }
 
@@ -89,7 +97,7 @@ export function createFarView(save) {
   if(['10','20','40'].includes(param))length.value=param
   const home={yaw:-.5,pitch:.54,zoom:1,dragging:false}
   const camera={...home},sel={az:0,el:0,cut:'el'}
-  let board,key,cache,job,pattern,drag,frame
+  let board,pattern,drag,frame,work,complete,preview
   function render(){
     if(!pattern||!board)return
     drawPattern(canvas,pattern,camera,sel)
@@ -102,6 +110,7 @@ export function createFarView(save) {
       $(id).value=sel[id]
       $(id+'-val').textContent=sel[id]+'°'
     }
+    $('bench-direction').textContent=bearing(az,el)+' · '+(power ? db(power).toFixed(1)+' dB' : 'Null')
     $('db').textContent=power ? db(power).toFixed(1)+' dB' : 'Null'
     $('direction-d').textContent=power ? db(power*pattern.directivity).toFixed(1)+' dBi' : 'Null'
     $('ar').textContent=power<=1e-10?'—':ratio>60?'>60 dB':ratio.toFixed(1)+' dB'
@@ -116,90 +125,82 @@ export function createFarView(save) {
   function peak(){
     select({az:pattern.peakAz,el:pattern.peakEl})
   }
-  function stop(){
-    job?.worker?.terminate()
-    job=null
-    drag=null;camera.dragging=false
+  function controls(){
+    $('far-readings').hidden=work||!complete
+    $('csv').disabled=$('png').disabled=!work&&!!board&&!complete
+    $('sphere-csv').disabled=$('sphere-png').disabled=!complete
+    $('far-tools').hidden=!pattern
   }
-  function start(params){
-    const task=job={}
-    function receive(result){
-      if(job!==task)return
-      if(result.error){
-        stop()
-        $('far-status').textContent='Far field unavailable'
-        $('far-detail').textContent=result.error
-        $('engine').textContent='Calculation stopped'
-        $('retry').hidden=false
-        $('far-bar').hidden=true
-        return
-      }
-      $('engine').textContent=result.backend+' · 3D far field'
-      if(result.pattern){
-        stop()
-        cache={key,...result}
-        ready()
-        return
-      }
-      $('far-status').textContent=result.stage
-      $('far-bar').value=result.progress
-      $('far-detail').textContent=params.cycles+' cycles · '+Math.round(100*result.progress)+'%'
-    }
-    function local(){
-      if(job!==task)return
-      task.worker?.terminate()
-      import('./far-worker.js').then(m=>m.solve(params,receive,()=>job!==task))
-        .catch(error=>receive({error:error.message}))
-    }
-    try{
-      const worker=task.worker=new Worker(new URL('./far-worker.js',import.meta.url),{type:'module'})
-      worker.onmessage=e=>receive(e.data)
-      worker.onerror=e=>{e.preventDefault();local()}
-      worker.postMessage(params)
-    }catch{local()}
-  }
-  function ready(){
-    pattern=cache.pattern
-    $('engine').textContent=cache.backend+' · 3D far field'
-    $('far-progress').hidden=true
-    $('far-readings').hidden=$('far-tools').hidden=false
-    $('csv').disabled=$('png').disabled=false
-    $('far-peak').textContent=bearing(pattern.peakAz,pattern.peakEl)
-    $('far-directivity').textContent='Peak D '+db(pattern.directivity).toFixed(1)+' dBi'
-    peak()
-  }
-  function show(b){
-    if(!!board!==!!b){
-      for(const id of ['settings','view','readings'])$('near-'+id).hidden=!!b
-      $('far-view').hidden=$('far-settings').hidden=!b
-      $('csv').textContent=b?'Download far-field CSV':'Download trace CSV'
-      $('png').textContent=b?'Save pattern image':'Save field image'
-    }
-    board=b
-    if(!board){
-      stop();key=pattern=null
-      $('far-readings').hidden=true
-      $('csv').disabled=$('png').disabled=false
+  const job=analysisJob(new URL('./far-worker.js',import.meta.url),result=>{
+    const bar=$('far-bar'),status=$('far-status'),detail=$('far-detail'),refine=$('far-refine')
+    if(result.reset||result.error){
+      complete=false
+      preview=false
+      drag=null;camera.dragging=false
+      // Hold the previous shape during a stroke, with explicit provenance.
+      if(!work||result.error)pattern=null
+      refine.hidden=!pattern
+      refine.textContent='Previous layout · updating'
+      $('far-progress').hidden=!!pattern
+      $('retry').hidden=!result.error
+      bar.hidden=!!result.error;bar.value=0
+      status.textContent=result.error?'Far field unavailable':'Starting 3D solve…'
+      detail.textContent=result.error||board.frequency.toFixed(2)+' GHz · '+length.value+' cycles'
+      $('far-directivity').textContent=''
+      if(!work)$('engine').textContent=result.error?'Calculation stopped':'3D far field · '+length.value+' cycles'
+      controls()
       return
     }
-    // A probe move only changes the near-field readout.
-    const next=encode({...board,probe:[1,1],level:0})+length.value
-    if(key===next){draw();return}
-    stop();key=next;pattern=null
+    if(!work)$('engine').textContent=result.backend+' · 3D far field'
+    if(result.pattern||result.preview){
+      const first=!preview
+      pattern=result.pattern||result.preview
+      complete=!!result.pattern
+      preview=!complete
+      $('far-progress').hidden=true
+      $('far-directivity').textContent='Peak D '+db(pattern.directivity).toFixed(1)+' dBi'
+      $('far-peak').textContent=bearing(pattern.peakAz,pattern.peakEl)
+      refine.hidden=complete
+      controls()
+      if(first||!drag)peak()
+      draw()
+    }
+    if(!complete){
+      const percent=Math.round(result.progress*100)+'%'
+      bar.value=result.progress
+      status.textContent=result.stage||'Sampling E and H'
+      detail.textContent=length.value+' cycles · '+percent
+      refine.textContent=(preview?'Preview':'Previous layout')+' · '+percent
+    }
+  })
+  function show(b,bench=false,drawing=false){
+    const wasWorkbench=work
+    work=bench
+    board=b
+    $('near-view').hidden=$('near-settings').hidden=!!b&&!bench
+    $('near-readings').hidden=!!b
+    $('far-view').hidden=$('far-settings').hidden=!b
+    $('csv').textContent=b&&!bench?'Download far-field CSV':'Download trace CSV'
+    $('png').textContent=b&&!bench?'Save pattern image':'Save field image'
+    if(!board){
+      job.stop();pattern=null;complete=false;drag=null;camera.dragging=false
+      controls()
+      $('far-readings').hidden=true
+      return
+    }
+    if(wasWorkbench&&!work&&!complete){
+      // A previous layout must never masquerade as a standalone solution.
+      if(!preview){pattern=null;$('far-progress').hidden=false}
+    }
+    const key=encode({...board,probe:[1,1],level:0})+length.value
     drawBoardMap(board)
     $('far-frequency').textContent=board.frequency.toFixed(2)+' GHz'
-    if(cache?.key===next){ready();return}
-    $('csv').disabled=$('png').disabled=true
-    $('engine').textContent='3D far field · '+length.value+' cycles'
-    $('far-readings').hidden=$('far-tools').hidden=$('retry').hidden=true
-    $('far-progress').hidden=$('far-bar').hidden=false
-    $('far-status').textContent='Starting 3D solve…'
-    $('far-detail').textContent=board.frequency.toFixed(2)+' GHz · '+length.value+' cycles'
-    $('far-bar').value=0
-    start({board:structuredClone(board),cycles:+length.value})
+    job.submit({board:structuredClone(board),cycles:+length.value,progressive:bench},key,drawing)
+    controls()
+    draw()
   }
-  length.onchange=()=>show(board)
-  $('retry').onclick=()=>{key=null;show(board)}
+  length.onchange=()=>show(board,work)
+  $('retry').onclick=()=>{job.stop();show(board,work)}
   $('peak').onclick=peak
   for(const button of $('cuts').querySelectorAll('button'))button.onclick=()=>{
     sel.cut=button.dataset.cut
@@ -249,7 +250,7 @@ export function createFarView(save) {
   }
   new ResizeObserver(draw).observe(canvas)
   new ResizeObserver(draw).observe(polar)
-  return {show,
+  return {show,redraw:draw,
     csv:()=>save('far-field.csv',new Blob([sphereCSV(pattern,board.frequency,length.value)],{type:'text/csv'})),
     png:()=>{
       const copy=document.createElement('canvas')

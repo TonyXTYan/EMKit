@@ -218,3 +218,106 @@ textarea{width:100%;background:var(--well);color:var(--text);border:1px solid va
 @media(max-width:740px){
   :root[data-embedded=true] .board-field{flex-basis:clamp(320px,calc(100svh - 325px),560px)}
 }
+
+/* The workbench reuses the full-size editor and radiation canvases. */
+#layer-row,.spectrum-head,.sweep-footer,.port-results>.row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#layer-row{padding-top:4px}
+#layer{max-width:64%;font-size:14px}
+#near-title,#far-title,#bench-direction,#bench-probe{display:none}
+#far-refine{position:absolute;top:36px;right:12px;color:#fcd39d;font:12px var(--mono);padding:3px 6px;background:#071729de;border-radius:4px;pointer-events:none}
+#bench-direction{font:12px var(--mono);color:#dfebf3}
+.board-stage.work{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);grid-template-rows:auto clamp(360px,calc(100svh - 451px),710px) auto;align-content:start}
+.work .tools,#sweep{grid-column:1/-1}
+.work #near-view{border-right:1px solid #354758}
+.work #near-title,.work #far-title,.work #bench-direction,.work #bench-probe{display:inline}
+.work :is(#layout-preview,#far-hint,#relative,#grid,#hint){display:none!important}
+.work #far-frequency{font-size:12px;color:#b7cbe1}
+.work .hud{gap:4px;font-size:12px;left:12px;right:12px}
+.work .transport{left:12px;right:12px}
+.work .transport .row{gap:4px}
+.work .transport button{padding-inline:7px;min-width:32px}
+.work #far-status{font-size:16px}
+#sweep{display:grid;grid-template-columns:minmax(0,1fr) clamp(276px,30%,374px);border-bottom:1px solid var(--line)}
+.spectrum,.port-results{padding:12px 18px;min-width:0}
+.spectrum{border-right:1px solid var(--line)}
+#metrics button{min-height:30px;font-size:13px}
+.chart-wrap{position:relative;margin:6px 0}
+#response{width:100%;height:159px;cursor:crosshair;display:block;touch-action:pan-y}
+#sweep-tip{position:absolute;top:10px;padding:4px 8px;background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:4px;pointer-events:none;font:12px/1.55 var(--mono);white-space:pre-line}
+.sweep-footer,#port-note{font-size:12px;color:var(--soft)}
+#port-frequency{font:13px var(--mono);color:var(--kit)}
+.port-results>.row{min-height:30px}
+.port-results dl{gap:6px;margin:8px 0 10px}
+#port-s11{color:var(--kit)}
+#port-note{margin:0;line-height:1.3}
+#sweep-instruction{white-space:nowrap}
+#sweep[data-busy=true] #sweep-status{color:var(--kit)}
+#pcb-files{width:100%;font-size:14px;margin:12px 0}
+#import-info{white-space:pre-line;overflow-wrap:anywhere;margin-bottom:16px}
+#apply-import{background:var(--kit);color:var(--paper);border:0}
+#apply-import:disabled{opacity:.5}
+#files>button:disabled{opacity:.5}
+#files>button[hidden]{display:none}
+:root[data-embedded=true] .board-stage.work{grid-template-rows:auto clamp(360px,calc(100svh - 303px),760px) auto}
+@media(max-width:1420px){
+  .tools{padding-inline:10px}
+  .tools button{padding-inline:6px}
+  #tools button i{display:none}
+}
+@media(max-width:1220px){
+  .tools button{font-size:13px;padding-inline:5px}
+  .tools #views i{display:none}
+  .work .transport{left:8px;right:8px}
+  .work #bench-direction{font-size:11px}
+  .work .hud{font-size:11px}
+  .work #bench-probe{font-size:10px}
+  .spectrum,.port-results{padding-inline:12px}
+  .port-results :is(dt,dd){font-size:13px}
+  #metrics button{padding-inline:7px}
+}
+@media(min-width:901px) and (max-width:1130px),(min-width:681px) and (max-width:860px){
+  #hide{order:1}
+  .edits{order:2;width:100%;justify-content:flex-start}
+  .work #bench-direction,.work #bench-probe,#sweep-instruction{display:none}
+  .work .transport .row{gap:2px}
+  .work .hud{left:7px;right:7px}
+  .work #far-frequency{display:none}
+  .spectrum-head h2,.port-results h2{font-size:16px}
+  #sweep{grid-template-columns:minmax(0,1fr) 253px}
+  #metrics button{padding-inline:5px}
+}
+@media(max-width:680px){
+  .head nav a{display:none}
+  .head .row{gap:9px}
+  .head button{font-size:12px}
+  .brand{padding-left:8px;font-size:17px}
+  .tools{padding-inline:7px;gap:6px}
+  .tools #views button{font-size:12px;padding-inline:4px}
+  #views{gap:2px}
+  .edits{gap:0}
+  #tools button{padding-inline:3px}
+  .board-stage.work,:root[data-embedded=true] .board-stage.work{display:flex;flex-direction:column}
+  .work .board-field,:root[data-embedded=true] .work .board-field{flex:0 0 clamp(292px,38svh,400px);border:0}
+  .work #far-view{border-top:1px solid #354758}
+  .work #near-view{border-right:0}
+  #sweep{display:block}
+  .spectrum{border:0}
+  .spectrum-head h2{font-size:16px}
+  .port-results{border-top:1px solid var(--line);padding-block:8px 12px}
+  .port-results dl{gap:5px}
+  #sweep-instruction{display:none}
+  #metrics button{padding-inline:6px;font-size:12px}
+  #response{height:142px}
+  .intro h1{font-size:23px}
+}
+@media(max-width:390px){
+  .head .row{gap:7px}
+  .head .brand{font-size:14px}
+  .head button{font-size:11px}
+  .tools #views button{font-size:11px;padding-inline:3px}
+  .work #bench-direction{font-size:10px}
+  .work .transport{left:6px;right:6px;gap:4px}
+  .work .transport button{min-width:28px}
+  .work #bench-probe{display:none}
+  .spectrum-head{flex-wrap:wrap}
+}

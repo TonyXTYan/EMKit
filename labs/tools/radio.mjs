@@ -15,7 +15,7 @@ export function radioCards(root) {
     title: "PCB antennas", icon: "pcb", summary: "Explore printed designs and switch between eight beams."
   }]);
   cards.push(["pcb/", {
-    title: "PCB antenna sandbox", icon: "layers", summary: "Draw copper and simulate electromagnetic waves in 2D or 3D."
+    title: "PCB antenna sandbox", icon: "layers", summary: "Edit copper and vias, then compare near fields, radiation and S₁₁."
   }]);
   return cards.map(([path, lab]) => `<a class="card radio-card" href="${root}lab/${path}">
     ${icon(lab.icon)}

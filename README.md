@@ -34,7 +34,9 @@ Select a Butler input to load its amplitudes and phases. Steer the beam towards 
 the return from different directions.
 
 The [full-wave PCB sandbox](https://tonyxtyan.github.io/EMKit/lab/pcb/) lets you draw
-copper on a board, excite a feed and measure the time-dependent electric field.
+copper and watch the local field, far field and frequency response together.
+[Import KiCad or Gerber copper](docs/pcb-import.md), connect sheets with vias
+and compare [input impedance, S₁₁, VSWR and estimated gain](docs/board-port.md).
 Select **Far field** to explore the [3D radiation pattern](docs/pcb.md#far-field)
 of your layout. [Try a pulse](docs/pcb.md) or compare the full-wave solver with the
 two-dimensional teaching model. The browser can use [WebGPU](docs/webgpu.md)

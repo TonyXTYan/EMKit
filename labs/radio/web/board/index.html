@@ -21,14 +21,15 @@
   </div>
   <nav class="row">
     <a href="../#pcb" aria-label="PCB designs"><i data-icon="pcb"></i><span>PCB designs</span></a>
+    <button id="import-board"><i data-icon="pcb"></i>Import</button>
     <button id="guide"><i data-icon="book"></i>Guide</button>
     <button id="export"><i data-icon="download"></i>Export</button>
     <button id="look" aria-label="Change appearance"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9" stroke="currentColor" fill="none"/><path d="M12 3a9 9 0 0 1 0 18Z"/></svg></button>
   </nav>
 </header>
 <div class="intro">
-  <div><h1>PCB antenna sandbox</h1>
-    <p>Draw copper, move the feed and compare local fields with the radiation pattern.</p>
+  <div><h1>PCB antenna workbench</h1>
+    <p>Draw a trace or move the feed to see how the fields and frequency response change.</p>
   </div>
   <span class="backend" id="engine">Starting solver…</span>
 </div>
@@ -42,6 +43,8 @@
         <button data-dim="3" aria-pressed="true">3D full wave</button><button data-dim="2">2D TM<sub>z</sub></button>
       </div>
       <p class="small" id="description"></p>
+      <div id="layer-row"><label for="layer">Edit layer</label>
+        <select id="layer" aria-label="Edit layer"></select></div>
     </div>
     <div class="group">
       <h3>Excitation</h3>
@@ -59,6 +62,16 @@
         <label class="check"><input type="checkbox" id="ground"> Copper ground plane</label>
       </div>
     </div>
+    <div class="group" id="port-settings" hidden>
+      <h3>Port model</h3>
+      <label for="z0">Reference impedance <output id="z0-val">50 Ω</output></label>
+      <input id="z0" type="range" min="10" max="150" step="5" value="50">
+      <label for="loss">Series loss <output id="loss-val">0 Ω</output></label>
+      <input id="loss" type="range" min="0" max="50" step=".5" value="0">
+      <label for="record">Sweep length</label>
+      <select id="record"><option value="576">576 steps</option><option value="1152" selected>1,152 steps</option><option value="2304">2,304 steps</option><option value="4608">4,608 steps</option></select>
+      <p class="small">Efficiency models series loss only. For sharper resonances, increase the sweep length.</p>
+    </div>
     <div class="group" id="far-settings" hidden>
       <h3>Far field</h3>
       <label for="cycles">Simulation length</label>
@@ -67,7 +80,7 @@
         <option value="20" selected>20 cycles</option>
         <option value="40">40 cycles</option>
       </select>
-      <p class="small">Compare longer runs to check for ringing. Directivity is estimated at the drive frequency. Gain and efficiency are unknown.</p>
+      <p class="small">Compare longer runs to check for ringing. Directivity is estimated at the drive frequency.</p>
     </div>
     <div class="group" id="near-settings">
       <h3>Field display</h3>
@@ -85,6 +98,7 @@
   <section class="board-stage">
     <div class="tools">
       <div class="row segmented" id="views" aria-label="View">
+        <button data-view="work">Workbench</button>
         <button data-view="orbit"><i data-icon="cube"></i>3D field</button>
         <button data-view="plan">Board</button>
         <button data-view="section">Section</button>
@@ -107,7 +121,8 @@
     <div class="board-field" id="near-view">
       <canvas id="board" tabindex="0" aria-label="Board and signed electric field. Use the drawing tools or arrow keys, then Enter to place."></canvas>
       <div class="hud">
-        <div><b id="grid"></b> <span id="status"></span></div>
+        <div><b id="near-title">Near field</b><b id="grid"></b> <span id="status"></span></div>
+        <span id="bench-probe"></span>
         <span id="clock">0.000 ns</span>
       </div>
       <div class="transport">
@@ -144,15 +159,17 @@
     <div class="board-field" id="far-view" hidden>
       <canvas id="radiation" tabindex="0" aria-label="3D relative radiation pattern. Drag to orbit. Click the surface or use arrow keys to select a direction."></canvas>
       <div class="hud">
-        <div><b id="far-frequency"></b> Relative power</div>
+        <div><b id="far-title">Far field</b><b id="far-frequency"></b> <span id="relative">Relative power</span></div>
         <span id="far-directivity"></span>
       </div>
+      <div id="far-refine" hidden></div>
       <button id="layout-preview" title="Edit this layout">
-        <canvas id="layout-map" width="224" height="160" aria-label="Top copper and feed"></canvas>
+        <canvas id="layout-map" width="224" height="160" aria-label="Copper layers and feed"></canvas>
         <span class="row"><i data-icon="pen"></i>Edit board</span>
       </button>
       <div class="transport" id="far-tools" hidden>
         <button id="peak">Find peak</button>
+        <span id="bench-direction"></span>
         <span id="far-hint">Drag to orbit · Click a lobe to sample</span>
         <div class="row">
           <button id="far-out" aria-label="Zoom out"><i data-icon="minus"></i></button>
@@ -161,7 +178,7 @@
         </div>
       </div>
       <div id="far-progress" role="status">
-        <canvas id="loading-map" width="224" height="160" aria-label="Top copper and feed"></canvas>
+        <canvas id="loading-map" width="224" height="160" aria-label="Copper layers and feed"></canvas>
         <span id="far-status"></span>
         <progress id="far-bar" aria-label="Far-field calculation" value="0" max="1"></progress>
         <span id="far-detail"></span>
@@ -190,10 +207,51 @@
         </dl>
       </div>
     </div>
+    <div id="sweep" hidden>
+      <div class="spectrum">
+        <div class="row spectrum-head">
+          <h2>Frequency response</h2>
+          <div class="row segmented" id="metrics" aria-label="Response plot">
+            <button data-metric="s11" aria-pressed="true">S₁₁</button>
+            <button data-metric="vswr" aria-pressed="false">VSWR</button>
+            <button data-metric="z" aria-pressed="false">R + jX</button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="response" tabindex="0" aria-label="Frequency sweep. Click or press left and right arrows to tune the drive frequency."></canvas>
+          <div id="sweep-tip" hidden></div>
+        </div>
+        <div class="row sweep-footer"><span id="sweep-status" role="status"></span><span id="sweep-instruction">Click to tune</span></div>
+      </div>
+      <div class="port-results">
+        <div class="row"><h2>Port estimates</h2><span id="port-frequency"></span></div>
+        <dl>
+          <dt>Input impedance</dt><dd id="port-z"></dd>
+          <dt>S₁₁</dt><dd id="port-s11"></dd>
+          <dt>VSWR</dt><dd id="port-vswr"></dd>
+          <dt>Radiation efficiency</dt><dd id="port-eff"></dd>
+          <dt>Peak realised gain</dt><dd id="port-gain"></dd>
+        </dl>
+        <p id="port-note" class="small"></p>
+      </div>
+    </div>
   </section>
 </main>
+<dialog id="import-box">
+  <form method="dialog"><h2>Import a layout</h2><button>Close</button></form>
+  <p>Choose a .kicad_pcb file or select up to five Gerber copper layers together, 8 MiB total. Files stay on this device.</p>
+  <p>Geometry is rasterised onto the 112 × 80 mm board. Fine traces and gaps can merge or disappear. Check the layer maps, substrate and feed after importing.</p>
+  <input type="file" id="pcb-files" multiple>
+  <div id="import-info" role="status"></div>
+  <button id="apply-import" disabled>Load into workbench</button>
+</dialog>
 <dialog id="guide-box">
   <form method="dialog"><h2>PCB field guide</h2><button>Close</button></form>
+  <h3>Live workbench</h3>
+  <p>Draw on the near-field map. The far field and frequency sweep run in parallel. During a stroke the maps sample the latest available geometry. The final run starts on release. Preview values can change as the simulations settle. Pause freezes the local field only.</p>
+  <p>Choose the layer in Simulation. Select Vias to place or erase vertical links through the whole stack. Each 2 mm of substrate adds a layer position. Reducing thickness drops excess inner layers. Drawing on bottom copper disables the full ground plane. Undo restores earlier layers.</p>
+  <p>The port sweep drives a separate broadband simulation. Click its graph to tune the field views. S₁₁ is the reflected amplitude in dB relative to the chosen reference. VSWR is standing wave ratio. The impedance view plots resistance R and reactance X in ohms on a scale that compresses large values. VSWR uses a logarithmic scale. Short records can miss resonances or yield invalid bins, shown as gaps.</p>
+  <p>Radiation efficiency and peak realised gain are model estimates. The lossless board has no resistive loss unless you add series resistance. This does not model distributed metal or substrate losses. Peak realised gain also includes mismatch. Compare longer records before interpreting any peaks.</p>
   <h3>From copper to waves</h3>
   <p>Pick a design or start with Bare substrate. Trace and Erase switch to a top view. Drag on the green board. Place the feed on a trace, then place the probe near a radiating edge. Arrow keys and Enter work on the focused board too.</p>
   <p>Drag the 3D view to orbit. Section shows a vertical cut through the probe, looking along +y. The horizontal field map samples the same height as the probe. Change the colour scale to see weak fields. Colours saturate at the labelled limits.</p>
@@ -203,11 +261,11 @@
   <p>In 3D, select Far field to pause playback and run the current layout from zero. The solver samples E and H on a closed surface around the board. It combines their phases in each direction at the drive frequency, including for a pulse. Switch back to resume playback.</p>
   <p>Drag to orbit and click the surface to sample a direction. Azimuth increases from +y towards +x. Elevation starts in the board plane and reaches +90° above it. The white cut matches the polar plot. A dashed marker lies behind the visible surface. Choose Azimuth cut to sweep around the board at a fixed elevation, initially 0°, or Elevation cut to sweep through both poles. Tap the plot to move the marker.</p>
   <p>Radius and colour show power relative to the global peak, down to −30 dB. Each ring is 10 dB. Directivity compares power in one direction with the spherical mean. A 0 dB axial ratio indicates circular polarisation. A large ratio indicates nearly linear polarisation. Export saves the whole sphere as CSV or the current view as PNG.</p>
-  <p>Angles are sampled every 5°. Change the number of cycles and compare peaks. A short run can miss slow resonances. The 2D line source has no finite 3D radiation pattern.</p>
+  <p>Preview angles are sampled every 10° and final angles every 5°. Change the number of cycles and compare peaks. A short run can miss slow resonances. The 2D line source has no finite 3D radiation pattern.</p>
   <h3>What the model means</h3>
   <p>3D advances all six field components on a 2 mm Yee grid. The foil is a perfect conductor. A 1 V peak ideal vertical gap drives the board through a lossless substrate. Without ground or copper contact this acts as an impressed field source. The outer ten cells absorb waves imperfectly.</p>
   <p>2D TM<sub>z</sub> assumes infinitely tall conductors and a line source at the nearest open site. It cannot represent a layered PCB. The independently scaled trace shows the drive voltage and signed probe field. CSV contains the values in physical units.</p>
-  <p>These are illustrative layouts. The solver estimates local fields and relative radiation on a coarse grid. It does not provide calibrated gain, S-parameters or a fabrication design.</p>
+  <p>These are illustrative layouts. The coarse grid and nearby absorbing boundary limit accuracy, especially below 2 GHz. S₁₁ and gain are uncalibrated estimates. Verify designs independently before fabrication.</p>
 </dialog>
 <dialog id="library">
   <form method="dialog"><h2>All labs</h2><button>Close</button></form>
@@ -217,6 +275,9 @@
   <form method="dialog"><h2>Export &amp; open</h2><button>Close</button></form>
   <button id="share">Copy board link</button><button id="save">Save board JSON</button>
   <button id="open">Open board JSON</button><input type="file" accept=".json,application/json" hidden id="file">
+  <button id="port-csv" hidden>Download sweep CSV</button>
+  <button id="sphere-csv" hidden>Download far-field CSV</button>
+  <button id="sphere-png" hidden>Save pattern image</button>
   <button id="csv">Download trace CSV</button><button id="png">Save field image</button>
   <label for="link">Board link</label><textarea id="link" readonly rows="3"></textarea>
   <p id="message" role="status"></p>

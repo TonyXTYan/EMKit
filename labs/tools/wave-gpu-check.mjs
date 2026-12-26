@@ -166,10 +166,14 @@ try {
   const boards = await page.evaluate(async () => {
     const {createBoardGPU} = await import('/board/gpu.js');
     const {boardSolver, feedPoint, nx, ny, nz} = await import('/board/fdtd.js');
-    const {preset} = await import('/board/board.js');
+    const {preset, layerMask} = await import('/board/board.js');
     if (await createBoardGPU({volume: false})) throw Error('Unexpected 2D GPU');
     const results = [];
-    for (const board of [preset('array'), {...preset('vivaldi'), layers: 4, pulse: true}]) {
+    const stack = {...preset('patch'), ground:false, layers:4};
+    layerMask(stack,'back').fill(1,15*56,27*56);
+    layerMask(stack,'2').fill(1,18*56,22*56);
+    layerMask(stack,'via')[stack.feed[0]+56*stack.feed[1]]=1;
+    for (const board of [preset('array'), {...preset('vivaldi'), layers: 4, pulse: true}, stack]) {
       const cpu = boardSolver(board);
       // Warm-start the pulse case to exercise nonzero initial E and H.
       if (board.pulse) for (let k = 0; k < 44; k++) cpu.advance();

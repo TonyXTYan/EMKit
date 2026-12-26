@@ -77,39 +77,88 @@ export function preset(id='array') {
 }
 
 const integer=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi
+const mask = () => new Uint8Array(width*height)
+const validMask = v => v instanceof Uint8Array && v.length===width*height && v.every(bit=>bit<=1)
+
+// Copper levels count from the bottom. The top always follows the substrate
+// thickness. Allocate extra masks only on demand so old boards stay compact.
+export function layerMask(b, layer='top') {
+  if(layer==='top')return b.metal
+  if(layer==='back')return b.back??=mask()
+  if(layer==='via')return b.vias??=mask()
+  if(!['1','2','3'].includes(layer)||Number(layer)>=b.layers)throw new RangeError('No such copper layer')
+  b.inner??=[]
+  while(b.inner.length<Number(layer))b.inner.push(mask())
+  return b.inner[Number(layer)-1]
+}
+
+export function setLayers(b,count) {
+  if(!integer(count,1,4))throw new RangeError('Expected one to four substrate cells')
+  if(b.inner && b.inner.length>=count)b.inner.length=count-1
+  b.layers=count
+  return b
+}
+
 function point(p,x,y,pad=0){
   return Array.isArray(p)&&p.length===2&&integer(p[0],pad,x-1-pad)&&integer(p[1],pad,y-1-pad)
 }
 export function validate(b) {
-  if(!b||!Object.hasOwn(designs,b.id)||!point(b.feed,width,height)||!point(b.probe,nx,ny,1)
+  if(!b||typeof b.id!=='string'||!Object.hasOwn(designs,b.id)||!point(b.feed,width,height)||!point(b.probe,nx,ny,1)
     ||!integer(b.layers,1,4)||!integer(b.level,0,9)
     ||!Number.isFinite(b.er)||b.er<1||b.er>6
     ||!Number.isFinite(b.frequency)||b.frequency<.5||b.frequency>6
     ||[b.volume,b.ground,b.pulse].some(v=>typeof v!=='boolean')
-    ||!(b.metal instanceof Uint8Array)||b.metal.length!==width*height||b.metal.some(v=>v>1))
+    ||!validMask(b.metal)||(b.back!==undefined&&!validMask(b.back))
+    ||(b.vias!==undefined&&!validMask(b.vias))
+    ||(b.inner!==undefined&&(!Array.isArray(b.inner)||b.inner.length>=b.layers||!Array.from(b.inner).every(validMask))))
     throw new RangeError('Invalid board or excitation')
   return b
 }
 
-// One bit per cell. Share the experiment, never the running field arrays.
-export function encode(b){
-  validate(b)
+// One bit per cell, or per node for vias. The version 1 representation
+// remains valid for top-only boards. Version 2 names each additional mask.
+function pack(metal){
   let bits=''
-  for(let i=0;i<b.metal.length;i+=8){
+  for(let i=0;i<metal.length;i+=8){
     let byte=0
-    for(let k=0;k<8;k++)byte|=b.metal[i+k]<<k
+    for(let k=0;k<8;k++)byte|=metal[i+k]<<k
     bits+=String.fromCharCode(byte)
   }
-  return JSON.stringify({...b,metal:btoa(bits),version:1})
+  return btoa(bits)
+}
+function unpack(encoded){
+  if(typeof encoded!=='string')throw new RangeError('Expected a copper mask')
+  const bytes=atob(encoded)
+  if(bytes.length!==width*height/8)throw new RangeError('Wrong board size')
+  const array=mask()
+  for(let i=0;i<array.length;i++)array[i]=bytes.charCodeAt(i>>3)>>(i&7)&1
+  return array
+}
+
+const settings=['volume','er','frequency','layers','ground','pulse','feed','probe','level']
+export function encode(b){
+  validate(b)
+  const obj={id:b.id,metal:pack(b.metal)}
+  for(const k of settings)obj[k]=b[k]
+  if(b.back)obj.back=pack(b.back)
+  if(b.vias)obj.vias=pack(b.vias)
+  if(b.inner)obj.inner=b.inner.map(pack)
+  obj.version=b.back||b.vias||b.inner?2:1
+  return JSON.stringify(obj)
 }
 export function decode(text) {
   if(typeof text!=='string'||text.length>4096)throw new RangeError('Board file is too large')
   const obj=JSON.parse(text)
-  if(obj?.version!==1||typeof obj.metal!=='string')throw new RangeError('Expected a version 1 board')
-  const bytes=atob(obj.metal)
-  if(bytes.length!==width*height/8)throw new RangeError('Wrong board size')
-  const b=preset(obj.id)
-  for(const k of Object.keys(b))if(k!=='metal')b[k]=obj[k]
-  for(let i=0;i<b.metal.length;i++)b.metal[i]=bytes.charCodeAt(i>>3)>>(i&7)&1
+  if(![1,2].includes(obj?.version))throw new RangeError('Expected a version 1 or 2 board')
+  if(obj.version===1 && ('back' in obj||'vias' in obj||'inner' in obj))
+    throw new RangeError('Additional copper requires a version 2 board')
+  const b={id:obj.id,metal:unpack(obj.metal)}
+  for(const k of settings)b[k]=obj[k]
+  if('back' in obj)b.back=unpack(obj.back)
+  if('vias' in obj)b.vias=unpack(obj.vias)
+  if('inner' in obj){
+    if(!Array.isArray(obj.inner)||obj.inner.length>3)throw new RangeError('Invalid inner layers')
+    b.inner=obj.inner.map(unpack)
+  }
   return validate(b)
 }

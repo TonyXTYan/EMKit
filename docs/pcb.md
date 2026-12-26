@@ -5,12 +5,62 @@ the repository root, serve `dist/` over HTTP and visit `/lab/pcb/`. The
 embedded page uses `/embed/pcb/`. An optional `?design=patch` selects a
 starting layout. Other choices are `array`, `cubesat`, `meander`, `vivaldi`,
 `loop`, `dipole` and `empty`. These are illustrative geometry exercises,
-including simplified examples inspired by the PCB catalogue. The solver
-does not read the external fabrication files.
+including simplified examples inspired by the PCB catalogue. Use **Import**
+for [KiCad boards and Gerber copper](pcb-import.md).
+
+## Live workbench
+
+Open `/lab/pcb/?view=work&design=patch` for four patches. The default 3D
+workbench places the editor and the animated near field beside a rotatable
+radiation pattern. The automatic sweep and port estimates appear below.
+On a small screen, scroll down for the sweep and simulation settings.
+
+1. Draw on the near-field map. Pick top or bottom copper, an available inner
+   sheet or vias with **Edit layer**. **Trace** adds and **Erase** removes
+   material on the selected layer. The bin clears that layer. Drawing on
+   bottom copper switches off the solid ground. See [stack and via
+   conventions](board-stack.md) before changing the thickness.
+2. During a stroke the solver periodically samples the most recent geometry.
+   A labelled previous sweep or pattern can remain while its replacement
+   runs. Intermediate strokes are coalesced to let short solves finish.
+   Releasing the pointer prioritises the latest drawing. The number of
+   refreshes depends on board frequency and device speed.
+3. The early sphere uses a separate 10° projection over the first three
+   carrier cycles (4.5 cycles for a pulse). Wait for **Preview** to clear
+   before using the final 5° plot. Pause controls the local field only.
+   Drag the sphere to rotate and click to measure. Choose **Far field** for
+   a larger plot and angular cuts or **3D field** to inspect the layers.
+4. The sweep applies its own broadband pulse over 0.5–6 GHz. Click the graph
+   or focus it and use left/right arrows to tune the near and far fields.
+   Select S₁₁, VSWR or complex impedance. Resistance is green, reactance
+   amber. VSWR uses a logarithmic scale and impedance uses asinh(Z / 25 Ω)
+   on each component to keep both signs visible. Shaded gaps mark unresolved
+   bins. The 50 MHz sample spacing does not determine resolution. The Δf
+   label shows the reciprocal record duration. Use a longer sweep to check
+   narrow dips, especially before interpreting the input resistance.
+5. Change reference impedance and **Series loss** in the port model.
+   These settings affect the broadband source only. The ideal live drive
+   remains a prescribed voltage. The peak realised gain uses the port
+   pulse's own directivity, which can differ from the other source's
+   displayed peak. Radiation efficiency under the lossless assumption
+   is 100% at zero series loss with positive accepted power. This says
+   nothing about the actual losses of a fabricated antenna. Inconsistent
+   power balance suppresses the selected efficiency and gain. See
+   [port equations, tests and limits](board-port.md).
+6. Export a sweep CSV for frequency, resistance, reactance, S₁₁, VSWR,
+   complex reflection coefficient and efficiency. The gain estimate is
+   available at the selected frequency only. Blank cells denote unavailable
+   data. A copied workbench link preserves the board and analysis settings.
+   Board JSON stores geometry and excitation separately from sweep controls.
+
+The background calculations run on the CPU in module workers, with a
+cooperative fallback if workers are blocked. An unchanged geometry can
+reuse the most recent result. Probe position and display height affect
+only the local field measurement.
 
 ## First experiment
 
-1. Select **Patch pair** and **Pulse**. Watch the feed and probe traces.
+1. Select **Patch pair**, **3D field** and **Pulse**. Watch the feed and probe traces.
    The pulse stops after ten carrier cycles. Use Play to repeat it.
 2. Select **Probe** and tap near a copper edge. Press Restart, then compare
    the first arrival with the response at another probe position.
@@ -55,8 +105,8 @@ below the board.
   values. Axial ratio is omitted at or below 10⁻¹⁰ relative power. A shared
   link includes the board, view and run length. It recomputes the fields.
 
-The calculation pauses the live solver and starts a separate 3D run from
-rest on the CPU using Wasm SIMD or JavaScript. Returning to a local view
+The standalone **Far field** view pauses the local solver. The projection
+uses a separate run from rest on the CPU using Wasm SIMD or JavaScript. Returning to a local view
 resumes the original run unless you edited its inputs. Changes to copper,
 feed, dielectric, ground, frequency or waveform require a new solve.
 Moving the probe leaves the radiation pattern unchanged. The infinite 2D
@@ -135,10 +185,10 @@ in these ratios. A nonfinite or vanishing pattern has no usable reference.
 Use this for qualitative wave propagation on a coarse mesh. At 6 GHz and
 εᵣ = 6 the wavelength in the material is only about ten cells. Thin traces,
 sharp corners, the ideal feed and the nearby absorbing rim limit accuracy.
-The model omits finite metal thickness, losses, dispersion of materials,
-connectors and a calibrated port. The pattern describes relative radiation
-under this source. The calculations cannot establish return loss, absolute gain,
-radiation efficiency or safe power levels.
+The model omits finite metal thickness, distributed losses, material dispersion,
+connectors and a calibrated port. A lumped resistor is the only dissipative
+component in the port model. The estimates cannot establish safe power levels
+or substitute for calibrated return loss, efficiency and gain measurements.
 
 See the [plane-wave, reflection and conductor tests](board-checks.md),
 [near-to-far checks and settling study](board-far-checks.md),

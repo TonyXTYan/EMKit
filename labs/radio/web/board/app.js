@@ -1,6 +1,7 @@
+import {createSweep} from './sweep.js'
 import {icon,icons} from '../icons.js'
 import {appearance,reduced} from '../appearance.js'
-import {preset,designs,encode,decode,stroke} from './board.js'
+import {preset,designs,encode,decode,stroke,layerMask,setLayers} from './board.js'
 import {nx,ny,nz,inset,width,height,cell,dt,C,at} from './fdtd.js'
 import {createDisplay,drawScope} from './draw.js'
 import {createFarView} from './far-view.js'
@@ -9,7 +10,8 @@ const $=id=>document.getElementById(id)
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi))
 const canvas=$('board'),display=createDisplay(canvas)
 const far=createFarView(save)
-const ui={tool:'',view:'orbit',brush:0,show:true,limit:10**1.4,cursor:null,editing:false}
+const sweep=createSweep(save,freq=>change(()=>b.frequency=freq))
+const ui={work:false,layer:'top',tool:'',view:'orbit',brush:0,show:true,limit:10**1.4,cursor:null,editing:false}
 let timer
 function notify(text){
   clearTimeout(timer)
@@ -39,18 +41,20 @@ function useLocalSolver(){
 let frame=0
 function redraw(){
   display.draw(b,ui,data)
-  drawScope($('scope'),history,steps)
+  if(!ui.work)drawScope($('scope'),history,steps)
   $('clock').textContent=(steps*dt*1e9).toFixed(3)+' ns'
   const value=data?.xy[at(...b.probe)]??0
   $('reading').textContent=(Math.abs(value)<.001&&value!==0?value.toExponential(2):value.toFixed(3))+' V/m'
+  $('bench-probe').textContent='Probe '+$('reading').textContent
 }
 function request(){
   if(!frame)frame=requestAnimationFrame(()=>{
     frame=0
-    if(ui.view==='far'){far.show(b);return}
+    if(ui.view==='far')return
     redraw()
-    if(busy||ui.editing||(!dirty&&!sliceDirty&&!playing&&!pausedSteps))return
-    const count=playing?Number($('rate').value):pausedSteps>0?Math.min(16,pausedSteps):0
+    if(busy||(ui.editing&&!ui.work)||(!dirty&&!sliceDirty&&!playing&&!pausedSteps))return
+    const rate=ui.editing&&ui.work&&ui.tool!=='probe'?16:Number($('rate').value)
+    const count=playing?rate:Math.min(16,pausedSteps)
     pausedSteps-=Math.min(pausedSteps,count)
     busy=true
     const msg={id:revision,board:dirty?b:null,level:b.level,probe:b.probe,count,sampling}
@@ -87,9 +91,14 @@ function receive(result){
   }
   request()
 }
+function analyse(drawing=false){
+  if(ui.work||ui.view==='far')far.show(b,ui.work,drawing)
+  if(ui.work)sweep.show(b,drawing)
+}
 function restart(){
   revision++;dirty=true;steps=0;pausedSteps=0;history.length=0;data=null
   display.invalidate()
+  analyse(ui.editing)
   request()
 }
 function resample(){
@@ -100,7 +109,7 @@ function playback(){
   $('run').innerHTML=icon(playing?'pause':'play')
   $('run').title=playing?'Pause (Space)':'Play (Space)'
   $('run').setAttribute('aria-label',playing?'Pause':'Play')
-  $('status').textContent=playing?'Running':'Paused'
+  $('status').textContent=ui.work&&ui.editing?'Editing':playing?'Running':'Paused'
 }
 function pressed(parent,attr,value){
   for(const btn of $(parent).querySelectorAll('button[data-'+attr+']')){
@@ -109,17 +118,19 @@ function pressed(parent,attr,value){
 }
 function selectView(view,tool=''){
   if(!b.volume)view='plan'
-  if(view!=='far'&&ui.view==='far'){
-    far.show(null)
-    $('engine').textContent=data?.backend?data.backend+' · 3D Yee':'Starting solver…'
-  }
-  if(view==='far')far.show(b)
-  ui.view=view;ui.tool=view==='plan'?tool||'copper':''
+  if(ui.view==='far'&&view!=='far')$('engine').textContent=data?.backend?data.backend+' · 3D Yee':'Starting solver…'
+  ui.work=view==='work'
+  ui.view=ui.work?'plan':view
+  ui.tool=ui.view==='plan'?tool||'copper':''
+  document.querySelector('.board-stage').classList.toggle('work',ui.work)
+  for(const id of ['sphere-png','sphere-csv','port-csv'])$(id).hidden=!ui.work
+  far.show(ui.work||view==='far'?b:null,ui.work)
+  sweep.show(ui.work?b:null)
   ui.cursor=null
   display.camera.zoom=1
   pressed('views','view',view)
   pressed('tools','tool',ui.tool)
-  $('brush').disabled=!['copper','erase'].includes(ui.tool)
+  $('brush').disabled=ui.layer==='via'||!['copper','erase'].includes(ui.tool)
   canvas.style.cursor=view==='orbit'?'grab':view==='section'?'default':'crosshair'
   $('hint').textContent=view==='orbit'?'Drag to orbit':view==='section'?'Vertical cut through the probe':
     ({copper:'Drag to lay copper',erase:'Drag to remove copper',probe:'Tap to sample the field',feed:'Tap the board to move the feed'})[ui.tool]
@@ -130,13 +141,22 @@ function updateHistory(){
   $('redo').disabled=!redo.length
 }
 function sync(){
-  $('preset').value=b.id
+  const custom=b.id==='empty'&&(b.back||b.inner||b.vias||b.metal.some(Boolean))
+  $('preset').value=custom?'custom':b.id
   $('description').textContent=b.volume?'112 × 80 mm · 2 mm cells. Ideal conductors on a lossless board.':
     'The line feed snaps to the nearest open cell. Switch to 3D for far field.'
   $('grid').textContent=b.volume?nx+' × '+ny+' × '+nz:nx+' × '+ny
   $('stack').hidden=$('slice').hidden=!b.volume
   $('views').querySelectorAll('button').forEach(btn=>btn.hidden=!b.volume&&btn.dataset.view!=='plan')
   $('ground').checked=b.ground
+  $('layer-row').hidden=!b.volume
+  if(!b.volume||Number(ui.layer)>=b.layers)ui.layer='top'
+  const masks=[['top','Top copper']]
+  for(let i=b.layers-1;i>0;i--)masks.push([String(i),'Inner '+i])
+  masks.push(['back','Bottom copper'],['via','Vias'])
+  $('layer').replaceChildren(...masks.map(([value,name])=>new Option(name,value)))
+  $('layer').value=ui.layer
+  $('clear').title='Clear '+$('layer').selectedOptions[0].text.toLowerCase()
   pressed('solver','dim',b.volume?3:2)
   pressed('source','pulse',b.pulse?'yes':'no')
   for(const [id,value] of [['freq',b.frequency],['er',b.er],['layers',b.layers],['level',b.level]]){
@@ -165,7 +185,7 @@ function setLabel(id){
   $(id+'-val').textContent=label
 }
 function commit(previous,probeOnly=false){
-  if(previous===encode(b)){request();return}
+  if(previous===encode(b)){analyse();request();return}
   undo.push(previous)
   if(undo.length>60)undo.shift()
   redo.length=0
@@ -181,15 +201,19 @@ function change(fn,probeOnly=false){
 function restore(from,to){
   if(!from.length||ui.editing)return
   to.push(encode(b));b=decode(from.pop())
-  sync();selectView(ui.view,ui.tool);restart()
+  sync();selectView(ui.work?'work':ui.view,ui.tool);restart()
 }
-function load(board){
+function load(board,view=ui.work?'work':ui.view==='far'?'far':'orbit'){
+  ui.layer='top'
   const previous=encode(b)
   b=board
-  commit(previous)
+  if(previous!==encode(b)){
+    undo.push(previous);if(undo.length>60)undo.shift()
+    redo.length=0
+  }
   sync()
   display.reset()
-  selectView(ui.view==='far'?'far':'orbit')
+  selectView(view)
   restart()
 }
 function toggle(){
@@ -204,12 +228,27 @@ try{
 }catch{useLocalSolver()}
 icons()
 for(const [name,title] of Object.entries(designs))$('preset').add(new Option(title,name))
+const custom=new Option('Custom layout','custom')
+custom.disabled=true
+$('preset').add(custom)
 $('preset').onchange=e=>load(preset(e.target.value))
 $('reset').onclick=()=>load(preset(b.id))
 $('undo').onclick=()=>restore(undo,redo)
 $('redo').onclick=()=>restore(redo,undo)
 $('layout-preview').onclick=()=>selectView('plan')
-$('clear').onclick=()=>{change(()=>b.metal.fill(0));selectView('plan')}
+$('layer').onchange=e=>{
+  ui.layer=e.target.value;sync();display.invalidate()
+  selectView(ui.work?'work':'plan',ui.tool==='erase'?'erase':'copper')
+}
+function editableMask(){
+  if(ui.layer==='back'&&b.ground){
+    b.ground=false
+    $('ground').checked=false
+    notify('Editing bottom copper. Full ground plane switched off.')
+  }
+  return layerMask(b,ui.layer)
+}
+$('clear').onclick=()=>{change(()=>editableMask().fill(0));selectView(ui.work?'work':'plan')}
 $('run').onclick=toggle
 $('restart').onclick=restart
 $('step').onclick=()=>{playing=false;pausedSteps++;playback();request()}
@@ -219,18 +258,20 @@ $('ground').onchange=e=>change(()=>b.ground=e.target.checked)
 for(const id of ['freq','er','layers','level','rate','gain']){
   $(id).oninput=()=>{setLabel(id);request()}
   if(id!=='rate'&&id!=='gain')$(id).onchange=()=>change(()=>{
-    b[id==='freq'?'frequency':id]=Number($(id).value)
+    if(id==='layers')setLayers(b,Number($(id).value))
+    else b[id==='freq'?'frequency':id]=Number($(id).value)
   },id==='level')
 }
 for(const btn of document.querySelectorAll('[data-dim]'))btn.onclick=()=>{
   const volume=btn.dataset.dim==='3'
   if(volume===b.volume)return
+  if(!volume)selectView('plan')
   change(()=>b.volume=volume)
-  selectView(b.volume?'orbit':'plan')
+  selectView(volume?'work':'plan')
 }
 for(const btn of document.querySelectorAll('[data-pulse]'))btn.onclick=()=>change(()=>b.pulse=btn.dataset.pulse==='yes')
 for(const btn of document.querySelectorAll('[data-view]'))btn.onclick=()=>selectView(btn.dataset.view)
-for(const btn of document.querySelectorAll('[data-tool]'))btn.onclick=()=>selectView('plan',btn.dataset.tool)
+for(const btn of document.querySelectorAll('[data-tool]'))btn.onclick=()=>selectView(ui.work?'work':'plan',btn.dataset.tool)
 function zoom(factor){display.camera.zoom=clamp(display.camera.zoom*factor,.55,2.5);request()}
 $('in').onclick=()=>zoom(1.18)
 $('out').onclick=()=>zoom(1/1.18)
@@ -247,17 +288,35 @@ function edit(p){
     b.probe=[clamp(p[0],1,nx-2),clamp(p[1],1,ny-2)]
   }else if(local[0]>=0&&local[0]<width&&local[1]>=0&&local[1]<height){
     if(ui.tool==='feed')b.feed=local
-    else stroke(b.metal,drag?.last??local,local,ui.brush,ui.tool==='copper'?1:0)
+    else stroke(editableMask(),drag?.last??local,local,ui.layer==='via'?0:ui.brush,ui.tool==='copper'?1:0)
     if(drag)drag.last=local
   }else if(drag)drag.last=null
   display.invalidate()
+  if(drag&&ui.work&&ui.tool!=='probe'){
+    // Coalesce pointer events into physical snapshots. The latest edit on
+    // release always wins, even if a slower analysis is still running.
+    drag.pending=true
+    if(!drag.timer)drag.timer=setTimeout(function sample(){
+      if(!drag)return
+      drag.timer=null
+      if(drag.pending){
+        drag.pending=false
+        const next=encode(b)
+        if(next!==drag.snapshot){
+          drag.snapshot=next
+          restart()
+        }
+        drag.timer=setTimeout(sample,350)
+      }
+    },75)
+  }
   request()
 }
 canvas.onpointerdown=e=>{
   if(e.button!==0||drag||ui.view==='section')return
   canvas.setPointerCapture(e.pointerId)
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,...display.camera,previous:encode(b)}
-  if(ui.view==='plan'){ui.editing=true;ui.cursor=point(e);edit(ui.cursor)}
+  if(ui.view==='plan'){ui.editing=true;playback();ui.cursor=point(e);edit(ui.cursor)}
   else canvas.style.cursor='grabbing'
 }
 canvas.onpointermove=e=>{
@@ -275,8 +334,10 @@ canvas.onpointermove=e=>{
 canvas.onpointerleave=()=>{ui.cursor=null;request()}
 canvas.onlostpointercapture=e=>{
   if(!drag||drag.id!==e.pointerId)return
+  clearTimeout(drag.timer)
   if(ui.editing){
     ui.editing=false
+    playback()
     commit(drag.previous,ui.tool==='probe')
   }else canvas.style.cursor='grab'
   drag=null
@@ -300,16 +361,48 @@ document.addEventListener('keydown',e=>{
   }
 })
 
+let imported,importId=0
+$('import-board').onclick=()=>{
+  $('pcb-files').value=''
+  $('import-info').textContent=''
+  $('apply-import').disabled=true
+  imported=null;importId++
+  $('import-box').showModal()
+}
+$('pcb-files').onchange=async e=>{
+  const id=++importId,files=Array.from(e.target.files)
+  imported=null
+  $('apply-import').disabled=true
+  $('import-info').textContent='Reading copper…'
+  try{
+    const {importPCB}=await import('./import.js')
+    const result=await importPCB(files,b)
+    if(id!==importId)return
+    imported=result.board
+    $('import-info').textContent=[result.summary,...result.warnings].join('\n')
+    $('apply-import').disabled=false
+  }catch(error){if(id===importId)$('import-info').textContent=error.message}
+}
+$('apply-import').onclick=()=>{
+  if(!imported)return
+  load(imported,'work')
+  $('import-box').close()
+  notify('Loaded layout. Verify the feed and layer stack.')
+}
 $('all').onclick=()=>$('library').showModal()
 $('guide').onclick=()=>$('guide-box').showModal()
 $('export').onclick=()=>{
   const url=new URL(location.href)
   url.searchParams.delete('design')
-  if(ui.view==='far'){
-    url.searchParams.set('view','far')
+  for(const key of ['z0','loss','record']){
+    if(ui.work)url.searchParams.set(key,$(key).value)
+    else url.searchParams.delete(key)
+  }
+  if(ui.view==='far'||ui.work){
+    url.searchParams.set('view',ui.work?'work':'far')
     url.searchParams.set('cycles',$('cycles').value)
   }else{
-    url.searchParams.delete('view')
+    url.searchParams.set('view',ui.view)
     url.searchParams.delete('cycles')
   }
   url.hash='board='+encodeURIComponent(encode(b))
@@ -328,6 +421,8 @@ function save(name,blob){
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),10000)
 }
+$('sphere-png').onclick=far.png
+$('sphere-csv').onclick=far.csv
 $('save').onclick=()=>save('board.json',new Blob([encode(b)],{type:'application/json'}))
 $('png').onclick=()=>ui.view==='far'?far.png():canvas.toBlob(blob=>save('field.png',blob))
 $('csv').onclick=()=>{
@@ -353,9 +448,10 @@ $('file').onchange=async e=>{
 window.addEventListener('hashchange',()=>load(initial()))
 new ResizeObserver(request).observe(canvas)
 new ResizeObserver(request).observe($('scope'))
-appearance(request)
+appearance(()=>{request();sweep.redraw();far.redraw()})
 setLabel('gain')
 sync()
-selectView(new URL(location.href).searchParams.get('view')==='far'?'far':'orbit')
+const view=new URL(location.href).searchParams.get('view')
+selectView(['plan','orbit','section','far'].includes(view)?view:'work')
 playback()
 request()

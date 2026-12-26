@@ -31,8 +31,8 @@ function plane(g,origin,u,v){
 
 // An edge belongs to the neighbouring pair of pixels. Trace only exterior
 // edges so adjacent brush strokes form a continuous sheet of copper.
-function copper(b) {
-  const metal=b.metal, outline=new Path2D(), foil=new Path2D()
+function copper(metal) {
+  const outline=new Path2D(), foil=new Path2D()
   for(let y=0;y<height;y++)for(let x=0;x<width;x++){
     const p=y*width+x
     if(!metal[p])continue
@@ -44,6 +44,25 @@ function copper(b) {
     if(y===height-1||!metal[p+width]){outline.moveTo(i,j+1);outline.lineTo(i+1,j+1)}
   }
   return {foil,outline}
+}
+
+// Reuse the same sheet colours in the plan, orbit and section.
+const colours={
+  top:['#d18d47','#ffdb80','#e6a451','#8f5325','#ffdc8e'],
+  back:['#297fca','#8beaff','#50b5ec','#164e96','#aff2ff'],
+  1:['#8162d2','#e5c7ff','#ad91f7','#52318b','#e4cdff'],
+  2:['#198b77','#94ffcf','#4fdcaa','#076552','#bcffe2'],
+  3:['#d55f6c','#ffcfbe','#ff8896','#8e3944','#ffd2bd']
+}
+function viaPaths(mask) {
+  const pads=new Path2D(),holes=new Path2D(),nodes=[]
+  for(let i=0;i<mask.length;i++)if(mask[i]){
+    const x=inset+i%width,y=inset+Math.floor(i/width)
+    nodes.push([x,y])
+    pads.moveTo(x+.47,y);pads.arc(x,y,.47,0,tau)
+    holes.moveTo(x+.22,y);holes.arc(x,y,.22,0,tau)
+  }
+  return {pads,holes,nodes}
 }
 
 function surface(h){
@@ -69,13 +88,18 @@ function surface(h){
 
 export function createDisplay(canvas){
   const horizontal=surface(ny),vertical=surface(nz)
-  let layout,key,transform
+  let transform, paths=new WeakMap()
+  function geometry(mask, build) {
+    if(!mask)return null
+    if(!paths.has(mask))paths.set(mask,mask.some(Boolean)?build(mask):null)
+    return paths.get(mask)
+  }
   const camera={yaw:-.46,pitch:.76,zoom:1}
   function draw(b,state,data){
     const {g,w,h}=context(canvas)
     if(!w||!h)return
     const {view,limit,cursor}=state
-    const show=state.show&&!state.editing
+    const show=state.show&&(!state.editing||state.work)
     const orbit=view==='orbit',section=view==='section',plan=view==='plan'
     const yaw=orbit?camera.yaw:0, pitch=orbit?camera.pitch:section?0:Math.PI/2
     const c=Math.cos(yaw),s=Math.sin(yaw),a=Math.sin(pitch),k=Math.cos(pitch)
@@ -88,7 +112,9 @@ export function createDisplay(canvas){
       const x=i-nx/2,y=j-ny/2
       return [w/2+scale*(x*c-y*s),h/2-7-scale*((x*s+y*c)*a+z*k)]
     }
-    transform={w,h,scale}
+    const active=b.volume?state.layer??'top':'top'
+    const nodeTool=active==='via'||state.tool==='feed'||state.tool==='probe'
+    transform={w,h,scale,nodeTool}
     const bg=g.createRadialGradient(w/2,h*.47,1,w/2,h*.5,Math.max(w,h)*.65)
     bg.addColorStop(0,'#12324a');bg.addColorStop(.59,'#0c2031');bg.addColorStop(1,'#060f1b')
     g.fillStyle=bg;g.fillRect(0,0,w,h)
@@ -98,8 +124,20 @@ export function createDisplay(canvas){
       line(g,ref(-160,z),ref(192,z),z%20?'#7abfde13':'#7abfde22')
     }
     const pin=feedPoint(b),[px,py]=b.probe
-    const hash=b.metal
-    if(hash!==key||state.editing){key=hash;layout=copper(b)}
+    const sheets=[]
+    function sheet(id,z,mask,ground=false) {
+      if(state.editing&&active===id&&mask)paths.delete(mask)
+      const layout=ground?null:geometry(mask,copper)
+      if(ground||layout)sheets.push({id,z,mask,ground,layout})
+    }
+    if(b.volume){
+      sheet('back',-b.layers,b.back,b.ground)
+      for(let i=1;i<b.layers;i++)sheet(String(i),i-b.layers,b.inner?.[i-1])
+    }
+    sheet('top',0,b.metal)
+    if(state.editing&&active==='via'&&b.vias)paths.delete(b.vias)
+    const vias=b.volume&&geometry(b.vias,viaPaths)
+    const stack=vias||sheets.some(s=>!s.ground&&s.id!=='top')
     const start=inset,endX=inset+width,endY=inset+height
     const corners=[[start,start],[endX,start],[endX,endY],[start,endY]]
     const outline=z=>corners.map(([x,y])=>project(x,y,z))
@@ -108,6 +146,28 @@ export function createDisplay(canvas){
       plane(g,project(0,0,z),project(1,0,z),project(0,1,z))
       paint()
       g.restore()
+    }
+    function foil({id,z,layout,ground},opacity=1){
+      onPlane(z,()=>{
+        const ink=colours[id]
+        const brush=g.createLinearGradient(start,0,endX,0)
+        for(const [i,stop] of [0,.24,.5,.75,1].entries())brush.addColorStop(stop,ink[i<3?i:4-i])
+        g.globalAlpha=opacity
+        g.fillStyle=brush
+        if(ground){
+          g.fillRect(start,start,width,height)
+          g.strokeStyle=ink[4];g.lineWidth=.18;g.strokeRect(start,start,width,height)
+          return
+        }
+        g.fill(layout.foil)
+        g.strokeStyle=ink[3];g.lineWidth=.35;g.stroke(layout.outline)
+        g.strokeStyle=ink[4];g.lineWidth=.14;g.stroke(layout.outline)
+      })
+    }
+    function barrel(x,y) {
+      const from=project(x,y,-b.layers), to=project(x,y)
+      line(g,from,to,'#965329',Math.max(2,scale*.68))
+      line(g,from,to,'#ffde8f',Math.max(1,scale*.32))
     }
     if(!section){
       if(orbit){
@@ -124,20 +184,32 @@ export function createDisplay(canvas){
         g.fillStyle=mask;g.fillRect(start,start,width,height)
         g.lineWidth=.13;g.strokeStyle='#63bca5';g.strokeRect(start,start,width,height)
         g.lineWidth=.065;g.strokeStyle='#68bfa6';g.strokeRect(start+.6,start+.6,width-1.2,height-1.2)
-        if(plan){
+      })
+      if(plan){
+        // Put muted layers underneath the sheet being edited. A solid ground
+        // is a backing plane and need only cover the view when selected.
+        for(const s of sheets)if(!s.ground&&s.id!==active)foil(s,active==='via'?.52:.24)
+        for(const s of sheets)if(s.id===active)foil(s)
+        onPlane(0,()=>{
           for(let i=0;i<=width;i++)line(g,[start+i,start],[start+i,endY],i%5?'#b5ffee22':'#c4ffeb58',.06)
           for(let i=0;i<=height;i++)line(g,[start,start+i],[endX,start+i],i%5?'#b5ffee22':'#c4ffeb58',.06)
+        })
+      }else{
+        // A translucent cutaway retains physical z spacing. Draw the deeper
+        // sheets first so the top foil and via pads remain easy to locate.
+        for(const s of sheets)if(s.id!=='top'&&!s.ground){
+          path(g,outline(s.z),null,colours[s.id][1]+'80')
+          foil(s,s.id===active?.98:.72)
         }
-        const gold=g.createLinearGradient(start,0,endX,0)
-        gold.addColorStop(0,'#d18d47');gold.addColorStop(.24,'#ffdb80')
-        gold.addColorStop(.5,'#e6a451');gold.addColorStop(.75,'#ffda81');gold.addColorStop(1,'#df9546')
-        g.fillStyle=gold;g.fill(layout.foil)
-        g.strokeStyle='#8f5325';g.lineWidth=.35;g.stroke(layout.outline)
-        g.strokeStyle='#ffdc8e';g.lineWidth=.14;g.stroke(layout.outline)
-      })
-      if(orbit){
+        if(vias)for(const [x,y] of vias.nodes)barrel(x,y)
+        for(const s of sheets)if(s.id==='top')foil(s,stack&&active!=='top'?.58:1)
         line(g,project(...pin,-b.layers),project(...pin),'#ffd598',3)
       }
+      if(vias)onPlane(0,()=>{
+        g.fillStyle='#ffbf64';g.fill(vias.pads)
+        g.strokeStyle='#ffe7a5';g.lineWidth=.1;g.stroke(vias.pads)
+        g.fillStyle='#081726';g.fill(vias.holes)
+      })
       if(show&&data?.xy){
         onPlane(layer,()=>{
           g.globalAlpha=plan ? .54 : .77
@@ -146,18 +218,27 @@ export function createDisplay(canvas){
       }
       if(plan&&cursor){
         onPlane(0,()=>{
-          const r=state.tool==='copper'||state.tool==='erase'?state.brush:0
+          const r=!nodeTool&&(state.tool==='copper'||state.tool==='erase')?state.brush:0
           g.lineWidth=1.5/scale;g.strokeStyle='#fff'
-          g.strokeRect(cursor[0]-r,cursor[1]-r,1+2*r,1+2*r)
+          if(nodeTool&&!r){
+            g.beginPath();g.arc(...cursor,.52,0,tau);g.stroke()
+          }else{
+            const offset=r+(nodeTool?.5:0)
+            g.strokeRect(cursor[0]-offset,cursor[1]-offset,1+2*r,1+2*r)
+          }
         })
       }
     }
     if(section&&py>=start&&py<=endY){
       line(g,project(start,py,-b.layers/2),project(endX,py,-b.layers/2),'#107a68',b.layers*scale)
-      if(b.ground)line(g,project(start,py,-b.layers),project(endX,py,-b.layers),'#ffbc70',3)
-      for(let x=0;x<width;x++)if(b.metal[(py-start)*width+x]||b.metal[(py-start-1)*width+x]){
-        line(g,project(x+start,py),project(x+start+1,py),'#ffc573',4)
+      for(const {id,z,mask,ground} of sheets){
+        const stroke=colours[id][1], w=Math.min(4,Math.max(1.5,scale*.42))
+        if(ground)line(g,project(start,py,z),project(endX,py,z),stroke,w)
+        else for(let x=0;x<width;x++)if(mask[(py-start)*width+x]||mask[(py-start-1)*width+x]){
+          line(g,project(x+start,py,z),project(x+start+1,py,z),stroke,w)
+        }
       }
+      if(vias)for(const [x,y] of vias.nodes)if(py===y)barrel(x,y)
       if(py===pin[1])line(g,project(...pin,-b.layers),project(...pin),'#ffe1a7',4)
     }
     if((section||orbit)&&show&&data?.xz?.length){
@@ -207,11 +288,12 @@ export function createDisplay(canvas){
   }
   return {draw,camera,
     point(x,y){
-      const {scale,w,h}=transform
-      return [Math.floor((x-w/2)/scale+nx/2),Math.floor((h/2-7-y)/scale+ny/2)]
+      const {scale,w,h,nodeTool}=transform
+      const toIndex=nodeTool?Math.round:Math.floor
+      return [toIndex((x-w/2)/scale+nx/2),toIndex((h/2-7-y)/scale+ny/2)]
     },
     reset(){camera.zoom=1;camera.yaw=-.46;camera.pitch=.76},
-    invalidate(){key=null}
+    invalidate(){paths=new WeakMap()}
   }
 }
 

@@ -49,7 +49,9 @@ test("radio links resolve from each hosted NMR page and stay inert in offline fi
       assert.ok(existsSync(join(out, url.slice(root.length))), asset);
     }
   }
-  for (const file of ["board/worker.js", "board/gpu.js", "board/fdtd.js", "wasm-radio.wasm"]) {
+  for (const file of ["board/worker.js", "board/gpu.js", "board/fdtd.js", "wasm-radio.wasm",
+    "board/analysis.js", "board/port-worker.js", "board/port.js", "board/sweep.js",
+    "board/far-worker.js", "board/far-view.js", "board/import.js"]) {
     assert.ok(existsSync(join(out, "radio", file)), file);
   }
   for (const path of ["embed/nmr/", "embed/spin-echo/"]) {

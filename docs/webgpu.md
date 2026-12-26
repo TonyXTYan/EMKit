@@ -99,6 +99,8 @@ with the JavaScript solver, which rounds its stored fields to single precision
 after double-precision arithmetic. The grounded patch pair starts from zero.
 The tapered slot has four cells through the substrate and no ground plane.
 It uses a Gaussian burst and starts from a CPU snapshot after 44 steps.
+The four-patch example adds patterned back and inner copper plus a via
+at the original feed node, forcing the drive to move to a free node.
 Each test then advances 88 steps on both backends, comparing 88,704 plane
 values and 88 probe readings.
 The voltages match after rounding to single precision.
@@ -107,10 +109,11 @@ The voltages match after rounding to single precision.
 | --- | ---: | ---: | ---: |
 | Patch pair | 1.53 × 10⁻⁵ | 2.82 × 10⁻⁷ | 8.11 × 10⁻⁶ |
 | Tapered slot | 3.44 × 10⁻⁵ | 3.41 × 10⁻⁷ | 2.39 × 10⁻⁶ |
+| Four patches, multilayer | 1.15 × 10⁻⁵ | 1.95 × 10⁻⁷ | 4.30 × 10⁻⁶ |
 | Test limit | 0.001 | 0.00005 | 0.001 |
 
-The largest differences occurred at xy sample 1,980 on step 88 and xz
-sample 1,627 on step 132 respectively, counting samples from zero with x
+The largest differences occurred at xy sample 1,980 on step 88, xz
+sample 1,627 on step 132 and xz sample 1,718 on step 72 respectively, counting samples from zero with x
 varying fastest. A separate worker check advances four steps on the clipped
 patch, then moves the slice while paused and checks the feed field stays
 unchanged. These comparisons check agreement between implementations over
