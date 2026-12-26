@@ -1,10 +1,14 @@
 # Working on EMKit
 
 Read the [README](README.md) and the [memory index](.ai/memory/MEMORY.md) first, then only the records
-needed for the task. Check the [survey](docs/scout/README.md) before planning new work. Wait for Tony to choose a model before building a library or lab.
+needed for the task. Check the [survey](docs/scout/README.md) before planning new work.
+See [provenance](docs/provenance.md) before updating code from a sibling kit.
+Wait for Tony to choose the first interactive lab before building it.
 
 ## Physics and tests
 
+- Run `npm test` and `npm run example` from the root with Node 22 or later.
+  Keep the tests runnable without sibling checkouts.
 - State units, reference frame, orientation, phase and sign conventions wherever they matter. Give the
   valid domain and say how an unsupported input, a singularity and a genuine zero differ.
 - Back numerical claims with a derivation or an independent check. Record the reference, tolerances,

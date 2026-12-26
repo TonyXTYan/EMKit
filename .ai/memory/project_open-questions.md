@@ -1,6 +1,6 @@
 # Open questions
 
 - Which physical question should the first lab answer, and which independent calculation will test it?
-- Does the first use need a browser, a native library, a notebook or more than one of these? Choose the language, layout and build after that.
-- Which units, signs, precision and behaviour at singularities will the first model expose?
-- Which quantities should come from another kit? Check its conventions, licence and stability before taking a dependency.
+- What update rate and precision will the first lab need? Measure the JavaScript modules before choosing another runtime.
+- Which quantities and units should be shared across the optics and spacetime models?
+- Should the other kits eventually consume EMKit directly? The [initial ports](../../docs/provenance.md) keep the sibling repositories independent.

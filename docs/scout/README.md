@@ -4,7 +4,8 @@ Surveyed 26 December 2026. **A promising first lab is a movable Gaussian box.** 
 change a field or move a boundary, read the signed flux through each face, and compare the sum with
 the enclosed charge. The companion [Lean survey](https://github.com/TonyXTYan/physlib_Electromagnetism/blob/21db1136c16c12fb051caf7710f765369ea9be86/scout/README.md)
 identifies exactly which parts of this calculation are already formalised. This is a proposal.
-No kit language, solver or first lab has been selected.
+Since the survey, [EMKit](../../README.md) has added JavaScript calculations from QMKit and GRKit.
+The choice of a first lab remains open.
 
 ## What to keep and what to investigate
 

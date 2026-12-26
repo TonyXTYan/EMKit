@@ -1,0 +1,16 @@
+{
+  "name": "@tonyxtyan/emkit",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./js/emkit.js",
+    "./polarisation": "./js/polarisation.js",
+    "./crystals": "./js/crystals.js",
+    "./maxwell": "./js/maxwell.js"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "example": "node examples/beam-stress.mjs"
+  }
+}
