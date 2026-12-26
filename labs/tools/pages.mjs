@@ -10,6 +10,7 @@ import { demos, manifest, still } from "../index.js";
 
 const labs = fileURLToPath(new URL("..", import.meta.url));
 const out = resolve(process.argv[2] ?? join(labs, "../dist"));
+const withDocs = process.argv.includes("--docs");
 const file = name => readFileSync(join(labs, name), "utf8");
 const catalogue = manifest(demos);
 const css = sheet(join(labs, "style.css")) + file("nmr.css") + file("detective.css") + file("workbench.css");
@@ -65,7 +66,7 @@ ${file("workbench.html")}
 <dialog id="catalogue" class="tool" aria-labelledby="catalogue-title">
   <form method="dialog"><h2 id="catalogue-title">All labs</h2><button>Close</button></form>
   <nav aria-label="EMKit labs">${catalogue.map(card).join("")}</nav>
-  <template id="radio-links">${radioCards(root)}</template>
+  <template id="radio-links">${radioCards(root)}${withDocs ? `<a class="card radio-card" href="${root}docs/"><div><h3>Documentation</h3><p>Lab guides, models and verification.</p></div></a>` : ""}</template>
 </dialog>
 <button id="restore" hidden>Show panel</button>
 <div id="nmr-page" hidden>${game}</div>
@@ -95,4 +96,8 @@ write("embed/spin-echo", echo, `
   <div id="more" class="more"></div>
 </main>
 <footer id="link"><a href="../../lab/spin-echo/" target="_blank" rel="noopener">EMKit · Spin echo</a></footer>`, "embed");
-writeRadio(out, catalogue);
+writeRadio(out, catalogue, withDocs);
+if (withDocs) {
+  const {writeDocs} = await import("./docs.mjs");
+  writeDocs(out);
+}

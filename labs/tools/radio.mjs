@@ -23,7 +23,7 @@ export function radioCards(root) {
   </a>`).join("");
 }
 
-export function writeRadio(out, catalogue) {
+export function writeRadio(out, catalogue, withDocs = false) {
   const assets = join(out, "radio");
   cpSync(web, assets, { recursive: true });
   const template = readFileSync(join(web, "index.html"), "utf8");
@@ -38,13 +38,14 @@ export function writeRadio(out, catalogue) {
     const other = embed ? "" : catalogue.map(lab =>
       `<a href="${root}lab/${lab.name}/">${icon(lab.name === "nmr" ? "pulse" : "wave")}
         <div><h3>${safe(lab.title)}</h3><p>${safe(lab.purpose)}</p></div></a>`).join("");
+    const docs = withDocs && !embed ? `<a href="${root}docs/">${icon("book")}<div><h3>Documentation</h3><p>Lab guides, models and verification.</p></div></a>` : "";
     const html = template
       .replaceAll('href="./board/"', `href="${root}lab/pcb/"`)
       .replaceAll('href="./', `href="${root}radio/`)
       .replaceAll('src="./', `src="${root}radio/`)
       .replace('<html ', `<html data-start="${name}" ${embed ? 'data-embedded="true" ' : ""}`)
       .replace("<title>EMKit Labs · Antenna</title>", `<title>${safe(labs[name].title)} · EMKit</title>`)
-      .replace("<!-- Other EMKit labs -->", () => other);
+      .replace("<!-- Other EMKit labs -->", () => other + docs);
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "index.html"), html);
   }
@@ -60,7 +61,8 @@ export function writeRadio(out, catalogue) {
         id === "pcb" ? 'href="../../lab/antenna/#pcb"' : `href="../../lab/${id}/"`)
       .replace('href="board.css"', 'href="../../radio/board/board.css"')
       .replace('src="app.js"', 'src="../../radio/board/app.js"')
-      .replace("<!-- Other labs -->", neighbours)
+      .replace("<!-- Other labs -->", neighbours +
+        (withDocs && kind === "lab" ? '<a href="../../docs/">Documentation</a>' : ""))
       .replace("<html ", kind === "embed" ? '<html data-embedded="true" ' : "<html ");
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "index.html"), html);

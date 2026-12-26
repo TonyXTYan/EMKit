@@ -5,6 +5,8 @@ Electromagnetism for teaching and simulation. EMKit combines proton NMR, classic
 [GRKit](https://github.com/TonyXTYan/GRKit). The JavaScript modules run in a browser
 or Node without a build or third-party packages.
 
+[EMKit documentation](https://tonyxtyan.github.io/EMKit/docs/) · [Browse the labs](https://tonyxtyan.github.io/EMKit/)
+
 ## Play NMR detective
 
 [Play NMR detective](https://tonyxtyan.github.io/EMKit/) · [Try a hidden ratio](https://tonyxtyan.github.io/EMKit/lab/nmr/?mode=ratio&seed=5) · [Explore spin echo](https://tonyxtyan.github.io/EMKit/lab/spin-echo/)
@@ -22,6 +24,10 @@ browser. The file works offline. Choose **All labs → Spin echo** to fire a rad
 pulse and watch the signal return. See the [lab guide](docs/labs.md) for
 controls, classroom links and instructions for embedding a lab. The build also
 writes the [catalogue and control metadata](docs/provenance.md#shared-page-integration) to `dist/labs.json`.
+
+To build the full site with the [guides](docs/labs.md#use-in-a-class-or-on-another-page),
+install Pandoc 3 and run `npm run pages`. Serve `dist/` over HTTP and open
+`/docs/`. The standalone lab build only needs Node.
 
 ## Design antennas and explore radar
 
