@@ -20,3 +20,4 @@ export const still = (name, options) => picture(pick(name), options);
 export const film = (name, options) => render(pick(name), options);
 export { panel } from "./kit/panel.js";
 export { controls } from "./kit/controls.js";
+export { manifest } from "./integration.js";

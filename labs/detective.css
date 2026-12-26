@@ -126,9 +126,6 @@
   .peak-title { margin: 5px 0; gap: 6px; flex-wrap: wrap; }
   #pattern { font-size: 20px; }
   #zoom svg { height: 82px; }
-  .tabs { font-size: 14px; }
-  .tabs a { padding-inline: 8px; }
-  .tabs .all { padding-right: 2px; }
   .score { font-size: 13px; }
   #answer h2 { font-size: 23px; }
   #answer p { font-size: 14px; }
@@ -143,10 +140,6 @@
 }
 @media (max-width: 420px) {
   #vials { display: none; }
-  .tabs, .head button:not(.look) { font-size: 12px; }
-  .tabs a { padding-inline: 6px; }
-  .head .look { padding-inline: 4px 10px; }
-  .head:has(#challenge:not([hidden])) .tabs .all { display: none; }
 }
 @media (max-width: 360px) {
   .candidate { gap: 8px; padding-inline: 8px; }
@@ -156,8 +149,6 @@
   .sample p { font-size: 11px; }
   .sample { gap: 5px; }
   .sample h1 { font-size: 21px; }
-  .head button:not(.look) { padding: 0 5px; }
-  .head .look { padding-inline: 2px 5px; }
 }
 
 /* Amounts refer to the cards in reading order, including on a narrow display. */

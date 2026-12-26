@@ -188,6 +188,7 @@ export function detective(options) {
   const frame = () => view.shown.frame;
   let last;
   settings(view);
+  if (options.blend) view.act("blend", options.blend);
   function draw() {
     const f = frame();
     const { round, rounds, score, result, selected, hint, mixture } = f;
@@ -223,7 +224,7 @@ export function detective(options) {
     $("clue").textContent = result ? "" : hint ?? "";
     const needRatio = f.quantify && !f.estimate;
     $("submit").disabled = remaining > 0 || needRatio;
-    $("submit").textContent = result ? (round === rounds ? "See results" : "Next sample →")
+    $("submit").textContent = result ? (round === rounds ? "See results" : "Next sample")
       : mixture && remaining ? (remaining === 2 ? "Select two compounds" : "Select one more")
         : needRatio ? "Choose a molar ratio" : "Check answer";
     if (f.finished && !last?.finished) summary(f);
@@ -273,13 +274,16 @@ export function detective(options) {
   };
   $("replay").onclick = () => {
     $("finish").close();
-    view.act("again");
+    // An exported seed must identify this new deal too.
+    const practice = frame().ratio;
+    view.reset({ seed: null });
+    if (view.params.mode === "mixture") view.act("blend", practice);
     window.scrollTo(0, 0);
     $("choices").firstElementChild.focus({ preventScroll: true });
   };
   document.addEventListener("keydown", e => {
-    if ($("demo").closest("[hidden]")) return;
-    if (e.altKey || e.ctrlKey || e.metaKey || e.repeat || document.querySelector("dialog[open]") || e.target.matches("select,input")) return;
+    if ($("demo").closest("[hidden]") || document.documentElement.dataset.panel === "hidden") return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.repeat || document.querySelector("dialog[open]") || e.target.matches("select,input,textarea") || e.target.isContentEditable) return;
     const i = letters.indexOf(e.key.toUpperCase());
     if (i >= 0 && !frame().result) {
       e.preventDefault();

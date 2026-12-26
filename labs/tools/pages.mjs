@@ -1,16 +1,17 @@
 // From the repository root, node labs/tools/pages.mjs builds the offline lab,
-// direct links to each tab and two embeds for a static web server.
+// a catalogue, direct links to each lab and two embeds for a static web server.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
-import { asked, dressed, button, sheet } from "./look.mjs";
+import { asked, sheet } from "./look.mjs";
 import { bundle } from "./bundle.mjs";
-import { demos } from "../index.js";
+import { demos, manifest, still } from "../index.js";
 
 const labs = fileURLToPath(new URL("..", import.meta.url));
 const out = resolve(process.argv[2] ?? join(labs, "../dist"));
 const file = name => readFileSync(join(labs, name), "utf8");
-const css = sheet(join(labs, "style.css")) + file("nmr.css") + file("detective.css");
+const catalogue = manifest(demos);
+const css = sheet(join(labs, "style.css")) + file("nmr.css") + file("detective.css") + file("workbench.css");
 const script = bundle("labs/page.js").replace(/<\/script/gi, "<\\/script");
 const licence = file("../LICENSE");
 const safe = s => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
@@ -27,7 +28,7 @@ ${licence}-->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${safe(lab.title)} · EMKit</title>
 <link rel="icon" href="data:,">
-${embed ? asked : dressed}
+${embed ? asked : ""}
 <style>${css}</style>
 </head>
 <body class="${embed}" data-lab="${lab.name}">
@@ -47,32 +48,41 @@ function guide(lab, intro) {
 }
 
 const game = file("detective.html");
+// The same local declarations supply the offline chooser and the machine-readable catalogue.
+function card(lab) {
+  const svg = still(lab.name, { width: 380, height: 195, theme: "dark", seed: 7 });
+  return `<a id="${lab.name}-tab" class="card" href="#${lab.name}">
+    <div class="picture" aria-hidden="true">${svg}</div>
+    <h3>${safe(lab.title)}</h3><p>${safe(lab.purpose)}</p>
+    <p class="model">${safe(lab.area)} · ${safe(lab.level)}</p>
+  </a>`;
+}
 const body = `
-<header class="head">
-  <nav class="tabs" aria-label="Labs">
-    <span class="all">EMKit</span>
-    ${demos.map(d => `<a id="${d.name}-tab" href="#${d.name}">${safe(d.tab)}</a>`).join("\n    ")}
-  </nav>
-  <button id="challenge" aria-pressed="false" hidden>Challenges</button>
-  <button id="guide">Guide</button>
-  ${button}
-</header>
+${file("workbench.html")}
+<dialog id="catalogue" class="tool" aria-labelledby="catalogue-title">
+  <form method="dialog"><h2 id="catalogue-title">All labs</h2><button>Close</button></form>
+  <nav aria-label="EMKit labs">${catalogue.map(card).join("")}</nav>
+</dialog>
+<button id="restore" hidden>Show panel</button>
 <div id="nmr-page" hidden>${game}</div>
 <div id="spin-echo-page" hidden>
   <main id="echo-demo" class="demo split" tabindex="-1">
     <div class="stage desk" id="echo-stage"></div>
     <aside class="beside" id="side" aria-label="Experiment controls"></aside>
   </main>
+  <button id="challenge" aria-pressed="false">Challenges</button>
   <div id="task" hidden>
     <h3 id="round"></h3>
-    <p id="aim"></p>
+    <p id="aim"></p><p>Use Simulation for frequency and relaxation.</p>
     <p id="feedback" role="status"></p>
     <div class="buttons inline"><button id="check">Check</button><button id="leave">Leave</button></div>
   </div>
 </div>
+<footer class="related">Related lab <a id="related"></a></footer>
 ${guide(detective, "Identify the contents of five tubes. Select a signal or use the arrows below the spectrum to inspect it. Pick structures with a click or the A–D keys. You can inspect the proton assignments after each answer.")}
 ${guide(echo, "In free decay, try firing the 180° pulse yourself between 25 and 175 ms. In spin echo, use Go to echo to see the moment the packets meet. Drag the sphere to turn it or the trace to set the time. Press Space on the picture to play or pause.")}`;
 write("", detective, body);
+writeFileSync(join(out, "labs.json"), JSON.stringify(catalogue, null, 2) + "\n");
 for (const lab of demos) write("lab/" + lab.name, lab, body);
 write("embed/nmr", detective, game, "embedded-game");
 write("embed/spin-echo", echo, `

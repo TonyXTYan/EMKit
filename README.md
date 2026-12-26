@@ -16,9 +16,10 @@ After each guess, select a peak to see its source on the molecule, isolate
 either component and check the calculation.
 
 Run `npm run labs` with Node 22 or later and open **`dist/index.html`** in a
-browser. The file works offline. The **Spin echo** tab lets you fire a radio
+browser. The file works offline. Choose **All labs → Spin echo** to fire a radio
 pulse and watch the signal return. See the [lab guide](docs/labs.md) for
-controls, classroom links and instructions for embedding a lab.
+controls, classroom links and instructions for embedding a lab. The build also
+writes the [catalogue and control metadata](docs/provenance.md#shared-page-integration) to `dist/labs.json`.
 
 ## Try the calculations
 

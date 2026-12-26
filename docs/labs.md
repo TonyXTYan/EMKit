@@ -2,7 +2,7 @@
 
 Run `npm run labs` from the repository root with Node 22 or later. Open
 `dist/index.html` in a browser or copy that single file to another computer.
-It includes both tabs and needs no server, packages or network connection.
+It includes both labs and needs no server, packages or network connection.
 
 ## Identify five unknowns
 
@@ -77,21 +77,43 @@ response per proton and shows ideal contributions even where peaks overlap.
 The game asks which candidate fits best. It cannot identify an arbitrary
 substance or mixture from measured data.
 
-Try the same sample at 200 and 600 MHz. Shifts stay fixed in ppm and the
+Open **Simulation** and try the same sample at 200 and 600 MHz. Shifts stay fixed in ppm and the
 spacing of a split signal stays fixed in Hz. The main trace shows the
 change in spacing in ppm. The magnified view fits wider patterns to its box.
 
 ## Explore the signal
 
-The **Spin echo** tab models a separate [ensemble experiment](nmr.md).
+Choose **All labs → Spin echo** for a separate [ensemble experiment](nmr.md).
 Drag to rotate the picture or select a time on the receiver trace. Choose
 **Free decay**, press **Play** and fire the 180° pulse between 25 and 175 ms.
 Use **Go to echo** to inspect the signal after a second equal interval.
-**Challenges** offers three targets. Switching tabs keeps your game in progress.
+**Challenges** offers three targets. Adjust the spread, offset, T₁ and T₂
+under **Simulation**. Return to NMR detective through **All labs** or the
+related link at the foot of the page. Your choices and score stay in place
+when you switch labs within the page.
 
 The spectrum game models the output of a spectrometer. The echo experiment
 follows bulk magnetisation in a rotating frame. For a single spin's quantum
 state and measurements, see [QMKit](https://github.com/TonyXTYan/QMKit).
+
+## View, Simulation and Export
+
+- **View** changes how the lab looks. The page follows your system appearance
+  until you choose Light or Dark. The canvas can follow the page or keep
+  its own appearance. Try the compact Academic style or move the side panel.
+  Press **S** to hide or show the panel. On narrow screens the panel sits below
+  the experiment. You can also toggle integrals here or choose which receiver
+  component Spin echo shows.
+- **Simulation** changes the instrument or sample model. Open **Physicist**
+  for a reading in context and the limits of the calculation. **Debug** shows
+  the calculation backend, canvas dimensions and time spent on the last frame.
+- **Export** lets you copy or edit settings. Use one `name=value` per line or
+  paste a query string. Apply starts a fresh game or sets the echo experiment
+  to the specified time. Omitted parameters return to their defaults.
+  A game link repeats the deal from the first sample, including a known
+  practice ratio. It leaves out guesses, hidden answers, hints and scores.
+  The game also exports the current spectrum as SVG. Spin echo retains the
+  kit’s picture, film, frame and numerical exports.
 
 ## Use in a class or on another page
 
@@ -103,16 +125,29 @@ for everyone using the same version.
 | --- | --- |
 | `lab/nmr/?seed=42&mhz=400&integrals=on` | The game, with the same five unknowns for the class |
 | `lab/nmr/?mode=mixture&family=ethers&seed=17` | Five ether pairs with adjustable amounts |
+| `lab/nmr/?p.mode=mixture&blend=3:2&p.mhz=600&seed=17` | A 3∶2 practice mixture at 600 MHz |
 | `lab/nmr/?mode=ratio&seed=5` | Five pairs with unknown amounts |
 | `lab/spin-echo/?tau=120&time=240&play=off` | The companion experiment at the echo |
-| `embed/nmr/?seed=42&theme=light` | The playable game without the tab bar |
+| `embed/nmr/?seed=42&theme=light` | The playable game without the page menus |
 | `embed/spin-echo/?controls=on&time=30` | An interactive receiver and controls |
 
 `mode` accepts `pure` (the default), `mixture` or `ratio`. `family` accepts `all`
 (the default), `esters`, `ketones`, `ethers`, `arenes`, `chloroalkanes`,
 `nitriles`, `bromoalkanes`, `thioethers` or `hydrocarbons`.
 
-To embed the game in a page at the root of the static site, use a relative link.
+The generated links use `p.` for lab parameters. Older links without the prefix
+continue to work. A setting such as `appearance=system&canvas=dark` keeps the
+picture dark as the page changes. `theme=light` also works for older links
+and for an embedded picture. Angles in URLs are in degrees. Mount options
+in JavaScript use radians for the camera.
+
+Use **Export → Settings link** on the hosted page to share a link with someone
+who has access. An offline file link points to the copy on your own computer.
+Share that file and the settings text when working offline.
+**Export → JavaScript** mounts a spectrum or experiment in a sized element
+named `element` in the source project. **Export → iframe** on the hosted page
+includes the game controls. To embed the game from a page at the root of
+the static site, use a relative link.
 
 ```html
 <iframe src="embed/nmr/?seed=42" title="NMR detective"

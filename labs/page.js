@@ -1,7 +1,8 @@
 // A split lab page or a picture for an iframe. Like SRKit, the lab keeps
 // settings for this tab only. Explicit links always start from clean settings.
 import { mount, panel, controls, demos } from "./index.js";
-import { read } from "./kit/given.js";
+import { readLink } from "./sharing.js";
+import { workbench } from "./workbench.js";
 import { defaults } from "./kit/define.js";
 import { advanced } from "./kit/advanced.js";
 import { saving } from "./kit/saving.js";
@@ -15,12 +16,13 @@ const key = `emkit-${lab.name}`;
 const requested = document.body.dataset.lab;
 const initial = demos.find(d => d.name === location.hash.slice(1))?.name ?? requested;
 const embedded = document.body.classList.contains("embed") || document.body.classList.contains("embedded-game");
-const query = name => read(name, name.name === (embedded ? requested : initial) ? location.search : "");
+const query = name => readLink(name, name.name === (embedded ? requested : initial) ? location.search : "");
 
 function embed() {
   const { options, parts, wrong } = query(lab);
   for (const problem of wrong) console.warn("EMKit", problem);
   const view = mount(byId("stage"), lab.name, { buttons: parts.buttons ?? true, caption: parts.caption, ...options });
+  if (options.play && options.time !== undefined && !parts.stay) view.settled().then(() => view.play());
   if (parts.controls) controls(view, byId("demo"));
   const more = byId("more");
   if (parts.advanced) {
@@ -111,9 +113,8 @@ function game(view) {
 }
 
 function spinEcho(options) {
-  const root = document.documentElement;
   const stage = byId("echo-stage");
-  const config = { buttons: true, theme: root.dataset.theme, ...options };
+  const config = { buttons: true, ...options };
   if (!location.search) {
     try {
       config.params = JSON.parse(sessionStorage.getItem(key)) ?? {};
@@ -128,10 +129,10 @@ function spinEcho(options) {
   }
 
   const side = byId("side");
-  const column = panel(view, side, { heading: "h1", column: true });
+  const column = panel(view, side, { heading: "h1", column: true, more: false });
   const title = column.querySelector(".title");
   movable(byId("echo-demo"), side, title);
-  title.after(byId("task"));
+  title.after(byId("challenge"), byId("task"));
   pulses(view);
   game(view);
   const time = column.querySelector('[data-param="time"]');
@@ -146,10 +147,8 @@ function spinEcho(options) {
 }
 
 function pages() {
-  const root = document.documentElement;
   const views = new Map();
-  const theme = new URLSearchParams(location.search).get("theme");
-  if (["light", "dark"].includes(theme)) root.dataset.theme = theme;
+  const tools = workbench(views);
   let active;
   const activate = () => {
     const name = demos.find(d => "#" + d.name === location.hash)?.name ?? requested;
@@ -164,22 +163,24 @@ function pages() {
       if (on) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     }
-    byId("challenge").hidden = active !== lab.name;
-    if (!views.has(name)) {
+    const fresh = !views.has(name);
+    if (fresh) {
       const { options, wrong } = query(demos.find(d => d.name === name));
       for (const problem of wrong) console.warn("EMKit", problem);
-      options.theme = root.dataset.theme;
+      options.theme = tools.canvas();
       views.set(name, active === mystery.name ? detective(options) : spinEcho(options));
+      if (active === lab.name && options.play && options.time !== undefined) {
+        const view = views.get(name);
+        view.settled().then(() => { if (active === name) view.play(); });
+      }
     }
+    tools.show(views.get(name), fresh);
     window.scrollTo(0, 0);
   };
   byId("guide").onclick = () => {
     views.get(active).pause();
     byId(active + "-notes").showModal();
   };
-  addEventListener("qmkit-theme", event => {
-    for (const view of views.values()) view.theme = event.detail;
-  });
   addEventListener("hashchange", activate);
   activate();
 }

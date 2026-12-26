@@ -7,7 +7,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
 import { nmr, spectrum } from "@tonyxtyan/emkit";
-import { demos, run } from "@tonyxtyan/emkit/labs";
+import { address } from "../labs/export.js";
+import { demos, manifest, run } from "@tonyxtyan/emkit/labs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const tool = (name, ...args) =>
@@ -25,6 +26,7 @@ test("every lab page is self-contained with a valid inline bundle", t => {
   const out = mkdtempSync(join(tmpdir(), "emkit-"));
   t.after(() => rmSync(out, { recursive: true, force: true }));
   tool("pages", out);
+  assert.deepEqual(JSON.parse(readFileSync(join(out, "labs.json"), "utf8")), manifest(demos));
   function check(path, name) {
     const page = readFileSync(join(out, path, "index.html"), "utf8");
     assert.ok(page.includes(`data-lab="${name}"`));
@@ -37,6 +39,13 @@ test("every lab page is self-contained with a valid inline bundle", t => {
     if (name === "nmr") assert.ok(ids.includes("choices") && ids.includes("submit"));
     if (!path.startsWith("embed/")) {
       for (const demo of demos) assert.ok(ids.includes(demo.name + "-tab"));
+      for (const id of ["catalogue", "related", "view", "simulation", "physicist", "debug", "export", "apply"]) {
+        assert.ok(ids.includes(id), id);
+      }
+      assert.doesNotMatch(page, /class="tabs"/);
+    } else {
+      assert.ok(!ids.includes("catalogue") && !ids.includes("export"));
+      if (name === "nmr") assert.ok(ids.includes("field") && ids.includes("area"));
     }
   }
   check("", "nmr");
@@ -44,4 +53,17 @@ test("every lab page is self-contained with a valid inline bundle", t => {
     check("lab/" + name, name);
     check("embed/" + name, name);
   }
+});
+
+test("settings links work at a subpath, on direct routes and in a renamed offline file", () => {
+  const site = "https://example.org/teaching/emkit/";
+  const [game, echo] = manifest(demos);
+  for (const path of ["", "index.html", "lab/nmr/", "lab/nmr/index.html", "lab/spin-echo", "embed/spin-echo/"]) {
+    const base = site + path + "?seed=2#nmr";
+    assert.equal(address(base, echo, "time=48"), site + "lab/spin-echo/?time=48");
+    assert.equal(address(base, game, "seed=17", true), site + "embed/nmr/?seed=17");
+  }
+  const local = "file:///class/Proton%20NMR.html";
+  assert.equal(address(local + "#nmr", echo, "time=0"), local + "?time=0#spin-echo");
+  assert.throws(() => address(local, game, "", true), /hosted lab/);
 });
