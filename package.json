@@ -7,10 +7,14 @@
     ".": "./js/emkit.js",
     "./polarisation": "./js/polarisation.js",
     "./crystals": "./js/crystals.js",
-    "./maxwell": "./js/maxwell.js"
+    "./maxwell": "./js/maxwell.js",
+    "./spectrum": "./js/spectrum.js",
+    "./nmr": "./js/nmr.js",
+    "./labs": "./labs/index.js"
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "example": "node examples/beam-stress.mjs"
+    "example": "node examples/beam-stress.mjs",
+    "labs": "node labs/tools/pages.mjs"
   }
 }

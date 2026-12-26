@@ -1,11 +1,27 @@
 # EMKit
 
-Electromagnetism for teaching and simulation. EMKit brings classical optics from
+Electromagnetism for teaching and simulation. EMKit combines proton NMR, classical optics from
 [QMKit](https://github.com/TonyXTYan/QMKit) and electromagnetic fields from
-[GRKit](https://github.com/TonyXTYan/GRKit) into three JavaScript modules.
-They run in a browser or Node without a build or third-party packages.
+[GRKit](https://github.com/TonyXTYan/GRKit). The JavaScript modules run in a browser
+or Node without a build or third-party packages.
 
-## Try it
+## Play NMR detective
+
+What’s in the tube? Inspect a simulated ¹H spectrum and compare four structures.
+Play a set of five unknowns from **50 pure substances in nine families** or
+**1,225 two-compound pairs**. In **Mixture**, adjust the molar ratio to see
+how each ingredient changes the trace. In **Ratios**, identify both compounds
+and deduce their relative amounts. Nine ratios give **11,025 possible mixtures**.
+After each guess, select a peak to see its source on the molecule, isolate
+either component and check the calculation.
+
+Run `npm run labs` with Node 22 or later and open **`dist/index.html`** in a
+browser. The file works offline. Choose **All labs → Spin echo** to fire a radio
+pulse and watch the signal return. See the [lab guide](docs/labs.md) for
+controls, classroom links and instructions for embedding a lab. The build also
+writes the [catalogue and control metadata](docs/provenance.md#shared-page-integration) to `dist/labs.json`.
+
+## Try the calculations
 
 With Node 22 or later, run these commands from the repository root.
 
@@ -39,9 +55,11 @@ console.log(point.field[1][0]); // F_rt = 0.02
 | [Polarisation](docs/polarisation.md) | Jones fields, mixed Stokes beams, filters, splitters and retarders | Angles and phase delays in **degrees**, transmissions in power |
 | [Crystals](docs/crystals.md) | Dispersion, walk-off, phase matching and second-harmonic power in BBO, KDP, KTP and MgO:LiNbO₃ | **Radians**, µm, fs and °C. Check the fit range with `modelDomain`. |
 | [Maxwell](docs/maxwell.md) | F = dA, stress–energy in a supplied metric, Kerr–Newman fields and the spherical limit | Signature −+++, G = c = 1, covariant components, θ in **radians** |
+| [Proton spectra](docs/spectrum.md) | First-order multiplets, line shapes and integrals for assigned groups | Chemical shifts in ppm, coupling in Hz, reference frequency in MHz |
+| [Spin echo](docs/nmr.md) | Magnetisation and the receiver signal after one or two pulses | Rotating frame, time in ms, offsets in Hz, field in T |
 
-These are point and beam calculations. The crystal fits and focused-beam estimates carry
-no specimen calibration. Read the [source and comparison notes](docs/provenance.md)
+The [NMR samples](docs/samples.md) use rounded teaching values. The crystal fits and
+focused-beam estimates carry no specimen calibration. Read the [source and comparison notes](docs/provenance.md)
 for the sibling revisions, numerical checks and how to rerun them.
 
 ## Background

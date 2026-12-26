@@ -5,6 +5,48 @@ kits. The adapted code, tests and data retain Tony Yan's 2026 copyright under th
 [MIT licence](../LICENSE). The original [QMKit licence][qm-licence] and
 [GRKit licence][gr-licence] are at the revisions used here.
 
+## Lab interface from [QMKit at adba4ab](https://github.com/TonyXTYan/QMKit/tree/adba4ab1d2e9a4741fa63ff2a57715703d11b267)
+
+The [labs](labs.md) use QMKit's palettes, controls, canvas and SVG
+drawing, playback and export tools. The game, molecular diagrams, signals and
+physics are local to EMKit. The [manifest](../labs/qmkit.json) lists 23 files
+from QMKit, including nine with code adaptations and one with a trailing blank
+line removed. The [import script](../labs/tools/from_qmkit.mjs)
+records the changes. These keep the JavaScript lab usable offline and remove
+dependencies on the quantum library, workers and volume rendering. The
+[offline bundler](../labs/tools/bundle.mjs) separately adapts QMKit's
+`tools/bundle.mjs` at the same revision.
+
+Run `node labs/tools/from_qmkit.mjs --sums` to check the local copies.
+With a sibling checkout containing the pinned commit, run
+`node labs/tools/from_qmkit.mjs ../QMKit --check` to reproduce the comparison.
+Omitting `--check` regenerates the copies and their manifest.
+
+## Shared page integration
+
+The [V23 checkpoint](https://github.com/TonyXTYan/TonyXTYan.github.io/commit/ff3bccd72e7ffce567e19ac1de516c7258a7923f)
+records a prototype. Its shared runtime, consumer pins and final declaration
+schema are still pending. EMKit keeps the QMKit revision above. No build step
+fetches code from the prototype.
+
+- [`manifest(demos)`](../labs/integration.js) combines native parameters with
+  EMKit’s explicit roles, placement, units, physics levels, related routes and
+  [evidence identifiers](shared-evidence.md). The build writes these local
+  records to `dist/labs.json`. Levels refer to the physics, independently
+  of game difficulty. Both the levels and the IDs are provisional.
+- [The page](../labs/workbench.js) places each live control once. For example,
+  `mhz` belongs to Simulation even though the native `look` flag lets it change
+  without redealing the samples. The receiver projection belongs to View.
+  The specialised game choices and pulse timing stay next to the picture.
+- [The settings adapter](../labs/sharing.js) reads old query names and prefixed
+  parameters. Invalid manual edits fail before changing the run. Existing
+  links keep any settings the lab can still read. The [export code](../labs/export.js)
+  keeps route handling separate from the model. TeXCast remains specific to QMKit.
+- When the shared runtime is ready, compare the generated catalogue with its
+  schema, map the page controls and rerun the same settings, stills, readings
+  and embed checks before changing the pin. EMKit retains its own simulation,
+  spectrum, molecule diagrams, pulse controls and scoring.
+
 ## From QMKit at [f33b0c1][qm]
 
 - [Polarisation](polarisation.md) adapts the classical part of

@@ -1,0 +1,81 @@
+<main id="demo" class="detective" tabindex="-1">
+  <section class="instrument" aria-label="NMR spectrometer">
+    <div class="set-up">
+      <div id="mode" role="group" aria-label="Sample type"></div>
+      <select id="family" aria-label="Chemical family"></select>
+      <span id="bank-size" role="status"></span>
+    </div>
+    <div class="sample">
+      <div id="vials" aria-hidden="true"></div>
+      <div>
+        <h1>Sample <span id="number">01</span><span class="of"> / 05</span></h1>
+        <p><span id="model-label">Simulated ¹H NMR</span><span id="short-size"></span></p>
+      </div>
+      <label class="integral"><input type="checkbox" id="area" checked>Integrals</label>
+      <select id="field" aria-label="Spectrometer frequency">
+        <option value="200">200 MHz</option>
+        <option value="400" selected>400 MHz</option>
+        <option value="600">600 MHz</option>
+      </select>
+    </div>
+    <div id="stage"></div>
+    <div class="axis">Chemical shift δ (ppm)</div>
+    <section id="detail" aria-label="Signal inspector">
+      <div class="inspection">
+        <div class="signals">
+          <button type="button" id="prev" aria-label="Previous signal">‹</button>
+          <strong id="peak"></strong>
+          <button type="button" id="next" aria-label="Next signal">›</button>
+        </div>
+        <div aria-live="polite">
+          <div class="peak-title"><span id="pattern"></span> <span id="assignment"></span></div>
+          <dl class="values">
+            <div><dt>Shift</dt><dd id="shift"></dd></div>
+            <div><dt id="area-label">Area</dt><dd id="count"></dd></div>
+            <div><dt>Coupling J</dt><dd id="coupling"></dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="illustration">
+        <div id="zoom"></div>
+        <div id="sites"></div>
+      </div>
+    </section>
+    <p class="instruction" id="instruction"></p>
+    <div id="isolate" role="group" aria-label="Compare spectra" hidden></div>
+  </section>
+  <aside id="answer">
+    <div class="score" role="status"><span>Score</span> <strong id="score">0</strong> / 500</div>
+    <h2>What’s in the tube?</h2>
+    <p id="prompt"></p>
+    <div id="choices" role="group" aria-label="Candidate substances"></div>
+    <div id="composition" hidden>
+      <div class="amounts">
+        <div><span id="first-name"></span><strong id="first-share"></strong></div>
+        <select id="ratio" aria-label="Molar ratio" aria-describedby="first-name second-name"></select>
+        <div><span id="second-name"></span><strong id="second-share"></strong></div>
+      </div>
+      <div id="proportions" aria-hidden="true"></div>
+    </div>
+    <button id="submit" disabled>Check answer</button>
+    <button id="help">Get a hint <span>−25 pts</span></button>
+    <p id="clue" role="status"></p>
+    <div id="verdict" hidden>
+      <div role="status"><h3 id="winner"></h3><div id="working"></div><div id="why"></div></div>
+      <button type="button" id="review">See which protons give each signal</button>
+    </div>
+  </aside>
+</main>
+<dialog id="restart-set" aria-labelledby="new-set-title">
+  <h2 id="new-set-title">Start a new set?</h2>
+  <p>Changing the sample type or family will reset your current five samples and score.</p>
+  <form method="dialog">
+    <button value="cancel" autofocus>Keep playing</button>
+    <button value="start">Start new set</button>
+  </form>
+</dialog>
+<dialog id="finish" aria-labelledby="total">
+  <h2 id="total"></h2><p id="points"></p>
+  <ol id="breakdown"></ol>
+  <button id="replay">Play again</button>
+</dialog>

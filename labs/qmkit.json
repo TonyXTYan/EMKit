@@ -1,0 +1,122 @@
+{
+  "source": "https://github.com/TonyXTYan/QMKit",
+  "commit": "adba4ab1d2e9a4741fa63ff2a57715703d11b267",
+  "licence": "MIT",
+  "files": {
+    "kit/advanced.js": {
+      "from": "demos/kit/advanced.js",
+      "changed": true,
+      "sha256": "b2ea10e610495f1a555e711ebc782c607b244dd0f750f717a4e98cf489f0f8e6"
+    },
+    "kit/colour.js": {
+      "from": "demos/kit/colour.js",
+      "changed": false,
+      "sha256": "762872d6f8f36bb703d2d573c97ed009bdd811b09937c48f8f2fdf01fd45aee0"
+    },
+    "kit/controls.js": {
+      "from": "demos/kit/controls.js",
+      "changed": true,
+      "sha256": "25a72fc7381ffa2abdf02d2fbc498dad7f12d812426962466040801a9ee91b23"
+    },
+    "kit/define.js": {
+      "from": "demos/kit/define.js",
+      "changed": false,
+      "sha256": "c8543de59b0bc50d074708ee8fee6c414fa38ec443d51eae77032a4e70214b3e"
+    },
+    "kit/draw.js": {
+      "from": "demos/kit/draw.js",
+      "changed": false,
+      "sha256": "80a43b8559da24f349dba3a53251fd5427b218529cf2e9d0ad2b414cc4e5342a"
+    },
+    "kit/effects.js": {
+      "from": "demos/kit/effects.js",
+      "changed": false,
+      "sha256": "f8d877459b50be6d86dc1855aec3d4977ac37cf7bf7624bb2fb7f7e51a51da4f"
+    },
+    "kit/film.js": {
+      "from": "demos/kit/film.js",
+      "changed": true,
+      "sha256": "8ce9ed6b90c8af188c9c6dc89da73bf5ec04aabbed2701c2f50238149cf71333"
+    },
+    "kit/given.js": {
+      "from": "demos/kit/given.js",
+      "changed": false,
+      "sha256": "76ba3c5c1b22b8e78ba78db20246b8a94c7be06308b29eb84645770009201321"
+    },
+    "kit/globe.js": {
+      "from": "demos/kit/globe.js",
+      "changed": false,
+      "sha256": "f015668a999263f85ac7bcd4c30d41b5f3c35004e76125970c586da4a4da642e"
+    },
+    "kit/line.js": {
+      "from": "demos/kit/line.js",
+      "changed": false,
+      "sha256": "133a4a29c44e2141a3e1d740a5d7f06a5b20d6c6f33caf8f21a2e3f86ae64005"
+    },
+    "kit/mount.js": {
+      "from": "demos/kit/mount.js",
+      "changed": false,
+      "sha256": "6ce66655228c476fe957b4c13a512a5ba91ab889e5b8eb64550a7bea0e83870b"
+    },
+    "kit/mp4.js": {
+      "from": "demos/kit/mp4.js",
+      "changed": true,
+      "sha256": "73fb2ccb4c46f93052d95b8544d07d575709bc602d952a9ca47feb49c9a84fab"
+    },
+    "kit/panel.js": {
+      "from": "demos/kit/panel.js",
+      "changed": false,
+      "sha256": "2a3b089721d67b4ce456862d2eefd375e1a8fdb87702cc04eca13afd27687e2d"
+    },
+    "kit/pictures.js": {
+      "from": "demos/kit/pictures.js",
+      "changed": true,
+      "sha256": "5e321984e02c5dd4e6c378a980e9f3a01f8dab55e1560a4828a1d41f2f26f954"
+    },
+    "kit/run.js": {
+      "from": "demos/kit/run.js",
+      "changed": true,
+      "sha256": "8fa7bf51eef47b54d4ecb02a4f458807fd2eb908a131d8605e3e63d243c8091b"
+    },
+    "kit/saving.js": {
+      "from": "demos/kit/saving.js",
+      "changed": true,
+      "sha256": "62d7a3a1a78fae7b3569549f51e89b2aec204fe8986b093c810aa185b033a58a"
+    },
+    "kit/sound.js": {
+      "from": "demos/kit/sound.js",
+      "changed": false,
+      "sha256": "168373ea0440f174c9518d437e47fd217358f0919ad9b7beaca56fb037421278"
+    },
+    "kit/still.js": {
+      "from": "demos/kit/still.js",
+      "changed": false,
+      "sha256": "6a4c24513a1e2e80824f992af02cfcb38a53a93cf7311147be878236c542ee41"
+    },
+    "kit/style.js": {
+      "from": "demos/kit/style.js",
+      "changed": false,
+      "sha256": "588c72b98570402a3beabbacce1421194465991ce9616c444d422abef0c3f88c"
+    },
+    "kit/zip.js": {
+      "from": "demos/kit/zip.js",
+      "changed": false,
+      "sha256": "dca5bc6c23f464b311aa39d8aea5e91f0a1c72cb10cb71026de0cb663ab6df54"
+    },
+    "apart.js": {
+      "from": "demos/apart.js",
+      "changed": true,
+      "sha256": "e892c240a531d76b082a2080ad0b1e31eeba512903546c53f9e1d183a9752086"
+    },
+    "style.css": {
+      "from": "demos/style.css",
+      "changed": true,
+      "sha256": "29c80ee38601766c5368e8e1ba09864ff082fc643fcad598170294505c4067ca"
+    },
+    "tools/look.mjs": {
+      "from": "tools/look.mjs",
+      "changed": true,
+      "sha256": "012ea232441495b4816fc4ebe037b8c33db3f87692b6e310343158be417ca14b"
+    }
+  }
+}

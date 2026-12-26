@@ -1,4 +1,6 @@
 # Project records
 
 - [Setup](results/2026-12-26-setup.md) records the sibling conventions used for this repository.
+- [NMR](results/2026-12-26-nmr.md) records the request for an identification game.
+- [Shared labs](results/2026-12-26-shared-labs.md) records the request to prepare for the shared interface.
 - [Open questions](project_open-questions.md) lists decisions still to make.
