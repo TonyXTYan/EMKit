@@ -70,7 +70,7 @@ const body = `
     <div class="buttons inline"><button id="check">Check</button><button id="leave">Leave</button></div>
   </div>
 </div>
-${guide(detective, "Identify five unknowns. Select a signal or use the arrows below the spectrum to inspect it. Pick a structure with a click or the A–D keys. A correct match earns 100 points, or 75 with a hint. You can inspect the proton assignments after each answer.")}
+${guide(detective, "Identify the contents of five tubes. Select a signal or use the arrows below the spectrum to inspect it. Pick structures with a click or the A–D keys. A fully correct answer earns 100 points, or 75 with a hint. You can inspect the proton assignments after each answer.")}
 ${guide(echo, "In free decay, try firing the 180° pulse yourself between 25 and 175 ms. In spin echo, use Go to echo to see the moment the packets meet. Drag the sphere to turn it or the trace to set the time. Press Space on the picture to play or pause.")}`;
 write("", detective, body);
 for (const lab of demos) write("lab/" + lab.name, lab, body);

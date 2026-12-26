@@ -4,9 +4,11 @@ import { samples } from "../labs/parts/samples.js";
 import { structure } from "../labs/parts/structures.js";
 
 test("unanswered diagrams carry no assignment", () => {
-  for (const { id, groups } of samples) {
+  for (const { id, groups, formula } of samples) {
     const plain = structure(id);
     assert.doesNotMatch(plain, /<circle|var\(--blue\)/);
+    const chlorines = formula.endsWith("Cl₂") ? 2 : formula.endsWith("Cl") ? 1 : 0;
+    assert.equal(plain.match(/>Cl<\/text>/g)?.length ?? 0, chlorines, id);
     for (const focus of [null, -1, groups.length]) assert.equal(structure(id, focus), plain);
   }
 });
@@ -29,8 +31,17 @@ function protons(svg, aromatic) {
       if (command !== "M") bond(x, y);
     }
   }
-  // The parallel strokes for the aromatic double bonds lie inside the ring.
-  if (aromatic) for (const [key, count] of counts) if (count === 2) counts.set(key, 1);
+  // The first path follows the ring. Its six carbons each contribute one
+  // π bond, while the CH₂ groups farther along an ethyl branch do not.
+  if (aromatic) {
+    const ring = svg.match(/<path d="([^"]+)"/)[1];
+    const vertices = new Set(ring.slice(1).split("L"));
+    assert.equal(vertices.size, 6);
+    for (const point of vertices) {
+      const key = point.replace(" ", ",");
+      counts.set(key, counts.get(key) - 1);
+    }
+  }
   for (const [, x, y] of svg.matchAll(/<text x="(-?\d+)" y="(\d+)"[^>]*>H<\/text>/g)) {
     counts.set([Number(x) + Number(dx), Number(y) + Number(dy)].join(), 1);
   }
@@ -45,11 +56,15 @@ const order = {
   "pentan-3-one": "1001", "methyl-formate": "01", "ethyl-formate": "012",
   "tert-butyl-acetate": "0111", mtbe: "0111", "p-xylene": "100001",
   "3-methylbutan-2-one": "1022", "ethyl-propanoate": "3102",
+  pinacolone: "0111", "dimethyl-ether": "00", methoxyethane: "102", "diisopropyl-ether": "101011",
+  benzene: "000000", mesitylene: "100011", durene: "110011", "p-diethylbenzene": "21000012",
+  dichloromethane: "0", chloroethane: "10", "2-chloropropane": "101",
+  "1-2-dichloroethane": "00", "1-1-dichloroethane": "10",
 };
 
 test("each assignment marks the right sites and accounts for its proton count", () => {
-  for (const { id, groups } of samples) {
-    const counts = protons(structure(id), id === "p-xylene");
+  for (const { id, groups, family } of samples) {
+    const counts = protons(structure(id), family === "arenes");
     const sites = [];
     for (const [index, group] of groups.entries()) {
       const svg = structure(id, index);

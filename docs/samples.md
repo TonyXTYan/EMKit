@@ -1,9 +1,17 @@
 # Reading the unknowns
 
-The [sample bank](../labs/parts/samples.js) contains 15 idealised proton spectra.
-Each round has one pure substance and three alternatives. Identification means
-finding the best match **among those four**. A real spectrum alone need not
-determine a unique structure.
+The [sample bank](../labs/parts/samples.js) contains 28 pure substances in
+five families. The game uses their idealised proton spectra for both individual
+unknowns and mixtures. Identification means finding the best match among the
+offered choices. A real spectrum alone need not determine a unique structure.
+
+| Family | Substances | What to look for |
+| --- | ---: | --- |
+| Esters | 8 | Work out which side of the ester carries each alkyl group. |
+| Ketones | 5 | Find the protons on the carbons next to the carbonyl. |
+| Ethers | 5 | Compare the two groups bonded to oxygen. |
+| Arenes | 5 | Count the equivalent ring protons before assigning side chains. |
+| Chloroalkanes | 5 | Distinguish one chlorine on each carbon from two on the same carbon. |
 
 For example, ethyl acetate and methyl propanoate both have formula C₄H₈O₂.
 Both give a triplet, a quartet and a singlet. Find the group on oxygen.
@@ -20,7 +28,7 @@ from **two** equivalent CH₂ groups, each coupled to its own three neighbours.
 See the [spectrum model](spectrum.md) for the line shapes and integrals.
 
 The inputs are rounded teaching examples. The decimal places keep nearby
-signals distinct and carry no experimental uncertainty. For background see
+signals distinct and do not indicate measurement precision. For background see
 John McMurry, [*Organic Chemistry*, chapter 13](https://openstax.org/details/books/organic-chemistry)
 and the solvent tables of [Gottlieb, Kotlyar and Nudelman](https://doi.org/10.1021/jo971176v)
 and [Fulmer et al.](https://doi.org/10.1021/om100106e). For comparison with experimental
@@ -36,12 +44,17 @@ temperature, concentration and substitution can move peaks outside them.
 | O | Saturated carbon bonded to oxygen | 3.0–5.2 |
 | F | Formate HCOO | 7.8–8.4 |
 | A | Aromatic ring | 6.5–8.5 |
-| B | Methyl bonded to an aromatic ring | 2.0–3.0 |
+| B | Carbon bonded to an aromatic ring | 2.0–3.0 |
+| L | Carbon bearing one chlorine | 3.1–4.5 |
+| D | Carbon bearing two chlorines | 5.0–6.2 |
+| X | Methyl next to a carbon bearing chlorine | 1.2–2.4 |
 
 All resolved couplings are between protons on adjacent saturated carbons,
 modelled with J between 6 and 8 Hz. Small long-range couplings, including those
-in formates and p-xylene, are omitted. The ring protons in p-xylene are
-equivalent by symmetry. The samples avoid exchangeable OH and NH protons.
+in formates and arenes, are omitted. All five arenes were chosen for symmetry
+that makes their ring protons equivalent. Other substituted benzene rings can
+show several overlapping multiplets. Chlorine nuclei are not counted in the
+proton splitting rule. The samples avoid exchangeable OH and NH protons.
 There are no solvent lines, impurities or satellites.
 
 ## Checks
@@ -55,8 +68,11 @@ threshold. At 60 MHz, outside the game, the centres are only 7.2 Hz apart
 and the two patterns overlap.
 A higher operating frequency separates the centres in Hz while J stays fixed.
 
-The tests use binary64 arithmetic and compare all 37 groups with the windows
-above. Formula counts and integrated proton counts agree exactly. Each
+The tests use binary64 arithmetic and compare all 61 proton environments
+with the windows above. For a compound with C carbons, H hydrogens and Cl
+chlorines, C + 1 − (H + Cl)/2 counts rings plus double bonds in this set.
+It gives four for an arene, one for an ester or ketone and zero for each
+ether or chloroalkane. Formula counts and integrated proton counts agree exactly. Each
 coupled pair gives the same count of interactions from either side, h₁n₁ = h₂n₂.
 Every sample has a different list of group centres even after rounding to
 0.1 ppm. These checks assess internal consistency, without claiming the

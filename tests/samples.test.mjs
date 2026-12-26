@@ -8,10 +8,27 @@ import { samples } from "../labs/parts/samples.js";
 function atoms(text) {
   const expanded = text.replace(/[₀-₉]/gu, s => String(s.charCodeAt(0) - 0x2080))
     .replace(/\(CH3\)(\d)/g, (_, count) => "CH3".repeat(+count));
-  const totals = { C: 0, H: 0, O: 0 };
-  for (const [, atom, n] of expanded.matchAll(/([CHO])(\d*)/g)) totals[atom] += Number(n || 1);
+  const totals = { C: 0, H: 0, O: 0, Cl: 0 };
+  for (const [, atom, n] of expanded.matchAll(/(Cl|[CHO])(\d*)/g)) totals[atom] += Number(n || 1);
   return totals;
 }
+
+test("each chemical family can fill five rounds without repetition", () => {
+  const counts = { esters: 8, ketones: 5, ethers: 5, arenes: 5, chloroalkanes: 5 };
+  const families = Object.groupBy(samples, s => s.family);
+  assert.deepEqual(Object.keys(families).sort(), Object.keys(counts).sort());
+  for (const [family, entries] of Object.entries(families)) {
+    assert.equal(entries.length, counts[family]);
+    for (const { formula, id, structure } of entries) {
+      const { C, H, O, Cl } = atoms(formula);
+      const unsaturation = C + 1 - (H + Cl) / 2;
+      assert.equal(unsaturation, { esters: 1, ketones: 1, ethers: 0, arenes: 4, chloroalkanes: 0 }[family], id);
+      assert.equal(O, { esters: 2, ketones: 1, ethers: 1, arenes: 0, chloroalkanes: 0 }[family], id);
+      assert.equal(Cl > 0, family === "chloroalkanes", id);
+      assert.equal(structure.includes("COO"), family === "esters", id);
+    }
+  }
+});
 
 test("every proton is assigned once and paired splittings count the same interactions", () => {
   for (const { id, groups, formula, structure } of samples) {
@@ -37,8 +54,15 @@ const classes = {
   "pentan-3-one": "CK", "methyl-formate": "FO", "ethyl-formate": "FOK",
   "tert-butyl-acetate": "CK", mtbe: "OK", "p-xylene": "AB",
   "3-methylbutan-2-one": "CCK", "ethyl-propanoate": "OCKK",
+  pinacolone: "CK", "dimethyl-ether": "O", methoxyethane: "OOK", "diisopropyl-ether": "OK",
+  benzene: "A", mesitylene: "AB", durene: "AB", "p-diethylbenzene": "ABK",
+  dichloromethane: "D", chloroethane: "LX", "2-chloropropane": "LX",
+  "1-2-dichloroethane": "L", "1-1-dichloroethane": "DX",
 };
-const ranges = { K: [0.8, 1.6], C: [1.8, 2.8], O: [3, 5.2], F: [7.8, 8.4], A: [6.5, 8.5], B: [2, 3] };
+const ranges = {
+  K: [0.8, 1.6], C: [1.8, 2.8], O: [3, 5.2], F: [7.8, 8.4], A: [6.5, 8.5], B: [2, 3],
+  L: [3.1, 4.5], D: [5, 6.2], X: [1.2, 2.4],
+};
 
 test("chemical shifts fit their environments and separate at every game frequency", t => {
   const worst = new Map([[200, Infinity], [400, Infinity], [600, Infinity]]);

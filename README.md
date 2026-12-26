@@ -7,9 +7,11 @@ or Node without a build or third-party packages.
 
 ## Play NMR detective
 
-Which molecule is in the tube? Inspect a simulated ¹H spectrum, compare four
-structures and identify five unknowns drawn from 15 substances. After each
-guess, select a peak to see its source highlighted on the molecule.
+What’s in the tube? Inspect a simulated ¹H spectrum and compare four structures.
+Play a set of five unknowns from **28 pure substances** or **378 two-compound
+mixtures**. Practise one of five chemical families or try them all. After each
+guess, select a peak to see its source highlighted on the molecule. For a
+mixture you can also isolate each component against the full spectrum.
 
 Run `npm run labs` with Node 22 or later and open **`dist/index.html`** in a
 browser. The file works offline. The **Spin echo** tab lets you fire a radio

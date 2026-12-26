@@ -14,13 +14,36 @@ function trace(model, high, low, mhz, count) {
   return shifts.sort((a, b) => b - a).map(ppm => [ppm, model.intensity(ppm)]);
 }
 
-function geometry({ w, h, frame }) {
-  const small = w < 560;
+// Space the labels out from each end and average the two layouts. Both
+// respect the minimum gap, so their average does too. Bound each label by
+// the space needed for its neighbours, even if every peak coincides.
+function placeLabels(centres, gap, edge, w) {
+  const order = centres.map((_, i) => i).sort((i, j) => centres[i] - centres[j]);
+  const right = order.map(i => centres[i]);
+  const left = [...right];
+  const last = centres.length - 1;
+  for (let i = 1; i <= last; i++) right[i] = Math.max(right[i], right[i - 1] + gap);
+  for (let i = last - 1; i >= 0; i--) left[i] = Math.min(left[i], left[i + 1] - gap);
+  const labels = [];
+  order.forEach((index, i) => {
+    const mean = (left[i] + right[i]) / 2;
+    labels[index] = Math.max(edge + i * gap, Math.min(mean, w - edge - (last - i) * gap));
+  });
+  return labels;
+}
+
+function geometry({ w, h, frame: { groups, reference } }) {
+  const small = w < 560 || h < 120;
   const edge = small ? 17 : 32;
-  const high = Math.max(3, Math.ceil(frame.groups[0].ppm + 0.45));
+  const high = Math.max(3, Math.ceil(Math.max(...(reference ?? groups).map(g => g.ppm)) + 0.45));
   const x = ppm => edge + (w - 2 * edge) * (1 - ppm / high);
+  const centres = groups.map(g => x(g.ppm));
+  const gap = Math.min(small ? 42 : 66, (w - 2 * edge) / Math.max(1, groups.length - 1));
+  const labels = placeLabels(centres, gap, edge, w);
+  const size = Math.min(small ? 11 : 14, gap / 3);
+  const top = small ? 29 : 45;
   const floor = h - (small ? 29 : 42);
-  return { x, edge, high, small, floor };
+  return { x, edge, high, small, top, floor, centres, labels, size };
 }
 
 function text(c, s, x, y, colour, size, align = "center") {
@@ -32,18 +55,19 @@ function text(c, s, x, y, colour, size, align = "center") {
 }
 
 export function drawSpectrum(c, state) {
-  const { w, h, theme, params: { mhz, integrals }, frame: { groups, focus } } = state;
+  const { w, h, theme, params: { mhz, integrals }, frame: { groups, focus, reference } } = state;
   if (w < 90 || h < 85) return;
-  const { x, high, small, floor, edge } = geometry(state);
+  const { x, high, small, top, floor, edge, centres, labels, size } = geometry(state);
   const [blue, amber] = theme.apart;
-  const size = small ? 11 : 14;
-  const top = small ? 29 : 45;
   const height = floor - top;
   const model = spectrum(groups, mhz);
   const data = trace(model, high, 0, mhz, Math.ceil(2 * w));
-  const max = data.reduce((v, [, y]) => Math.max(v, y), 0);
+  // Keep both axes and integral gain fixed while isolating either component.
+  const full = reference ? spectrum(reference, mhz) : model;
+  const background = reference ? trace(full, high, 0, mhz, Math.ceil(2 * w)) : data;
+  const max = background.reduce((v, [, y]) => Math.max(v, y), 0);
   const y = v => floor - v / max * height * 0.94;
-  const active = x(groups[focus].ppm);
+  const active = centres[focus];
   const band = Math.max(10, (w - 2 * edge) * 0.11 / high);
   c.save();
   c.fillStyle = blue;
@@ -64,8 +88,11 @@ export function drawSpectrum(c, state) {
     }
     polyline(c, [[xx, floor], [xx, floor + (major ? 7 : 3)]], theme.rule, 1);
   }
+  if (reference) {
+    polyline(c, background.map(([d, v]) => [x(d), y(v)]), theme.rule, small ? 1.4 : 2);
+  }
   if (integrals === "on") {
-    const total = model.integral(-Infinity);
+    const total = full.integral(-Infinity);
     const step = data.map(([d]) => [x(d), floor - height * (0.12 + 0.66 * model.integral(d) / total)]);
     polyline(c, step, amber, small ? 1.4 : 1.9);
   }
@@ -77,34 +104,27 @@ export function drawSpectrum(c, state) {
   polyline(c, curve, blue, small ? 1.45 : 2.2);
   c.restore();
 
-  // Preserve the true positions of close signals even where their labels
-  // must move apart. The detail panel resolves each component separately.
-  const xx = groups.map(g => x(g.ppm));
-  const gap = Math.min(small ? 42 : 66, (w - 2 * edge) / groups.length);
-  const labels = [...xx];
-  for (let i = labels.length - 1; i > 0; i--) {
-    const overlap = gap - (labels[i] - labels[i - 1]);
-    if (overlap > 0) {
-      labels[i] = Math.min(w - edge, labels[i] + overlap / 2);
-      labels[i - 1] = labels[i] - gap;
-    }
-  }
-  groups.forEach((g, i) => {
+  // Draw the selected leader last so another signal at the same shift never hides it.
+  const mark = i => {
     const selected = i === focus;
     const tip = Math.min(...model.lines.filter(l => l.group === i).map(l => y(model.intensity(l.ppm))));
     const colour = selected ? blue : theme.soft;
     const base = small ? 19 : 29;
-    polyline(c, [[labels[i], base], [xx[i], top - 3], [xx[i], tip - 5]], colour, 1, [2, 4]);
-    text(c, g.ppm.toFixed(2), labels[i], base / 2, selected ? blue : theme.ink, size);
-    if (selected) disc(c, xx[i], tip, small ? 3 : 4, blue, theme.paper, 1);
-  });
+    polyline(c, [[labels[i], base], [centres[i], top - 3], [centres[i], tip - 5]], colour, 1, [2, 4]);
+    text(c, groups[i].ppm.toFixed(2), labels[i], base / 2, selected ? blue : theme.ink, size);
+    if (selected) disc(c, centres[i], tip, small ? 3 : 4, blue, theme.paper, 1);
+  };
+  for (let i = 0; i < groups.length; i++) if (i !== focus) mark(i);
+  mark(focus);
 }
 
-function nearest({ x: click }, state, view) {
-  const { groups } = state.frame;
-  const { x } = geometry(state);
-  const distance = g => Math.abs(x(g.ppm) - click);
-  const index = groups.reduce((best, group, i) => distance(group) < distance(groups[best]) ? i : best, 0);
+function nearest({ x: click, y }, state, view) {
+  // The label row picks each contribution separately. A press on the
+  // spectrum follows the true positions and keeps the current focus on ties.
+  const { labels, centres, top } = geometry(state);
+  const places = y < top ? labels : centres;
+  const index = places.reduce((best, x, i) =>
+    Math.abs(x - click) < Math.abs(places[best] - click) ? i : best, state.frame.focus);
   if (index !== state.frame.focus) view.act("inspect", index);
   return true;
 }
