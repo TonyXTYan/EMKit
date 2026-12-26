@@ -4,6 +4,15 @@
 
 From `labs/radio/`, serve `web` with any static HTTP server. For example, run `python3 -m http.server 3000 --directory web` and open http://localhost:3000/. No package installation or build is required. Open http://localhost:3000/#solid for the 3D radar demo. The All labs menu also connects the array designer (`#antenna`), radar scope (`#radar`) and sketch editor (`#shape`).
 
+## Draw a circuit board
+
+Open **All labs → PCB antenna sandbox** or serve `web/board/` from the same
+server as the rest of the radio lab. The [field solver guide](../../docs/pcb.md)
+covers the live workbench, multilayer editing, automatic port sweep, time
+trace and near-to-far transform. [Import copper](../../docs/pcb-import.md)
+from local KiCad or Gerber files. Open `web/board/?view=far&design=patch&cycles=40` for the four-patch
+radiation pattern. Edit the copper, then select **Far field** again to compare.
+
 ## Experiment
 
 - **3D targets** starts with an airliner. Compare it with a sports car, yacht, sphere, box or cone. Pause the sweep. Drag the model to orbit the camera, then drag the orange radar marker or adjust the azimuth and elevation controls. Only moving the radar changes the measurement. Toggle Glints to see which surfaces return the most power per unit area. The polar plot shows the response relative to its maximum at this elevation. Click a bearing on the plot to inspect the corresponding range profile.

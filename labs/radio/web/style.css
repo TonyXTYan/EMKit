@@ -380,3 +380,4 @@ article button{margin-top:12px;white-space:normal}
  #open-pcb{font-size:12px;padding:0 5px}
  .scene .lab-bar{gap:4px}
 }
+#pcb-sim{display:inline-block;color:var(--kit);margin-top:8px;font-weight:500;font-size:14px}

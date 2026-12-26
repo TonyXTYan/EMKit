@@ -33,6 +33,17 @@ Select a Butler input to load its amplitudes and phases. Steer the beam towards 
 [inspect a 3D airliner](https://tonyxtyan.github.io/EMKit/lab/solid/) to compare
 the return from different directions.
 
+The [full-wave PCB sandbox](https://tonyxtyan.github.io/EMKit/lab/pcb/) lets you draw
+copper and watch the local field, far field and frequency response together.
+[Import KiCad or Gerber copper](docs/pcb-import.md), connect sheets with vias
+and compare [input impedance, S₁₁, VSWR and estimated gain](docs/board-port.md).
+Select **Far field** to explore the [3D radiation pattern](docs/pcb.md#far-field)
+of your layout. [Try a pulse](docs/pcb.md) or compare the full-wave solver with the
+two-dimensional teaching model. The browser can use [WebGPU](docs/webgpu.md)
+or [Rust compiled to WebAssembly SIMD](docs/wasm.md), with a JavaScript fallback.
+[Lean and symbolic checks](docs/radio-verification.md) and
+[wave propagation tests](docs/board-checks.md) explain what has been verified.
+
 The [radio lab guide](labs/radio/README.md) explains the models and their limits.
 For local use, run `npm run labs`, serve `dist` over HTTP and choose **All labs**.
 

@@ -48,6 +48,7 @@ const json=()=>JSON.stringify(sceneData())
 const embedded=document.documentElement.dataset.embedded==='true'
 const kit=createKitView({
   read:sceneData,playing:running,canvas:source,palette:()=>theme,
+  backend:()=>mode==='waves'?wave.backend:'Canvas 2D',
   apply:next=>{
     if(r.solid&&next.radar.solid)next.radar.solid.heat=r.solid.heat
     before()

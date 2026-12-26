@@ -1,4 +1,6 @@
 // Horizontal cut of z-directed dipoles. All coordinates are in wavelengths.
+import {initWasm, waveGrid} from './wasm.js';
+import {createWaveGPU} from './wave-gpu.js';
 import {SANS, themes} from './kit/style.js';
 
 const tau = 2 * Math.PI;
@@ -78,6 +80,9 @@ export function createWaves(canvas, onChange, onBeforeEdit = () => {}) {
   let state, custom, extent, compact, markerSize, focus;
   let probe, drag, label, lastReading;
   const sample = [0, 0];
+  let gpu, cpuKey, width, height, contrast, backend='Canvas 2D';
+  // The same module also supplies 3D radar sweeps.
+  void initWasm();
 
   // Only linear arrays are mirror symmetric. Cache both quadratures across
   // the full sandbox, with fewer samples while dragging a source.
@@ -86,8 +91,12 @@ export function createWaves(canvas, onChange, onBeforeEdit = () => {}) {
     const budget = fast ? clamp(650000 / sources.length, 42000, 98000)
       : custom ? 420000 : clamp(1350000 / sources.length, 96000, 260000);
     const density = Math.min(1.5, 60 / scale, Math.sqrt(budget / (w * extent)));
-    const contrast = custom ? 19 : 12;
-    const width = Math.ceil(w * density), height = Math.ceil(extent * density);
+    contrast = custom ? 19 : 12;
+    width = Math.ceil(w * density);
+    height = Math.ceil(extent * density);
+  }
+
+  function prepareCPU() {
     if (!image || image.width !== width || image.height !== height) {
       layer.width = width;
       layer.height = height;
@@ -96,6 +105,11 @@ export function createWaves(canvas, onChange, onBeforeEdit = () => {}) {
       a = new Float32Array(pixels.length);
       b = new Float32Array(pixels.length);
     }
+    if (waveGrid(sources, sine, width, height, w, extent, cx, cy, scale, contrast, levels, a, b)) {
+      backend='Wasm SIMD · Canvas 2D';
+      return;
+    }
+    backend='JavaScript · Canvas 2D';
     for (let row = 0, k = 0; row < height; row++) {
       const y = (cy - (row + .5) * extent / height) / scale;
       for (let col = 0; col < width; col++, k++) {
@@ -114,18 +128,29 @@ export function createWaves(canvas, onChange, onBeforeEdit = () => {}) {
     ctx.fillRect(0, 0, w, h);
     if (!sources.length) return;
     const colours = palette(theme);
-    const cos = Math.cos(phase), sin = Math.sin(phase);
-    for (let i = 0; i < pixels.length; i++) {
-      pixels[i] = colours[Math.floor(levels + .5 + a[i] * cos + b[i] * sin)];
+    gpu ??= createWaveGPU(() => onChange());
+    const field = gpu.draw({key, sources, w, extent, cx, cy, scale, custom, colours, phase, width, height});
+    if (field) {
+      backend='WebGPU · Canvas 2D';
+      cpuKey=undefined;
+    } else {
+      if (cpuKey !== key) {
+        prepareCPU();
+        cpuKey=key;
+      }
+      const cos = Math.cos(phase), sin = Math.sin(phase);
+      for (let i = 0; i < pixels.length; i++) {
+        pixels[i] = colours[Math.floor(levels + .5 + a[i] * cos + b[i] * sin)];
+      }
+      off.putImageData(image, 0, 0);
     }
-    off.putImageData(image, 0, 0);
-    ctx.drawImage(layer, 0, 0, w, extent);
+    ctx.drawImage(field || layer, 0, 0, w, extent);
     if (custom) return;
     if (!backed) {
       ctx.save();
       ctx.translate(0, h);
       ctx.scale(1, -1);
-      ctx.drawImage(layer, 0, 0, w, cy);
+      ctx.drawImage(field || layer, 0, 0, w, cy);
       ctx.restore();
     }
     const radius = sources.length === 1 ? 3.6 :
@@ -513,6 +538,7 @@ export function createWaves(canvas, onChange, onBeforeEdit = () => {}) {
   });
   return {
     draw,
+    get backend() { return backend; },
     zoom(factor) {
       magnification = clamp(magnification * factor, .55, 3);
       const s = custom && state.sources[state.selected];

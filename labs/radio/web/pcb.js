@@ -10,6 +10,7 @@ const route=hash=>/^#pcb(?:\/|$)/.test(hash)
 
 export function installPCB(load){
   const panel=$('pcb'),picker=$('pcb-picker'),index=$('pcb-index'),ports=$('pcb-ports')
+  const sandbox=new URL($('pcb-sim').href)
   let current=projects[0],port=1,back='#antenna'
   function render(){
     const p=current,isArray=p.id==='butler'
@@ -17,6 +18,11 @@ export function installPCB(load){
     for(const b of index.children)b.setAttribute('aria-pressed',String(b.dataset.project===p.id))
     $('pcb-name').textContent=p.title
     $('pcb-author').textContent=p.author
+    const design=({cubesat:'cubesat',patch:'patch',vivaldi:'vivaldi',ifa:'meander'})[p.id]
+    const url=new URL(sandbox)
+    if(design)url.searchParams.set('design',design)
+    $('pcb-sim').href=url.href
+    $('pcb-sim').textContent=design?'Try a simplified layout in the full-wave sandbox':'Open full-wave PCB sandbox'
     $('pcb-band').textContent=p.band
     $('pcb-evidence').textContent=p.evidence
     $('pcb-summary').textContent=p.summary

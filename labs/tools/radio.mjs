@@ -14,6 +14,9 @@ export function radioCards(root) {
   cards.push(["antenna/#pcb", {
     title: "PCB antennas", icon: "pcb", summary: "Explore printed designs and switch between eight beams."
   }]);
+  cards.push(["pcb/", {
+    title: "PCB antenna sandbox", icon: "layers", summary: "Edit copper and vias, then compare near fields, radiation and S₁₁."
+  }]);
   return cards.map(([path, lab]) => `<a class="card radio-card" href="${root}lab/${path}">
     ${icon(lab.icon)}
     <div><h3>${safe(lab.title)}</h3><p>${safe(lab.summary)}</p></div>
@@ -36,11 +39,29 @@ export function writeRadio(out, catalogue) {
       `<a href="${root}lab/${lab.name}/">${icon(lab.name === "nmr" ? "pulse" : "wave")}
         <div><h3>${safe(lab.title)}</h3><p>${safe(lab.purpose)}</p></div></a>`).join("");
     const html = template
+      .replaceAll('href="./board/"', `href="${root}lab/pcb/"`)
       .replaceAll('href="./', `href="${root}radio/`)
       .replaceAll('src="./', `src="${root}radio/`)
       .replace('<html ', `<html data-start="${name}" ${embed ? 'data-embedded="true" ' : ""}`)
       .replace("<title>EMKit Labs · Antenna</title>", `<title>${safe(labs[name].title)} · EMKit</title>`)
       .replace("<!-- Other EMKit labs -->", () => other);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "index.html"), html);
+  }
+  // The full-wave solver uses its own worker and a different set of fields.
+  // The same source entry also works on a static server at radio/board/.
+  const board = readFileSync(join(web, "board/index.html"), "utf8");
+  for (const kind of ["lab", "embed"]) {
+    const dir = join(out, kind, "pcb");
+    const neighbours = catalogue.map(l => `<a href="../../lab/${l.name}/">${safe(l.title)}</a>`).join("");
+    const html = board
+      .replace(/href="\.\.\/(?!#)/g, 'href="../../radio/')
+      .replace(/href="\.\.\/#(\w+)"/g, (_, id) =>
+        id === "pcb" ? 'href="../../lab/antenna/#pcb"' : `href="../../lab/${id}/"`)
+      .replace('href="board.css"', 'href="../../radio/board/board.css"')
+      .replace('src="app.js"', 'src="../../radio/board/app.js"')
+      .replace("<!-- Other labs -->", neighbours)
+      .replace("<html ", kind === "embed" ? '<html data-embedded="true" ' : "<html ");
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "index.html"), html);
   }
