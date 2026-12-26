@@ -1,0 +1,29 @@
+# Working on EMKit
+
+Read the [README](README.md) and the [memory index](.ai/memory/MEMORY.md) first, then only the records
+needed for the task. The first work is a survey. Wait for Tony to choose a model before building a library or lab.
+
+## Physics and tests
+
+- State units, reference frame, orientation, phase and sign conventions wherever they matter. Give the
+  valid domain and say how an unsupported input, a singularity and a genuine zero differ.
+- Back numerical claims with a derivation or an independent check. Record the reference, tolerances,
+  precision and worst cases. Mark untested claims as inferred. State where an approximation stops working.
+- Keep physics independent of rendering. Add or update tests when behaviour changes. If there are
+  multiple implementations, compare them with the same independent reference values.
+- Wolfram tools may be optional checks. Keep the project usable and independently testable without them.
+- Reusable physics proofs belong in [physlib_Electromagnetism](https://github.com/TonyXTYan/physlib_Electromagnetism).
+  Keep checks of an EMKit algorithm here. A proof over the reals alone gives no floating-point error bound.
+
+## Changes and records
+
+- After initial setup, work on a topic branch such as `codex/<topic>` or `claude/<topic>-<yyyy-mm-dd>`.
+  Open a pull request and leave merging to Tony. Keep changes focused and ask before hard-to-reverse choices.
+- Write in British English. Put durable user documentation in the README or `docs/`.
+- Keep open questions in `.ai/memory/project_<topic>.md`. When requested or accepted, record a decision
+  and its reason in `.ai/memory/results/<yyyy-mm-dd>-<topic>.md` with `date` and `status: settled` in
+  the front matter. Update the index with one line per file.
+- Move superseded decisions to `.ai/memory/deprecated/` with a dated note linking the replacement
+  and explaining why. Preserve the history. Keep useful session notes in `.ai/sessions/<yyyy-mm-dd>-<tool>-<topic>/`.
+- All records are public. Keep private project names, local paths, credentials and unpublished data
+  out of files, commits and pull requests.
