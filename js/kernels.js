@@ -2,7 +2,8 @@
 import {validateMaterial} from "./materials.js";
 
 const messages = ["", "Invalid batch or matrix dimensions", "Outside the physical domain",
-  "Singular source, pole or internal resonance", "Outside the numerical range"];
+  "Singular source, pole or internal resonance", "Outside the numerical range",
+  "Nonlinear iteration did not converge. Refine the step or check the material parameters."];
 const limit = 8 * 1024 * 1024; // binary64 elements per instance
 function buffer(a, stride = 1) {
   if (!(a instanceof Float64Array) && !Array.isArray(a)) throw new TypeError("Expected a flat numeric buffer");
@@ -21,8 +22,76 @@ function overlap(a,b) {
     b.byteOffset < a.byteOffset + a.byteLength;
 }
 
+// Nonlinear kernels accept disjoint, nonempty binary64 views. A bitwise
+// equality test on the buffers alone would reject disjoint subarrays.
+function disjoint(arrays) {
+  for (let i=0;i<arrays.length;i++) {
+    const a=arrays[i];
+    if (!(a instanceof Float64Array) || !a.length) throw new TypeError("Use nonempty Float64Array views");
+    for (let j=0;j<i;j++) if (overlap(a,arrays[j])) throw new RangeError("Overlapping buffers");
+  }
+}
+function sameSize(arrays) {
+  disjoint(arrays);
+  if (arrays.some(a => a.length !== arrays[0].length)) throw new RangeError(messages[1]);
+}
+function nonlinear(exchange) {
+  function spectral(re,im,hr,hi,steps,halfPhase,driveRe,driveIm,response) {
+    sameSize([re,im,hr,hi,...response]);
+    if (!Number.isSafeInteger(steps) || steps<0 || steps>0xffffffff) throw new RangeError(messages[1]);
+    exchange(9,re.length,halfPhase,[re,im,hr,hi,buffer([driveRe,driveIm,steps]),...response],null,2);
+  }
+  function splitStep(re,im,hr,hi,steps,halfPhase,driveRe=0,driveIm=0) {
+    spectral(re,im,hr,hi,steps,halfPhase,driveRe,driveIm,[]);
+  }
+
+  return {
+    /** Exact local Kerr rotation, factor in inverse watts, offset in radians. */
+    phase(re,im,factor,offset=0) {
+      sameSize([re,im]);
+      exchange(8,re.length,factor,[re,im,buffer([offset])],null,2);
+    },
+    /** FFT multiplier followed by a spatially uniform coherent drive. */
+    linear(re,im,hr,hi,driveRe=0,driveIm=0) {
+      splitStep(re,im,hr,hi,1,0,driveRe,driveIm);
+    },
+    /** Repeated symmetric phase, affine spectral step and phase. */
+    splitStep,
+    /** NLSE with optional delayed intensity and self-steepening. */
+    generalisedStep(re,im,hr,hi,steps,halfPhase,ramanRe,ramanIm,shockFactors) {
+      const response=[];
+      if (ramanRe!=null || ramanIm!=null) response.push(ramanRe,ramanIm);
+      if (shockFactors!=null) response.push(shockFactors);
+      spectral(re,im,hr,hi,steps,halfPhase,0,0,response);
+    },
+    /** Interleaved three-mode rows in √W. weight = fA / fC. */
+    mix3(state,weight,p,q) {
+      disjoint([state]);
+      exchange(10,state.length/6,weight,[state,buffer([p,q])],null,1);
+    },
+    /** Interleaved four-mode rows in √W. weights = fj / mean(fA,fB). */
+    mix4(state,weights,p,q) {
+      disjoint([state,weights]);
+      if (weights.length!==4) throw new RangeError(messages[1]);
+      exchange(11,state.length/8,0,[state,weights,buffer([p,q])],null,1);
+    },
+    /** Invert the instantaneous saturating dielectric response at every node. */
+    invertD(d,eps,chi3,beta,out) {
+      sameSize([d,eps,chi3,beta,out]);
+      exchange(12,d.length,0,[d,eps,chi3,beta],out);
+    },
+    /** Update the signs and return interleaved M and heat/μ₀ in field order. */
+    relaySweep(down,up,weights,state,fields) {
+      disjoint([state,down,up,weights,fields]);
+      const n=state.length;
+      if (down.length!==n || up.length!==n || weights.length!==n) throw new RangeError(messages[1]);
+      return exchange(13,n,0,[state,down,up,weights,fields],2*fields.length,1);
+    }
+  };
+}
+
 /** Create an independent, synchronous backend from fields-simd.wasm bytes
- * or a compiled module. Results are owned copies, except the in-place Yee updates. */
+ * or a compiled module. Writable inputs are changed only after the entire call succeeds. */
 export function createKernels(bytes) {
   const module = bytes instanceof WebAssembly.Module ? bytes : new WebAssembly.Module(bytes);
   const {memory,reserve,run} = new WebAssembly.Instance(module).exports;
@@ -30,13 +99,15 @@ export function createKernels(bytes) {
 
   // The packed ABI is documented in rust/fields/src/web.rs. Never retain
   // a view over a call to reserve, which can grow the Wasm memory.
-  function exchange(id, n, param, parts, output) {
+  // Output is a length for an owned result, a destination view, or null
+  // for in-place updates. The first writes parts are explicitly writable.
+  function exchange(id, n, param, parts, output, writes=0) {
     if (!Number.isSafeInteger(n) || n < 0 || n > 0xffffffff || !Number.isFinite(param)) throw new RangeError(messages[2]);
-    const length = parts.reduce((size, part) => size + part.length, output);
+    const length = parts.reduce((size, part) => size + part.length, output instanceof Float64Array ? output.length : output ?? 0);
     if (length > limit) throw new RangeError("Batch exceeds the 64 MiB exchange buffer");
     const pointer = reserve(length);
     if (!pointer) throw new RangeError("Cannot reserve the exchange buffer");
-    const view = new Float64Array(memory.buffer, pointer, length);
+    let view = new Float64Array(memory.buffer, pointer, length);
     let index = 0;
     for (const part of parts) {
       view.set(part,index);
@@ -44,7 +115,17 @@ export function createKernels(bytes) {
     }
     const error = run(id,n,param);
     if (error) throw new RangeError(messages[error] ?? "Field kernel failed");
-    return id === 3 || id === 7 ? view : view.slice(index);
+    // A new FFT plan can grow memory during run and detach the old view.
+    if (view.buffer !== memory.buffer) view = new Float64Array(memory.buffer,pointer,length);
+    const owned = typeof output === "number" ? view.slice(index) : undefined;
+    if (output instanceof Float64Array) output.set(view.subarray(index));
+    let pos=0;
+    for (let i=0;i<writes;i++) {
+      const end=pos+parts[i].length;
+      parts[i].set(view.subarray(pos,end));
+      pos=end;
+    }
+    return owned;
   }
 
   function evolution(id,e,h,readonly,courant,count) {
@@ -53,12 +134,11 @@ export function createKernels(bytes) {
     const n = e.length;
     if (h.length !== n-1 || overlap(e,h) ||
         readonly.some(a => a.length !== n || overlap(e,a) || overlap(h,a))) throw new RangeError(messages[1]);
-    const result = exchange(id,count,courant,parts,0);
-    e.set(result.subarray(0,n));
-    h.set(result.subarray(n,2*n-1));
+    exchange(id,count,courant,parts,null,2);
   }
 
   return {
+    ...nonlinear(exchange),
     /** Implicitly closed xyz vertices. The probe and result buffers are flat xyz triples. */
     loopField(vertices, current, points) {
       if (!Array.isArray(vertices)) throw new TypeError("Expected an array of vertices");

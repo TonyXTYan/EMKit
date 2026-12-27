@@ -2,12 +2,20 @@
 //! Functions return an error for the entire batch if one lane is invalid.
 //! Discard partial output after any error. No alignment or padding required.
 
+mod complex;
+mod constitutive;
 mod fields;
+mod mixing;
+mod optics;
 mod pair;
 mod spectra;
 #[cfg(target_arch = "wasm32")]
 mod web;
+
+pub use constitutive::{invert_d, relay_sweep};
 pub use fields::{boost_fields, loop_field, yee, yee_pec};
+pub use mixing::{mix3, mix4};
+pub use optics::{kerr_phase, OpticalPlan, PulseResponse, SpectralStep};
 use pair::Pair as P;
 pub use spectra::{bloch, cascade, permittivity, sturm};
 
@@ -22,6 +30,7 @@ pub enum Error {
     Domain = 2,
     Singular = 3,
     Range = 4,
+    Convergence = 5,
 }
 type Result<T = ()> = std::result::Result<T, Error>;
 
