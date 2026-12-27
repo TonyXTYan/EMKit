@@ -1,6 +1,6 @@
 # EMKit and Physics Kits V23
 
-[IO Pages checkpoint ff3bccd](https://github.com/TonyXTYan/TonyXTYan.github.io/commit/ff3bccd72e7ffce567e19ac1de516c7258a7923f) records the V23 behaviour in PROGRESS.md. The [lock file](labs-shared.lock) pins each local copy of the V23 reference modules and fonts. The shared production package and final declaration contract are still pending. The implementation here runs as a standalone, static EMKit page.
+[IO Pages checkpoint ff3bccd](https://github.com/TonyXTYan/TonyXTYan.github.io/commit/ff3bccd72e7ffce567e19ac1de516c7258a7923f) records the V23 behaviour in PROGRESS.md. The [lock file](labs-shared.lock) pins each local copy of the V23 reference modules and fonts. This document describes that checkpoint. The implementation here runs as a standalone, static EMKit page.
 
 ## What the host can reuse
 

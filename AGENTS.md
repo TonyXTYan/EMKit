@@ -3,7 +3,7 @@
 Read the [README](README.md) and the [memory index](.ai/memory/MEMORY.md) first, then only the records
 needed for the task. Check the [survey](docs/scout/README.md) before planning new work.
 See [provenance](docs/provenance.md) before updating code from a sibling kit.
-Wait for Tony to choose the first interactive lab before building it.
+The [first lab](.ai/memory/results/2026-12-26-nmr.md) is NMR detective. See the [lab guide](docs/labs.md) for existing routes.
 
 ## Physics and tests
 

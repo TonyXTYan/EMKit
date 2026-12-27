@@ -50,7 +50,10 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs labs/radio/tests/*.mjs",
     "example": "node examples/beam-stress.mjs",
+    "examples": "npm run example && node examples/gauss-box.mjs && node examples/dispersive-slab.mjs && node examples/nonlinear.mjs && node examples/metamaterials.mjs && node examples/volume.mjs && node examples/inverse.mjs",
+    "check": "npm test && npm run examples",
     "labs": "node labs/tools/pages.mjs",
-    "pages": "node labs/tools/pages.mjs dist --docs"
+    "pages": "node labs/tools/pages.mjs --docs",
+    "check:pages": "npm run pages && node --test tests/pages-docs.mjs"
   }
 }

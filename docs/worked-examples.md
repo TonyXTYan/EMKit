@@ -1,8 +1,9 @@
 # Worked examples
 
 Use Node 22 or later from the repository root. The JavaScript examples
-need no installation. Start with one observable and compare it with an
-independent prediction before adding geometry or more materials.
+need no installation. Run `npm run examples` for all seven commands below,
+or choose one observable and compare it with an independent prediction
+before adding geometry or more materials.
 
 | Question | Command | What to check |
 | --- | --- | --- |

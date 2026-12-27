@@ -31,15 +31,16 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - run: npm test
+      # Pull requests already run the full suite in test.yml. Keep the gate on deployments.
+      - if: github.event_name != 'pull_request'
+        run: npm test
       - name: Install Markdown and MathML renderer
         run: |
           if ! command -v pandoc; then
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends pandoc
           fi
-      - run: npm run pages
-      - run: node --test tests/pages-docs.mjs
+      - run: npm run check:pages
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist

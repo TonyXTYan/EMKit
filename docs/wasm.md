@@ -47,24 +47,37 @@ pixels and 16,384 facets. Larger requests use the JavaScript implementation.
 
 ## Rebuild and check
 
-The checked-in module was built with Rust 1.85.1 and its matching standard
-library on x86-64 Linux. From the repository root, run
+EMKit ships two independent Rust crates. The radio labs use
+[`emkit-radio`](../rust/Cargo.toml). The [field kernels](../js/docs/kernels.md)
+use [`emkit-fields`](../rust/fields/Cargo.toml). Both binaries were built
+with Rust 1.85.1 and its matching standard library on x86-64 Linux.
+Use Node 22 or later and run these commands from the repository root.
 
 ```sh
 rustup toolchain install 1.85.1 --profile minimal --target wasm32-unknown-unknown
 export RUSTUP_TOOLCHAIN=1.85.1
-cargo test --manifest-path rust/Cargo.toml --locked
-node labs/tools/wasm.mjs --check
-node labs/radio/tests/wasm.mjs
-node labs/tools/wasm-bench.mjs
+cargo test --offline --locked --manifest-path rust/Cargo.toml
+cargo test --offline --locked --manifest-path rust/fields/Cargo.toml
+cargo test --offline --locked --manifest-path rust/fields/Cargo.toml --features portable
+node rust/build.mjs --check
+npm test
 ```
 
-The build script runs Cargo offline with the locked dependency-free crate,
-release optimisation and explicit `+simd128`. The check compares every byte.
-Omit `--check` to regenerate the binary after a source change. The native
-Rust tests cover the point-source amplitude cap, phase sign, cancellation
-and two perpendicular facets. Node checks the actual browser binary,
-including invalid-module fallback and independent solver state.
+The [shared builder](../rust/build.mjs) runs Cargo offline with each
+crate's lockfile, release profile and explicit `+simd128`. It verifies
+that both modules compile without imports. The `--check` flag also
+checks the Rust version and compares every byte without writing to the
+shipped files. The Node tests exercise the checked-in binaries directly.
+
+For a single module use `node labs/tools/wasm.mjs --check` for radio
+or `node rust/fields/build.mjs --check` for fields. After an intentional
+source change, omit `--check` to replace the selected binary with a build
+from the active toolchain. Keep the pinned toolchain for reproducible
+updates, then rerun the check and Node tests.
+
+The native radio tests cover the point-source amplitude cap, phase sign,
+cancellation and two perpendicular facets. Node also checks invalid-module
+fallback and independent solver state.
 
 On Node 24.22.3 the two display buffers agreed exactly with the JavaScript
 table calculation on the [test grids](../labs/radio/tests/wasm.mjs). The
@@ -79,6 +92,7 @@ tested inputs. They do not establish physical accuracy of the board model.
 
 ## Example timings
 
+Run `node labs/tools/wasm-bench.mjs` to time the radio kernels.
 Median milliseconds on an AMD EPYC 9V74 under Node 24.22.3 in one run.
 
 | Work per sample | JavaScript | Wasm SIMD | Speed-up |

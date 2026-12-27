@@ -11,18 +11,18 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - run: npm test
-      - run: npm run example
-      - run: node examples/volume.mjs && node examples/inverse.mjs
+      - run: npm run check
 
   radio:
-    name: Radio references and field SIMD binaries
+    name: Reference values, Rust and Wasm SIMD
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,21 +38,14 @@ jobs:
           .venv/bin/python oracle/radio/generate.py --check
           .venv/bin/python oracle/nonlinear/generate.py --check
           .venv/bin/python oracle/grating/generate.py --check
-      - name: Test native Rust and reproduce the shipped WebAssembly
+      - name: Test native and portable kernels and reproduce both SIMD binaries
         run: |
           rustup toolchain install 1.85.1 --profile minimal --target wasm32-unknown-unknown
           export RUSTUP_TOOLCHAIN=1.85.1
-          cargo test --locked --manifest-path rust/Cargo.toml
-          node labs/tools/wasm.mjs --check
-          node --test tests/radio-oracle.test.mjs labs/radio/tests/wasm.mjs
-
-      - name: Test native and portable field kernels and reproduce SIMD128
-        run: |
-          export RUSTUP_TOOLCHAIN=1.85.1
-          cargo test --locked --manifest-path rust/fields/Cargo.toml
-          cargo test --locked --manifest-path rust/fields/Cargo.toml --features portable
-          node rust/fields/build.mjs --check
-          node --test tests/kernels.test.mjs tests/nonlinear-kernels.test.mjs tests/metamaterial-kernels.test.mjs tests/rcwa.test.mjs tests/volume-kernels.test.mjs
+          cargo test --offline --locked --manifest-path rust/Cargo.toml
+          cargo test --offline --locked --manifest-path rust/fields/Cargo.toml
+          cargo test --offline --locked --manifest-path rust/fields/Cargo.toml --features portable
+          node rust/build.mjs --check
 
   proofs:
     name: Lean physics checks

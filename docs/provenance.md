@@ -25,9 +25,9 @@ Omitting `--check` regenerates the copies and their manifest.
 ## Shared page integration
 
 The [V23 checkpoint](https://github.com/TonyXTYan/TonyXTYan.github.io/commit/ff3bccd72e7ffce567e19ac1de516c7258a7923f)
-records a prototype. Its shared runtime, consumer pins and final declaration
-schema are still pending. EMKit keeps the QMKit revision above. No build step
-fetches code from the prototype.
+records the lab prototype used for this integration. EMKit keeps the QMKit
+revision above and [pins the radio assets](../labs/radio/labs-shared.lock)
+separately. No build step fetches code from the prototype.
 
 - [`manifest(demos)`](../labs/integration.js) combines native parameters with
   EMKit’s explicit roles, placement, units, physics levels, related routes and
@@ -91,8 +91,7 @@ a calculation and a lab can have different chapters.
 Run from the repository root with Node 22 or later and Pandoc 3.
 
 ```sh
-npm run pages
-node --test tests/pages-docs.mjs
+npm run check:pages
 ```
 
 The build writes the navigation and `dist/docs/sources.json` from the
@@ -113,7 +112,7 @@ MathML, on-demand experiments and Pages deployment.
 ## Reproduction
 
 `npm test` uses local fixtures and independent calculations. `npm run example` checks
-the connection between all three modules. For the optional comparisons, pass a QMKit
+the connection between polarisation, crystals and Maxwell stress. For the optional comparisons, pass a QMKit
 repository containing the pinned commit and a clean GRKit checkout at its pinned
 commit with the SRKit submodule initialised.
 

@@ -111,12 +111,13 @@ standard library and run without a sibling checkout.
 
 ```sh
 (cd lean && lake build && lake env lean CheckAxioms.lean)
-npm test
-npm run example
+npm run check
 ```
 
-The [audit](../lean/CheckAxioms.lean) checks the root imports and permits
-only `propext`, `Classical.choice` and `Quot.sound`. The
+The [audit](../lean/CheckAxioms.lean) checks that the
+[root module](../lean/EMKitChecks.lean) imports every source file under
+`EMKitChecks/` directly. It permits only `propext`, `Classical.choice`
+and `Quot.sound`. The
 [radio references](radio-verification.md) include the separate symbolic
 checks. These observed absolute errors are rounded up from Node 24.22.3.
 The grid stores binary32 fields and coefficients. Other arithmetic here is
@@ -131,7 +132,7 @@ binary64. Tolerances apply to these samples only.
 | [Signed Boris rotations](../tests/benchmarks.test.mjs) | 2.67 × 10⁻¹⁵ m/s speed change and 0.0130 m/s velocity error | Speed within 10⁻¹² m/s, velocity within the arc bound plus 10⁻¹² m/s |
 | [4,800 echo components](../tests/echo-identities.test.mjs) | 1.13 × 10⁻¹⁶ in ensemble x at 180°, τ = 25 ms, T₁ = 300 ms, T₂ = 600 ms | Within 2 × 10⁻¹⁴ of equilibrium units |
 
-[physics]: https://github.com/TonyXTYan/physlib_Electromagnetism/blob/6dcca98fa71c4ea526e685e41fdc56b57eb7dde2/docs/README.md
+[physics]: https://github.com/TonyXTYan/physlib_Electromagnetism/blob/2a79b3c0ca24af8a6de03fc6211605b7d412b8c6/docs/README.md
 [port]: https://github.com/TonyXTYan/physlib_Electromagnetism/blob/6dcca98fa71c4ea526e685e41fdc56b57eb7dde2/docs/PhyslibElectromagnetism/Transmission/Reflection.md
 [energy]: https://github.com/TonyXTYan/physlib_Electromagnetism/blob/6dcca98fa71c4ea526e685e41fdc56b57eb7dde2/docs/PhyslibElectromagnetism/Fields/Poynting.md
 [dipole]: https://github.com/TonyXTYan/physlib_Electromagnetism/blob/6dcca98fa71c4ea526e685e41fdc56b57eb7dde2/docs/PhyslibElectromagnetism/Radiation/Dipole.md
