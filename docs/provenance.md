@@ -25,9 +25,9 @@ Omitting `--check` regenerates the copies and their manifest.
 ## Shared page integration
 
 The [V23 checkpoint](https://github.com/TonyXTYan/TonyXTYan.github.io/commit/ff3bccd72e7ffce567e19ac1de516c7258a7923f)
-records a prototype. Its shared runtime, consumer pins and final declaration
-schema are still pending. EMKit keeps the QMKit revision above. No build step
-fetches code from the prototype.
+records the lab prototype used for this integration. EMKit keeps the QMKit
+revision above and [pins the radio assets](../labs/radio/labs-shared.lock)
+separately. No build step fetches code from the prototype.
 
 - [`manifest(demos)`](../labs/integration.js) combines native parameters with
   EMKit’s explicit roles, placement, units, physics levels, related routes and

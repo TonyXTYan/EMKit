@@ -16,7 +16,7 @@ Run each command from the project root with the indicated optional tool installe
 # Python with SymPy 1.14.0
 python oracle/radio/generate.py --check
 # Lean 4.36.0, standard library only
-(cd lean && lake build)
+(cd lean && lake build && lake env lean CheckAxioms.lean)
 # Optional Wolfram Language cross-check
 wolframscript -file oracle/radio/check.wls
 ```
