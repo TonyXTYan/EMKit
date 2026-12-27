@@ -1,6 +1,13 @@
 import Std
 import EMKitChecks.Benchmarks
 import EMKitChecks.BoxFlux
+import EMKitChecks.Effective
+import EMKitChecks.Tensors
+import EMKitChecks.Sheets
+import EMKitChecks.Photonic
+import EMKitChecks.Grating
+import EMKitChecks.Transformation
+import EMKitChecks.Modulation
 import EMKitChecks.Hysteresis
 import EMKitChecks.Kerr
 import EMKitChecks.NLSE
