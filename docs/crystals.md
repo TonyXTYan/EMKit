@@ -50,41 +50,46 @@ The temperature ranges are teaching lab settings only. `temperatureFit` remains 
 and `uncertainty` is `null`. A temperature scan cannot establish specimen calibration.
 
 - Use vacuum wavelengths and lengths in µm, angular frequencies in rad/fs, wave vectors in
-  rad/µm and angles in radians. `turn` converts either way using 2π times `LIGHT` in µm/fs.
-  Use the phase convention exp(i(k·r − ωt)) and propagation along laboratory +z.
+  rad/µm and angles in radians. `turn` converts either way using $2\pi$ times `LIGHT` in µm/fs.
+  Use the phase convention $\exp(i(\mathbf{k}\cdot\mathbf{r}-\omega t))$ and propagation along laboratory $+z$.
 - `cut(options)` constructs a `Cut`. For a uniaxial material the optic axis is
-  (sin θ, 0, cos θ), with `angle` θ defaulting to π/2. In KTP the laboratory z direction
+  $(\sin\theta,0,\cos\theta)$, with `angle` $\theta$ defaulting to $\pi/2$. In KTP the laboratory z direction
   is crystal x, laboratory x is crystal z and y stays y. The model treats the two
   branches near crystal x as y and z. It ignores `angle` for KTP.
-- `sample.wave(mode, omega)(kx, ky)` gives forward kz. Use o/e or, for KTP, y/z.
+- `sample.wave(mode, omega)(kx, ky)` gives forward $k_z$. Use o/e or, for KTP, y/z.
   A negative radicand for a non-propagating wave gives `NaN`. Complex evanescent waves
   are outside the model. `outside(q, omega)` gives the angle in vacuum or `NaN` for
   no real exit angle. `sideways(angle, omega)` maps back to the transverse component.
 - `sample.k(mode, omega)` is the axial wave number. `fallBy(sample.fall(mode, omega), x, y)`
-  evaluates kz(0,0) − kz(x,y) without subtracting nearby roots. `scaled(coefficients, b)`
-  changes the arguments from (x,y) to (b x,b y) in the original coordinates.
+  evaluates $k_z(0,0)-k_z(x,y)$ without subtracting nearby roots. `scaled(coefficients, b)`
+  changes the arguments from $(x,y)$ to $(bx,by)$ in the original coordinates.
 - `sample.index`, `groupIndex`, `dispersion` and `walkOff` take a mode and wavelength.
-  They give the axial effective index, c dk/dω, d²k/dω² in fs²/µm and the signed
-  angle with tangent −∂kz/∂kx. The last three use finite differences. Check that the
+  They give the axial effective index, $c\,dk/d\omega$, $d^2k/d\omega^2$ in fs²/µm and the signed
+  angle with tangent $-\partial k_z/\partial k_x$. The last three use finite differences. Check that the
   neighbouring frequencies used by the differences also lie in the fit.
 
 ## Phase matching and power
 
 The names follow [the source][source]. The pump is the highest-frequency wave even
 when it is the **output** of doubling. `sample.mismatch(p, s, q, other)` takes angular
-frequencies p > s > 0 and two transverse vectors, defaulting to zero for q and −q for
-the other. The idler has frequency p − s. The result is the longitudinal difference
-Δk = kₚ − kₛ − kᵢ − mG. For a finite `period` specified at 25 °C, G is 2π divided by
-the thermally expanded period. The sign m comes from `sample.order(pump, signal)`
+frequencies $p>s>0$ and two transverse vectors, defaulting to zero for $q$ and $-q$ for
+the other. The idler has frequency $p-s$. The result is the longitudinal difference
+
+$$
+\Delta k=k_p-k_s-k_i-mG.
+$$
+
+For a finite `period` specified at 25 °C, $G$ is $2\pi$ divided by
+the thermally expanded period. The sign $m$ comes from `sample.order(pump, signal)`
 at the requested vacuum wavelengths and stays fixed as transverse angles vary.
-Without poling, m and G vanish.
+Without poling, $m$ and $G$ vanish.
 
 `matchAngle`, `matchPeriod` and `matchTemperature` take options and vacuum **wavelengths**
 `{ pump, signal = 2 * pump }`. Angle and temperature searches bisect sign changes in
-60 intervals over [0.01, π/2] and 40 over the scan range respectively. They return
+60 intervals over $[0.01,\pi/2]$ and 40 over the scan range respectively. They return
 the first root found or `null` and can miss tangencies or close roots. The period uses
 the magnitude of the bare mismatch and gives `Infinity` at an exact zero. For a poled
-crystal the search solves |kₚ − kₛ − kᵢ| − G = 0, so a switch of preferred order
+crystal the search solves $|k_p-k_s-k_i|-G=0$, so a switch of preferred order
 cannot by itself produce a root. `matching(Δk * length / 2)` gives
 the normalised sinc amplitude for an even crystal. The optional profile `"gauss"`
 uses a Gaussian with matching second moment.
@@ -93,12 +98,12 @@ uses a Gaussian with matching second moment.
   fraction from fourth-order Runge–Kutta integration of the two coupled amplitudes
   with depletion of the fundamental. Intensity is in W/cm². Only types 0 and I are supported.
   Optional `d` is the effective coefficient in pm/V including poling. Defaults are
-  14.6 for KTP and 25 for MgO-doped lithium niobate, multiplied by 2/π for poling.
+  14.6 for KTP and 25 for MgO-doped lithium niobate, multiplied by $2/\pi$ for poling.
   Supply `d` explicitly for BBO and KDP.
-- `doubleBeam` uses power in W and the central 1/e² intensity radius in µm. It returns
+- `doubleBeam` uses power in W and the central $1/e^2$ intensity radius in µm. It returns
   the peak intensity `inside` in W/cm² and the undepleted estimate `weak` using
-  [Boyd and Kleinman's integral][doubling] `focusing(sharp, miss)`. Here `sharp = L/(2 z_R)`
-  and `miss = −Δk z_R` for the in-crystal Rayleigh length `z_R`. The corrected fraction
+  [Boyd and Kleinman's integral][doubling] `focusing(sharp, miss)`. Here `sharp` equals $L/(2z_R)$
+  and `miss` equals $-\Delta k\,z_R$ for the in-crystal Rayleigh length $z_R$. The corrected fraction
   `share = given(weak)` averages the matched plane-wave solution over a Gaussian beam.
   Treat this as an estimate for tight focusing or appreciable mismatch.
 - Both models assume monochromatic light without absorption. The centred focus model
@@ -122,7 +127,7 @@ on 40,000 midpoints independently of the transformed Simpson rule.
 | Quantity | Tolerance | Largest observed difference, Node 24.22.3 binary64 |
 | --- | --- | --- |
 | Principal index, relative | 1e−12 | 2.23e−16 |
-| kz, relative | 1e−8 | 2.11e−14 |
+| $k_z$, relative | 1e−8 | 2.11e−14 |
 | Angle, rad | 1e−9 | 1.91e−14 |
 | Period, relative | 1e−10 | 2.23e−16 |
 | Temperature, °C | 1e−6 | 4.06e−11 |
