@@ -1,5 +1,5 @@
 // Collinear type-0 SHG. Forward carriers exp(i(kz - ωt)), time in fs in
-// the fundamental group frame and distance in µm. See js/README.md.
+// the fundamental group frame and distance in µm. See docs/poling.md.
 import { cut, LIGHT, matchPeriod, turn } from "./crystals.js";
 import { frequencyBin, propagate, sinc } from "./waves.js";
 

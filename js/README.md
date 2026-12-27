@@ -145,7 +145,7 @@ console.log(lens.T, reflector.peak.m, pulse.frames.at(-1).harmonic);
   impedance use `model:"coupled"`, compare cutoffs and inspect
   `diagnostics.missingOpen`, `change` and `residual`. The model cannot
   predict the fabricated cell geometry.
-- [Poling](poling.js) uses collinear carriers exp(i(kz − ωt)), with
+- [Poling](poling.js) has a [four-case KTP comparison](docs/poling.md). It uses collinear carriers exp(i(kz − ωt)), with
   physical detuning opposite to the FFT bin. Enter wavelength in nm,
   temperature in °C, mean pitch at 25 °C in µm, chirp in percent, input
   intensity FWHM in fs and peak intensity in GW/cm². Signed half-domain
