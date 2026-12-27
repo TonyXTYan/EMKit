@@ -9,6 +9,12 @@ import EMKitChecks.Slab
 import EMKitChecks.Metasurface
 import EMKitChecks.Poling
 import EMKitChecks.Waves
+import EMKitChecks.FDTD
+import EMKitChecks.Magnetostatics
+import EMKitChecks.Materials
+import EMKitChecks.Modes
+import EMKitChecks.Multilayer
+import EMKitChecks.Relativity
 
 open Std Lean.Grind Lean.Grind.OrderedRing
 namespace EMKit

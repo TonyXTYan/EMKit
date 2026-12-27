@@ -86,6 +86,13 @@ also covers complex Fourier propagation, planar slabs, reflectors and
 second-harmonic pulse propagation. All calculations run independently
 of the lab interface.
 
+Run `node examples/dispersive-slab.mjs` to compare a 1 GHz pulse with
+the complex reflection and transmission predicted by a multilayer stack.
+The [six field solver guides](js/README.md#field-solvers) cover magnetic
+loops, passive dispersion, multilayers, one-dimensional Maxwell evolution,
+relativistic fields and eigenmodes. The [Rust and Wasm SIMD guide](js/docs/kernels.md)
+explains how to accelerate batches and reproduce the numerical comparisons.
+
 ## Choose a calculation
 
 | Module | What it computes | Conventions to check |

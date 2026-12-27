@@ -15,6 +15,14 @@
     "./maxwell": "./js/maxwell.js",
     "./spectrum": "./js/spectrum.js",
     "./nmr": "./js/nmr.js",
+    "./magnetostatics": "./js/magnetostatics.js",
+    "./materials": "./js/materials.js",
+    "./multilayer": "./js/multilayer.js",
+    "./fdtd": "./js/fdtd.js",
+    "./relativity": "./js/relativity.js",
+    "./modes": "./js/modes.js",
+    "./kernels": "./js/kernels.js",
+    "./fields-simd.wasm": "./js/fields-simd.wasm",
     "./labs": "./labs/index.js"
   },
   "scripts": {

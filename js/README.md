@@ -4,6 +4,67 @@ Import the modules directly from this directory in a browser, or use the
 package exports from Node 22 or later inside the repository. No DOM, worker,
 graphics device or sibling checkout is needed.
 
+## Field solvers
+
+| Guide | What you can calculate |
+| --- | --- |
+| [Magnetostatics](docs/magnetostatics.md) | Integrate a straight current segment, assemble a polygonal loop, sample a circular loop and compute mutual inductance between disjoint filaments. |
+| [Materials](docs/materials.md) | Specify passive Drude and Lorentz oscillators once. Evaluate εᵣ, complex poles and the causal impulse response. |
+| [Multilayers](docs/multilayer.md) | Compute oblique TE and TM scattering, transfer matrices, internal fields and absorbed power per layer, including negative-index and evanescent cases. |
+| [Time-domain Maxwell](docs/fdtd.md) | Step a one-dimensional Yee grid with the same dispersive material records, source work, oscillator loss, stored energy and flux through the ends. |
+| [Relativity](docs/relativity.md) | Transform fields and events, find retarded times for uniform motion and evaluate Liénard–Wiechert potentials and fields given the emission event. |
+| [Modes](docs/modes.md) | Evaluate rectangular cavities and guides, solve a one-dimensional dielectric eigenproblem and locate bands of a periodic stack. |
+
+Use SI units and right-handed axes for these six modules. For harmonic
+fields take the real part with exp(+iωt). Material frequencies are angular
+frequencies in rad/s. The multilayer and modal frequency inputs are in Hz.
+See the [optional Rust and Wasm SIMD guide](docs/kernels.md) for packed
+batches, solver hooks, precision checks and measured costs.
+
+### One slab in two domains
+
+Run `node examples/dispersive-slab.mjs` from the repository root.
+[The example](../examples/dispersive-slab.mjs) compares the complex
+electric reflection and transmission of a Lorentz slab at 1 GHz. Its
+thickness is a quarter of a free-space wavelength. The time-domain run
+launches a Gaussian pulse at normal incidence and transforms two probe
+traces at the carrier. A second run through air supplies the reference.
+The example removes the propagation phase between each probe and its
+reference plane. The frequency-domain calculation solves the same problem
+by cascading scattering matrices.
+
+| Nodes per free-space wavelength | Absolute error in r | Absolute error in t |
+| ---: | ---: | ---: |
+| 24 | 0.005758 | 0.006821 |
+| 48 | 0.001418 | 0.001657 |
+| 96 | 0.000354 | 0.000410 |
+| 192 | 0.0000884 | 0.000102 |
+
+These binary64 results used Node 24.22.3 and a Courant number of 0.75.
+In [the regression test](../tests/kernels.test.mjs) each error must fall
+by more than a factor of three on doubling the resolution. The finest
+limits are 0.0001 for r and 0.00012 for t. The largest energy discrepancy
+relative to injected work was 2.74 × 10⁻¹⁵ or less (limit 10⁻¹¹).
+The finite pulse window, Mur boundaries and grid dispersion all affect
+this comparison. Repeat the refinement for a new material or geometry.
+
+### What Lean checks
+
+The six [EMKit proof modules](../lean/EMKitChecks) check exact identities
+used by the algorithms. These include cancellation-resistant segment and
+retarded-time formulae, the sign of oscillator loss, cascade elimination,
+local staggered energy balances and tridiagonal elimination. The companion
+[physics library](https://github.com/TonyXTYan/physlib_Electromagnetism/pull/7)
+proves the underlying continuum and algebraic results. Floating-point
+errors, convergence and agreement between implementations are tested
+separately. From the repository root run
+
+```sh
+cd lean
+lake build
+lake env lean CheckAxioms.lean
+```
+
 ## A six-face check
 
 Run [the complete example](../examples/gauss-box.mjs) with
