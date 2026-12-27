@@ -81,6 +81,29 @@ checks the signed clock, both transverse quadratures and longitudinal
 recovery using expm1. The [NMR model](nmr.md) uses milliseconds and hertz.
 Convert detuning to radians per millisecond before accumulating phase.
 
+## Three-dimensional fields
+
+Follow one row from an exact physical assumption to its implementation
+and a numerical experiment. Each companion link targets the checked
+Lean revision. A proof about an algebraic update leaves the software
+implementation, resolution and rounding to separate tests.
+
+| Assumptions and exact results | EMKit algorithm | Numerical evidence |
+| --- | --- | --- |
+| [Adjoint curl pair, work and positivity](https://github.com/TonyXTYan/physlib_Electromagnetism/blob/2a79b3c0ca24af8a6de03fc6211605b7d412b8c6/docs/PhyslibElectromagnetism/Volume/Yee.md) | [Yee](../lean/EMKitChecks/Volume.lean) | [Cavity, absorbing boundaries and double-negative dispersion](../js/docs/volume.md) |
+| [Affine edge voltage and bilinear face flux](https://github.com/TonyXTYan/physlib_Electromagnetism/blob/2a79b3c0ca24af8a6de03fc6211605b7d412b8c6/docs/PhyslibElectromagnetism/Volume/Geometry.md) | [Geometry](../lean/EMKitChecks/Geometry.lean) | [Analytic shapes, STL and board coefficients](../js/docs/geometry.md) |
+| [Ideal current loop and continuum fill](https://github.com/TonyXTYan/physlib_Electromagnetism/blob/2a79b3c0ca24af8a6de03fc6211605b7d412b8c6/docs/PhyslibElectromagnetism/Volume/UnitCells.md) | [UnitCells](../lean/EMKitChecks/UnitCells.lean) | [Feature counts and wire-area refinement](../js/docs/unitCells.md) |
+| [Travelling power and coherent passivity](https://github.com/TonyXTYan/physlib_Electromagnetism/blob/2a79b3c0ca24af8a6de03fc6211605b7d412b8c6/docs/PhyslibElectromagnetism/Volume/Ports.md) | [Ports](../lean/EMKitChecks/Ports.lean) | [Two-sided dielectric and grating comparisons](../js/docs/ports.md) |
+| [Unit ray and equivalent-current radiation](https://github.com/TonyXTYan/physlib_Electromagnetism/blob/2a79b3c0ca24af8a6de03fc6211605b7d412b8c6/docs/PhyslibElectromagnetism/Volume/NearFar.md) | [NearFar](../lean/EMKitChecks/NearFar.lean) | [Dipole and plane-wave cancellation](../js/docs/nearFar.md) |
+| [Finite linearised trajectory and its transpose](https://github.com/TonyXTYan/physlib_Electromagnetism/blob/2a79b3c0ca24af8a6de03fc6211605b7d412b8c6/docs/PhyslibElectromagnetism/Volume/Adjoint.md) | [Adjoint](../lean/EMKitChecks/Adjoint.lean) | [Centred differences at every design site](../js/docs/inverse.md) |
+
+For example, a passive, symmetric, reciprocal two-port must contract
+both even and odd incident waves. One-sided power balance alone cannot
+establish this. The [split-ring example](worked-examples.md#replace-the-slab-with-metal-patterns)
+also shows why scattering from both faces matters before fitting an index.
+The [batch comparisons](../js/docs/volumeKernels.md) separately exercise
+binary64 and binary32 kernels.
+
 ## Reproduce the checks
 
 Use Lean 4.36.0 and Node 22 or later. The EMKit checks need only the Lean

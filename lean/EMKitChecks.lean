@@ -1,6 +1,12 @@
 import Std
 import EMKitChecks.Benchmarks
 import EMKitChecks.BoxFlux
+import EMKitChecks.Volume
+import EMKitChecks.Geometry
+import EMKitChecks.UnitCells
+import EMKitChecks.Ports
+import EMKitChecks.NearFar
+import EMKitChecks.Adjoint
 import EMKitChecks.Effective
 import EMKitChecks.Tensors
 import EMKitChecks.Sheets

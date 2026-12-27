@@ -4,6 +4,29 @@ Import the modules directly from this directory in a browser, or use the
 package exports from Node 22 or later inside the repository. No DOM, worker,
 graphics device or sibling checkout is needed.
 
+See [models and units](../docs/conventions.md) for the choice of solver
+and [worked examples](../docs/worked-examples.md) for runnable comparisons.
+
+## Three-dimensional fields
+
+Start with a [matched slab](../docs/worked-examples.md#recover-a-negative-index)
+whose index is known. Next compare the two illumination directions of an
+asymmetric ring. Use the following modules individually or together.
+
+| Module | Calculation | Key assumption |
+| --- | --- | --- |
+| [`volume`](docs/volume.md) | Advance all six components with electric and magnetic poles, Bloch phases and absorbing layers. | Cubic SI cells and component-wise material response. |
+| [`geometry`](docs/geometry.md) | Sample solids, STL meshes and PCB layers on staggered locations. | Surface detail must survive voxelisation. |
+| [`unitCells`](docs/unitCells.md) | Generate periodic split rings, wires and fishnets. | Metal edges are perfect conductors. |
+| [`ports`](docs/ports.md) | Calibrate scattering, resolve diffraction and retrieve a slab index. | The inverse requires a symmetric model and the branch choice matters. |
+| [`nearFar`](docs/nearFar.md) | Transform a closed surface to radiated intensity and directivity. | A finite source in a homogeneous lossless exterior. |
+| [`inverse`](docs/inverse.md) | Fit traces with a bounded dielectric and a maximum fill fraction. | Real fields, fixed step, static media and PEC or periodic boundaries. |
+| [`volumeKernels`](docs/volumeKernels.md) | Advance a source-free batch in JS, Rust/Wasm SIMD or WebGPU. | Real nondispersive grids without absorption or phase twists. |
+
+The [verification guide](../docs/physics-checks.md#three-dimensional-fields)
+links each physical assumption to the corresponding exact result and
+implementation check.
+
 ## Metamaterials
 
 Start with the [worked comparisons and SIMD guide](docs/metamaterials.md).

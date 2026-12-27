@@ -36,6 +36,13 @@
     "./modulation": "./js/modulation.js",
     "./symmetric": "./js/symmetric.js",
     "./scattering": "./js/scattering.js",
+    "./volume": "./js/volume.js",
+    "./geometry": "./js/geometry.js",
+    "./unitCells": "./js/unitCells.js",
+    "./ports": "./js/ports.js",
+    "./nearFar": "./js/nearFar.js",
+    "./inverse": "./js/inverse.js",
+    "./volumeKernels": "./js/volumeKernels.js",
     "./kernels": "./js/kernels.js",
     "./fields-simd.wasm": "./js/fields-simd.wasm",
     "./labs": "./labs/index.js"

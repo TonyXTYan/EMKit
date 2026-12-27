@@ -10,8 +10,10 @@ are proposed keys for a future shared catalogue.
 Both labs use JavaScript with binary64 arithmetic. Run `npm test` from the
 repository root. The guides give domains, tolerances and observed errors.
 Test links in the table use exact name fragments for `--test-name-pattern`.
-Formal evidence is empty for all six claims. EMKit has yet to link a
-theorem with matching assumptions to either NMR model.
+The [spin-echo proof and checks](physics-checks.md#spin-echo) cover
+ideal refocusing with static detuning and instantaneous pulses. Chemical
+assignments, the frequency constant and the packet illustrations depend
+on separate data and numerical checks.
 
 | Claim ID | Implementation and scope | Independent evidence |
 | --- | --- | --- |
@@ -19,7 +21,7 @@ theorem with matching assumptions to either NMR model.
 | `emkit/nmr/mixtures` | [`spectrum`](../js/spectrum.js) adds areas weighted by molar parts, assuming equal response and unchanged shifts, widths and couplings. | [Integer counts and weighted sums](spectrum.md#mixture-checks) cover [every pair and proportion](../tests/mixture-spectra.test.mjs). All 11,025 ideal line lists are distinct at each of 200, 400 and 600 MHz. Finite resolution can hide differences. |
 | `emkit/nmr/assignments` | [`samples`](../labs/parts/samples.js) and [`structure`](../labs/parts/structures.js) assign protons to 94 groups in 50 teaching examples. | Check that [every proton is assigned once](../tests/samples.test.mjs) and [each assignment marks the right sites](../tests/structures.test.mjs). The [shift windows](samples.md#checks) test plausibility only. The rounded values lack specimen calibration. |
 | `emkit/spin-echo/larmor` | [`larmorMHz`](../js/nmr.js) scales the free proton frequency with field strength. The lab uses 3 T. | Converting the [free proton frequency](../tests/nmr.test.mjs) back to angular units agrees with [CODATA](nmr.md#numerical-checks) within 0.01 rad s⁻¹ T⁻¹. |
-| `emkit/spin-echo/refocusing` | [`sample`](../js/nmr.js) gives transverse magnitude sin α exp(−2τ/T₂) at 2τ for instantaneous pulses and static Gaussian offsets. The maximum may occur earlier. | Compare the [ensemble against direct frequency quadrature](../tests/nmr.test.mjs) with separate packet rotations. The [36 comparisons](nmr.md#numerical-checks) differ by at most 2.56 × 10⁻¹⁵ of equilibrium magnetisation. |
+| `emkit/spin-echo/refocusing` | [`sample`](../js/nmr.js) gives transverse magnitude sin α exp(−2τ/T₂) at 2τ for instantaneous pulses and static Gaussian offsets. The maximum may occur earlier. | Check [ideal refocusing](physics-checks.md#spin-echo) and compare the [ensemble against direct frequency quadrature](../tests/nmr.test.mjs) with separate packet rotations. The [36 comparisons](nmr.md#numerical-checks) differ by at most 2.56 × 10⁻¹⁵ of equilibrium magnetisation. |
 | `emkit/spin-echo/packets` | [`spins`](../js/nmr.js) samples equal-probability Gaussian bins for illustration. The receiver uses the continuous mean. | Compare [illustrative packets](../tests/nmr.test.mjs) with Python’s `NormalDist.inv_cdf` at the outer quantiles for 1, 2 and 1,024 packets. The [drawing](nmr.md#model-and-conventions) can show accidental alignments. |
 
 ## What the pictures encode
