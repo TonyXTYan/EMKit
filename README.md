@@ -5,8 +5,6 @@ Electromagnetism for teaching and simulation. EMKit combines proton NMR, classic
 [GRKit](https://github.com/TonyXTYan/GRKit). The JavaScript modules run in a browser
 or Node without a build or third-party packages.
 
-[EMKit documentation](https://tonyxtyan.github.io/EMKit/docs/) · [Browse the labs](https://tonyxtyan.github.io/EMKit/)
-
 ## Find your way around
 
 | Goal | Start here |
@@ -17,6 +15,8 @@ or Node without a build or third-party packages.
 | Explore the experiments | [Magnetic resonance](#play-nmr-detective) · [antennas and radar](#design-antennas-and-explore-radar) |
 | Check a result | [Physics proofs](docs/physics-checks.md) · [numerical tests](tests/) · [Lean checks](lean/EMKitChecks.lean) |
 | Build the documentation | [Source layout and local checks](docs/provenance.md#documentation-sources) |
+
+[EMKit documentation](https://tonyxtyan.github.io/EMKit/docs/) · [Browse the labs](https://tonyxtyan.github.io/EMKit/)
 
 ## Play NMR detective
 

@@ -82,7 +82,7 @@ renderer stay in GRKit.
 
 Edit each guide in one place. The [native builder](../labs/tools/docs.mjs)
 orders the public groups, records experiment links and maps source paths
-to routes. Lab and concept chapters live in [the guide directory](conventions.md), the radio
+to routes. Lab and concept chapters live in `docs/`, the radio
 guide in [its README](../labs/radio/README.md) and numerical guides under
 [the field API](../js/README.md). Relative links between these sources
 become local guide links. Solver routes use a `solver-` prefix so that

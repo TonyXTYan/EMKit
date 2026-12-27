@@ -55,7 +55,7 @@ function card(lab) {
   const svg = still(lab.name, { width: 380, height: 195, theme: "dark", seed: 7 });
   return `<a id="${lab.name}-tab" class="card" href="#${lab.name}">
     <div class="picture" aria-hidden="true">${svg}</div>
-    <h3>${safe(lab.title)}</h3><p>${safe(lab.purpose)}</p>
+    <h3 id="${lab.name}">${safe(lab.title)}</h3><p>${safe(lab.purpose)}</p>
     <p class="model">${safe(lab.area)} · ${safe(lab.level)}</p>
   </a>`;
 }

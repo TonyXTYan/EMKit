@@ -68,3 +68,17 @@ test("The source index covers each native and solver guide once with its own anc
   assert.match(read("docs/solver-inverse.html"), /<math /);
   assert.match(read("docs/worked-examples.html"), /href="solver-ports.html"/);
 });
+
+test("Hash destinations and board links resolve in static site checks", () => {
+  for (const path of ["", "lab/nmr/", "lab/spin-echo/"]) {
+    const html = read(path + "index.html");
+    for (const name of ["nmr", "spin-echo"]) {
+      assert.ok(html.includes('href="#' + name + '"'));
+      assert.equal(html.split('id="' + name + '"').length, 2);
+    }
+  }
+  for (const id of ["antenna", "radar", "solid", "shape"]) {
+    assert.ok(read("radio/board/index.html").includes('href="../../lab/' + id + '/"'));
+    assert.ok(existsSync("dist/lab/" + id + "/index.html"));
+  }
+});
