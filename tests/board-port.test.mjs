@@ -111,3 +111,27 @@ if(process.env.EMKIT_PORT_STUDY==='1'&&fast)test('Port sensitivity to the record
     t.diagnostic(JSON.stringify({id,steps,r,x,s11,fluxRatio:p.fluxRatio,warning:p.warning}))
   }
 })
+
+test('Port power balance and independent impedance magnitude over passive loads', t => {
+  let samples = 0, worst = 0, where
+  for (const r of [0, .001, 1, 25, 50, 75, 100, 1e3, 1e6])
+  for (const x of [-1e6, -1e3, -50, -1, 0, 1, 50, 1e3, 1e6])
+  for (const z of [1, 25, 50, 75, 1e3])
+  for (const loss of [0, 1, 50, 1000]) {
+    // A real 1 A input makes the bare voltage numerically equal to Z_gap.
+    const p = portPoint(2, r, x, 1, 0, z, loss)
+    assert.ok(p.valid && p.match >= 0 && p.match <= 1)
+    const mag = Math.hypot(r + loss - z, x) / Math.hypot(r + loss + z, x)
+    const error = Math.max(Math.abs(p.gammaRe**2 + p.gammaIm**2 + p.match - 1),
+      Math.abs(p.match - (1 - mag**2)))
+    assert.ok(error < 2e-14, JSON.stringify({r, x, z, loss, error}))
+    if (error > worst) { worst = error; where = {r, x, z, loss} }
+    if (r + loss === z && x === 0) assert.equal(p.match, 1)
+    if (r + loss === 0) {
+      assert.equal(p.match, 0)
+      assert.equal(p.efficiency, null)
+    }
+    samples++
+  }
+  t.diagnostic(JSON.stringify({samples, worst, where}))
+})
