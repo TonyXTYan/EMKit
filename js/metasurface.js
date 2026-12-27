@@ -5,14 +5,21 @@ import {abs2, add, cis, div, fft, mul, scale, sinc, sub} from './waves.js'
 const tau = 2*Math.PI, rad = tau/360
 export const tiles = 32, designWave = 299.792458/10
 
-export function quantise(degrees, levels) {
-  const phase = levels ? Math.round(degrees*levels/360)*360/levels : degrees
+export function quantise(degrees, levels=0) {
+  if (!Number.isFinite(degrees) || !Number.isSafeInteger(levels) || levels<0) {
+    throw new RangeError('Use a finite phase and a non-negative integer number of levels')
+  }
+  const phase = levels ? Math.round((degrees%360)*levels/360)*360/levels : degrees
   return (phase%360+360)%360
 }
 
 // Freeze the mask at the design frequency when sweeping. Focus coordinates
 // use millimetres. A positive phase cancels outward propagation delay.
 export function design(kind, pitch, angle=0, x=0, z=120, levels=0) {
+  if (![pitch,angle,x,z].every(Number.isFinite) || pitch<=0 || Math.abs(angle)>=90 ||
+      (kind==='steer' && Math.abs(x)>90) || (['lens','split'].includes(kind) && z<=0)) {
+    throw new RangeError('Invalid sheet pitch, angle or focus')
+  }
   const s = Math.sin(angle*rad)
   return Array.from({length:tiles}, (_, j) => {
     const u = (j+.5-tiles/2)*pitch
