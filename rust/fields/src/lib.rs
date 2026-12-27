@@ -12,6 +12,8 @@ mod modal;
 mod optics;
 mod pair;
 mod spectra;
+mod volume;
+pub use volume::yee_volume;
 #[cfg(target_arch = "wasm32")]
 mod web;
 

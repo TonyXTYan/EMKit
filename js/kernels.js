@@ -207,6 +207,14 @@ export function createKernels(bytes) {
     yeePEC(e,h,epsilon,courant,steps) {
       evolution(7,e,h,[epsilon],courant,steps);
     },
+    /** Real component-major 3D fields. Signed coefficients include the time step. */
+    yeeVolume(shape,e,h,ce,ch,steps) {
+      disjoint([e,h,ce,ch]);
+      if (![h,ce,ch].every(a => a.length===e.length) ||
+          !Number.isSafeInteger(steps) || steps<1 || steps>0xffffffff ||
+          !xyz(shape).every(n=>Number.isSafeInteger(n) && n>0)) throw new RangeError(messages[1]);
+      exchange(19,e.length,steps,[e,h,ce,ch,shape],null,2);
+    },
     /** [block][sample][S11,S12,S21,S22], complex entries as real/imaginary pairs. */
     cascade(blocks, count=1) {
       return exchange(4,count,0,[buffer(blocks,8)],8*count);

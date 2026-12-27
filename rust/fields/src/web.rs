@@ -198,6 +198,17 @@ fn dispatch(data: &mut [f64], kind: u32, n: usize, param: f64) -> Result {
                 out,
             )
         }
+        19 if n > 0 && data.len() == 4 * n + 3 => {
+            let (e, rest) = data.split_at_mut(n);
+            let (h, rest) = rest.split_at_mut(n);
+            let (ce, rest) = rest.split_at(n);
+            let (ch, dims) = rest.split_at(n);
+            let shape = [dims[0] as usize, dims[1] as usize, dims[2] as usize];
+            if shape.map(|v| v as f64) != dims || param as usize as f64 != param {
+                return Err(Error::Shape);
+            }
+            super::yee_volume(shape, e, h, ce, ch, param as usize)
+        }
         _ => Err(Error::Shape),
     }
 }

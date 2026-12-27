@@ -19,6 +19,7 @@ jobs:
           node-version: 22
       - run: npm test
       - run: npm run example
+      - run: node examples/volume.mjs && node examples/inverse.mjs
 
   radio:
     name: Radio references and field SIMD binaries
@@ -51,7 +52,7 @@ jobs:
           cargo test --locked --manifest-path rust/fields/Cargo.toml
           cargo test --locked --manifest-path rust/fields/Cargo.toml --features portable
           node rust/fields/build.mjs --check
-          node --test tests/kernels.test.mjs tests/nonlinear-kernels.test.mjs tests/metamaterial-kernels.test.mjs tests/rcwa.test.mjs
+          node --test tests/kernels.test.mjs tests/nonlinear-kernels.test.mjs tests/metamaterial-kernels.test.mjs tests/rcwa.test.mjs tests/volume-kernels.test.mjs
 
   proofs:
     name: Lean physics checks
