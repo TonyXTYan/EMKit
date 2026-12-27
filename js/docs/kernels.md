@@ -33,12 +33,15 @@ Each instance owns its scratch memory. The maximum combined exchange size
 is 64 MiB including inputs and outputs. The wrapper copies out each result
 so it survives subsequent calls and memory growth.
 
-## Layout and units
+The [nonlinear models](nonlinear.md) use the same loader. Their optical
+carrier, in-place arrays and coupled time steps are described separately.
+
+## Linear field kernels
 
 Use flat arrays or `Float64Array` for numeric buffers. Complex entries take
 two consecutive slots, real followed by imaginary, with exp(+iωt).
-Coordinates are right-handed. All methods return a fresh `Float64Array`
-except the two in-place time updates.
+Coordinates are right-handed. The methods below return a fresh
+`Float64Array` except for the two in-place time updates.
 
 | Method | Inputs and outputs |
 | --- | --- |
