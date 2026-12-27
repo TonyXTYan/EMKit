@@ -82,17 +82,22 @@ cannot guarantee resolution of very small gaps, extreme boosts or cancellation.
 
 ## Reproduce and compare
 
-With Rust 1.85.1, its `wasm32-unknown-unknown` target and Node 22+, run
+Follow the [Rust setup and checks](../../docs/wasm.md#rebuild-and-check)
+to reproduce both shipped modules. To check only the field kernels,
+use Rust 1.85.1 with its `wasm32-unknown-unknown` target and Node 22+
+from the repository root.
 
 ```sh
-cargo test --locked --manifest-path rust/fields/Cargo.toml
-cargo test --locked --manifest-path rust/fields/Cargo.toml --features portable
+cargo test --offline --locked --manifest-path rust/fields/Cargo.toml
+cargo test --offline --locked --manifest-path rust/fields/Cargo.toml --features portable
 node rust/fields/build.mjs --check
-node --test tests/kernels.test.mjs
-node rust/fields/bench.mjs
+node --test tests/*kernels.test.mjs tests/rcwa.test.mjs
 ```
 
-Omit `--check` to rebuild the shipped module. The [native tests](../../rust/fields/tests/physics.rs)
+The `portable` feature exercises the scalar fallback on SIMD-capable hosts.
+The build check compares the SIMD128 release with
+[`fields-simd.wasm`](../fields-simd.wasm). Omit `--check` only to replace
+that binary. The [native linear tests](../../rust/fields/tests/physics.rs)
 include a square current loop, a transverse boost, the Drude response, a
 discrete standing wave, a matched phase delay, a quarter-wave gap and the
 Dirichlet spectrum. The [integration tests](../../tests/kernels.test.mjs)
@@ -102,6 +107,7 @@ Maximum observed off-axis difference was 4.24 × 10⁻²² T against JS
 exactly on this run (limit 2 × 10⁻¹²). The 501-step vacuum cavity differed
 from its discrete sine solution by at most 4.89 × 10⁻¹⁵ V/m (limit 10⁻¹² V/m).
 
+Run `node rust/fields/bench.mjs` to time the linear kernels.
 One Linux x86-64 run of [the benchmark](../../rust/fields/bench.mjs) with
 Node 24.22.3 gave these median times in microseconds over 15 warmed timing
 windows. They include validation, allocation, dispatch and copying. Inputs

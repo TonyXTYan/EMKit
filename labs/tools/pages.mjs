@@ -3,14 +3,20 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
+import { parseArgs } from "node:util";
 import { asked, sheet } from "./look.mjs";
 import { radioCards, writeRadio } from "./radio.mjs";
 import { bundle } from "./bundle.mjs";
 import { demos, manifest, still } from "../index.js";
 
 const labs = fileURLToPath(new URL("..", import.meta.url));
-const out = resolve(process.argv[2] ?? join(labs, "../dist"));
-const withDocs = process.argv.includes("--docs");
+const { values, positionals } = parseArgs({
+  options: { docs: { type: "boolean", default: false } },
+  allowPositionals: true,
+});
+if (positionals.length > 1) throw new Error("Usage: node labs/tools/pages.mjs [OUT] [--docs]");
+const out = resolve(positionals[0] ?? join(labs, "../dist"));
+const withDocs = values.docs;
 const file = name => readFileSync(join(labs, name), "utf8");
 const catalogue = manifest(demos);
 const css = sheet(join(labs, "style.css")) + file("nmr.css") + file("detective.css") + file("workbench.css");

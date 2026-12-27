@@ -91,8 +91,7 @@ a calculation and a lab can have different chapters.
 Run from the repository root with Node 22 or later and Pandoc 3.
 
 ```sh
-npm run pages
-node --test tests/pages-docs.mjs
+npm run check:pages
 ```
 
 The build writes the navigation and `dist/docs/sources.json` from the
@@ -113,7 +112,7 @@ MathML, on-demand experiments and Pages deployment.
 ## Reproduction
 
 `npm test` uses local fixtures and independent calculations. `npm run example` checks
-the connection between all three modules. For the optional comparisons, pass a QMKit
+the connection between polarisation, crystals and Maxwell stress. For the optional comparisons, pass a QMKit
 repository containing the pinned commit and a clean GRKit checkout at its pinned
 commit with the SRKit submodule initialised.
 

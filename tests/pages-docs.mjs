@@ -52,6 +52,9 @@ test("The source index covers each native and solver guide once with its own anc
   }
   assert.deepEqual(guides.map(g => g.source).sort(), expected.sort());
   assert.equal(new Set(guides.map(g => g.route)).size, guides.length);
+  const actual = readdirSync("dist/docs").filter(name => name.endsWith(".html"));
+  assert.deepEqual(actual.sort(), ["index.html", ...guides.map(g => g.route)].sort(),
+    "Unexpected guide files in dist/docs. Check for stale output after moving a page.");
   const index = read("docs/index.html");
   for (const {source,route,title,group,sha256,headings,lab} of guides) {
     const page = read("docs/" + route);
