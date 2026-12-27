@@ -2,9 +2,8 @@
 // including validation, result allocation and Wasm copies. They do not
 // isolate SIMD instructions. Use the same inputs across all timed calls.
 // Geometry, matrix construction and module loading are outside the timer.
-import assert from "node:assert/strict";
+import {compare} from "./timing.mjs";
 import { readFileSync } from "node:fs";
-import { performance } from "node:perf_hooks";
 import { createKernels } from "../../js/kernels.js";
 import { circularLoop, loopField } from "../../js/magnetostatics.js";
 import { boostFields, c } from "../../js/relativity.js";
@@ -16,51 +15,6 @@ import { cascade } from "../../js/multilayer.js";
 const wasm = createKernels(readFileSync(new URL("../../js/fields-simd.wasm",import.meta.url)));
 const list = (n, f) => Array.from({length:n}, (_,i) => f(i));
 const vec = (n, f) => Float64Array.from({length:n}, (_,i) => f(i));
-const runs = 15;
-let checksum = 0;
-console.log(`Node ${process.version} ${process.platform}/${process.arch}, median of ${runs} windows in µs per batch`);
-console.log("Task | JS | Wasm SIMD | JS/Wasm | worst absolute difference");
-
-function windowMs(fn, count) {
-  const begin = performance.now();
-  for (let i=0; i<count; i++) {
-    const values = fn();
-    checksum += values[i % values.length];
-  }
-  return performance.now() - begin;
-}
-
-// Each timing window covers several calls for the faster operations.
-// Alternate the order so neither implementation consistently goes first.
-function warmup(fn) {
-  let count = 1;
-  while (windowMs(fn,count) < 6 && count < 4096) count *= 2;
-  windowMs(fn,count);
-  return count;
-}
-
-function compare(name, js, simd, tolerance) {
-  const a = js(), b = simd();
-  assert.equal(a.length,b.length,name);
-  let worst = 0;
-  for (let i=0; i<a.length; i++) {
-    const difference = Math.abs(a[i]-b[i]);
-    const allowed = typeof tolerance === "function" ? tolerance(i) : tolerance;
-    assert.ok(difference <= allowed, `${name} [${i}] ${a[i]} vs ${b[i]}`);
-    worst = Math.max(worst,difference);
-  }
-  const counts = [warmup(js),warmup(simd)];
-  const samples = [[],[]];
-  for (let i=0; i<runs; i++) {
-    for (const j of (i%2 ? [0,1] : [1,0])) {
-      samples[j].push(1000*windowMs(j ? simd : js, counts[j])/counts[j]);
-    }
-  }
-  const [native, accelerated] = samples.map(ts => ts.sort((x,y) => x-y)[runs>>1]);
-  console.log([name,native.toFixed(2),accelerated.toFixed(2),
-    (native/accelerated).toFixed(2),worst.toExponential(3)].join(" | "));
-}
-
 const omega = 2*Math.PI*1e10;
 const material = {epsilonInf:2.5, oscillators:list(3,j => ({
   omega0:j*omega, gamma:(.1+.07*j)*omega, strength:(1+j)*omega**2
@@ -142,5 +96,4 @@ current.fill(0);
 compare("PEC · 64 steps × 4097 nodes",() => step((e,h,j,r,s) => {
   for (let i=0; i<64; i++) yee(e,h,j,r,s);
 }),() => step((e,h,j,r,s) => wasm.yeePEC(e,h,r,s,64)),1e-13);
-assert.ok(Number.isFinite(checksum));
 console.log("All samples passed. Timings include dispatch and copying, and vary with system load.");

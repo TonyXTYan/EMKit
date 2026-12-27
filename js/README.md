@@ -4,6 +4,22 @@ Import the modules directly from this directory in a browser, or use the
 package exports from Node 22 or later inside the repository. No DOM, worker,
 graphics device or sibling checkout is needed.
 
+## Nonlinear models
+
+| Guide and module | What you can calculate |
+| --- | --- |
+| [Three-wave mixing](docs/threeWave.md) · `threeWave` | Generate sum and difference frequencies, deplete a pump, reverse the coupling in a poled crystal and find the oscillation threshold of a singly resonant cavity. |
+| [Kerr phase and mixing](docs/kerr.md) · `kerr` | Apply self- and cross-phase modulation. Follow a selected four-wave interaction with one or two pumps. |
+| [Fibre propagation](docs/nlse.md) · `nlse` | Resolve solitons, modulation instability and broadband pulse propagation with dispersion, loss, delayed Raman response and self-steepening. |
+| [Nonlinear Maxwell](docs/nonlinearMaxwell.md) · `nonlinearMaxwell` | Resolve the real carrier and its harmonics on a 1D staggered grid in instantaneous cubic and saturating dielectrics. |
+| [Driven Kerr ring](docs/resonator.md) · `resonator` | Find homogeneous branches and their stability, then seed sidebands and evolve a transient frequency comb. |
+| [Magnetic hysteresis](docs/hysteresis.md) · `hysteresis` | Sweep a population of magnetic relays, retain minor-loop history and measure loss and harmonics. |
+
+The travelling optical envelopes use exp(i(kz−ωt)) and power in W.
+The ring uses normalised units. The Maxwell and magnetic solvers use SI
+fields. See the [cross-model checks and optional SIMD kernels](docs/nonlinear.md)
+for phase conventions, numerical tolerances and examples.
+
 ## Field solvers
 
 | Guide | What you can calculate |

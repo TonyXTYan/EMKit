@@ -168,6 +168,14 @@ impl Pair {
     pub fn splat(x: f64) -> Self {
         Self::new(x, x)
     }
+    #[inline]
+    pub fn load(a: &[f64], i: usize) -> Self {
+        Self::new(a[i], a[i + 1])
+    }
+    #[inline]
+    pub fn store(self, a: &mut [f64], i: usize) {
+        a[i..i + 2].copy_from_slice(&self.lanes());
+    }
     pub fn sq(self) -> Self {
         self * self
     }

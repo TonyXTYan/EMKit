@@ -21,6 +21,12 @@
     "./fdtd": "./js/fdtd.js",
     "./relativity": "./js/relativity.js",
     "./modes": "./js/modes.js",
+    "./threeWave": "./js/threeWave.js",
+    "./kerr": "./js/kerr.js",
+    "./nlse": "./js/nlse.js",
+    "./nonlinearMaxwell": "./js/nonlinearMaxwell.js",
+    "./resonator": "./js/resonator.js",
+    "./hysteresis": "./js/hysteresis.js",
     "./kernels": "./js/kernels.js",
     "./fields-simd.wasm": "./js/fields-simd.wasm",
     "./labs": "./labs/index.js"

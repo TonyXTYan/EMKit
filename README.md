@@ -93,6 +93,13 @@ loops, passive dispersion, multilayers, one-dimensional Maxwell evolution,
 relativistic fields and eigenmodes. The [Rust and Wasm SIMD guide](js/docs/kernels.md)
 explains how to accelerate batches and reproduce the numerical comparisons.
 
+Run `node examples/nonlinear.mjs` to compare frequency doubling, four-wave
+mixing and third-harmonic generation across independent models. The
+[nonlinear guides](js/README.md#nonlinear-models) also cover optical
+parametric oscillation, pulse broadening, Kerr combs, saturating media
+and magnetic hysteresis. Each solver runs in JavaScript with optional
+[Rust and Wasm SIMD acceleration](js/docs/nonlinear.md).
+
 ## Choose a calculation
 
 | Module | What it computes | Conventions to check |

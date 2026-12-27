@@ -1,6 +1,13 @@
 import Std
 import EMKitChecks.Benchmarks
 import EMKitChecks.BoxFlux
+import EMKitChecks.Hysteresis
+import EMKitChecks.Kerr
+import EMKitChecks.NLSE
+import EMKitChecks.NonlinearMaxwell
+import EMKitChecks.Resonator
+import EMKitChecks.SpectralStep
+import EMKitChecks.ThreeWave
 import EMKitChecks.FDTD
 import EMKitChecks.Magnetostatics
 import EMKitChecks.Materials

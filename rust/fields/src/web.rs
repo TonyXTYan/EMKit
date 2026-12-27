@@ -1,10 +1,60 @@
 //! One reusable exchange buffer per instance. JS copies inputs into it,
 //! calls run(), then copies out the result before any subsequent reserve.
 //! We never construct a slice from a caller-supplied pointer.
-use super::{Error, Result};
+use super::{Error, OpticalPlan, PulseResponse, Result, SpectralStep};
 use std::cell::RefCell;
 
 thread_local! {static BUFFER:RefCell<Vec<f64>>=const{RefCell::new(Vec::new())};}
+
+// Cache the most recently used radix-2 plan. Plan construction can grow
+// Wasm memory inside run, so the JS bridge must reacquire its view.
+thread_local! {static PLAN:RefCell<Option<OpticalPlan>>=const{RefCell::new(None)};}
+
+fn split_step(data: &mut [f64], n: usize, half_phase: f64) -> Result {
+    // re, im, transfer re, transfer im, [drive re, drive im, steps]
+    // Optional response buffers follow in this order: the pair for
+    // delayed intensity convolution, then one optical shock multiplier.
+    if n == 0 || n > data.len() || data.len() < 4 * n + 3 {
+        return Err(Error::Shape);
+    }
+    let (re, rest) = data.split_at_mut(n);
+    let (im, rest) = rest.split_at_mut(n);
+    let (hr, rest) = rest.split_at(n);
+    let (hi, end) = rest.split_at(n);
+    let response = &end[3..];
+    let (raman, shock) = if response.len() >= 2 * n {
+        (Some(response[..2 * n].split_at(n)), &response[2 * n..])
+    } else {
+        (None, response)
+    };
+    let shock_factors = if shock.is_empty() { None } else { Some(shock) };
+    let steps = end[2] as usize;
+    if steps as f64 != end[2] {
+        return Err(Error::Domain);
+    }
+    let op = SpectralStep {
+        transfer_re: hr,
+        transfer_im: hi,
+        drive: [end[0], end[1]],
+        half_phase,
+    };
+    PLAN.with_borrow_mut(|slot| {
+        if slot.as_ref().map(OpticalPlan::samples) != Some(n) {
+            *slot = None;
+            *slot = Some(OpticalPlan::new(n)?);
+        }
+        slot.as_ref().ok_or(Error::Shape)?.advance_with_response(
+            re,
+            im,
+            op,
+            steps,
+            PulseResponse {
+                raman,
+                shock_factors,
+            },
+        )
+    })
+}
 
 #[no_mangle]
 pub extern "C" fn reserve(len: usize) -> *mut f64 {
@@ -75,6 +125,38 @@ fn dispatch(data: &mut [f64], kind: u32, n: usize, param: f64) -> Result {
             let (matrix, shifts) = tail(input, n)?;
             let (diag, off) = matrix.split_at(matrix.len().div_ceil(2));
             super::sturm(diag, off, shifts, out)
+        }
+        // Optical phase, affine split step, χ² and χ³ exchange.
+        8 if data.len() == 2 * n + 1 => {
+            let (re, rest) = data.split_at_mut(n);
+            let (im, tail) = rest.split_at_mut(n);
+            super::kerr_phase(re, im, param, tail[0])
+        }
+        9 => split_step(data, n, param),
+        10 if data.len() == 6 * n + 2 => {
+            let (state, t) = data.split_at_mut(6 * n);
+            super::mix3(state, param, [t[0], t[1]])
+        }
+        11 if data.len() == 8 * n + 6 => {
+            let (state, t) = data.split_at_mut(8 * n);
+            super::mix4(state, [t[0], t[1], t[2], t[3]], [t[4], t[5]])
+        }
+        12 if data.len() == 5 * n => {
+            let (input, out) = data.split_at_mut(4 * n);
+            let (d, eps) = input.split_at(n);
+            let (eps, chi3) = eps.split_at(n);
+            let (chi3, beta) = chi3.split_at(n);
+            super::invert_d(d, eps, chi3, beta, out)
+        }
+        // n relays, m successive field samples and 2m returned observations.
+        13 if data.len() >= 4 * n && (data.len() - 4 * n) % 3 == 0 => {
+            let m = (data.len() - 4 * n) / 3;
+            let (state, rest) = data.split_at_mut(n);
+            let (rest, out) = rest.split_at_mut(3 * n + m);
+            let (down, rest) = rest.split_at(n);
+            let (up, rest) = rest.split_at(n);
+            let (weights, fields) = rest.split_at(n);
+            super::relay_sweep(down, up, weights, state, fields, out)
         }
         _ => Err(Error::Shape),
     }
