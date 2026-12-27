@@ -4,3 +4,7 @@ export * as crystals from "./crystals.js";
 export * as maxwell from "./maxwell.js";
 export * as spectrum from "./spectrum.js";
 export * as nmr from "./nmr.js";
+export * as waves from "./waves.js";
+export * as slab from "./slab.js";
+export * as metasurface from "./metasurface.js";
+export * as poling from "./poling.js";

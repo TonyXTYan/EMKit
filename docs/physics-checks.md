@@ -8,7 +8,8 @@ The [companion library][physics] proves results over mathematical fields.
 [EMKit's Lean checks](../lean/EMKitChecks.lean) model particular formulas
 using exact arithmetic. The tests below exercise floating-point code. Lean
 does not execute the JavaScript, Rust or GPU kernels, or bound their errors.
-The interface and orbit cases are reference calculations for future labs.
+The [wave experiments](waves.md) apply these checks to the flat lens,
+programmable reflector and poled crystal.
 
 ## PCB port and energy
 

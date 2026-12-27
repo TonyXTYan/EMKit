@@ -7,6 +7,18 @@ or Node without a build or third-party packages.
 
 [EMKit documentation](https://tonyxtyan.github.io/EMKit/docs/) · [Browse the labs](https://tonyxtyan.github.io/EMKit/)
 
+## Explore complex waves
+
+Run `npm run labs`, serve `dist/` over HTTP and open one of the paths below.
+The [shared engine and verification guide](docs/waves.md) explains how to
+check the numerical models against exact solutions and Lean proofs.
+
+| Experiment | Lab path | Try this |
+| --- | --- | --- |
+| [Negative-index slab](docs/slab.md) | `lab/slab/` | Move a source through the focal range of a flat lens. Compare how loss changes transmitted power and resolution. |
+| [Programmable metasurface](docs/metasurface.md) | `lab/metasurface/` | Paint tile phases, drag a focus and switch from a phase mask to a coupled impedance boundary. |
+| [Nonlinear crystal](docs/poling.md) | `lab/poling/` | Reverse domains in a poled crystal and track both colours as they exchange energy and separate in time. |
+
 ## Play NMR detective
 
 [Play NMR detective](https://tonyxtyan.github.io/EMKit/) · [Try a hidden ratio](https://tonyxtyan.github.io/EMKit/lab/nmr/?mode=ratio&seed=5) · [Explore spin echo](https://tonyxtyan.github.io/EMKit/lab/spin-echo/)
