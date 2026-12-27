@@ -167,7 +167,8 @@ test("Invalid inputs, overflow and failed midpoint steps do not commit partial w
   const copy=rows.slice();
   assert.throws(()=>fast.mix3(rows,.5,2,0),/converge/);
   assert.deepEqual(rows,copy);
-  assert.throws(()=>fast.mix4(rows,vec(4,()=>1),0,1));
+  assert.throws(()=>fast.mix3(a,.5,0,1),/Invalid batch or matrix dimensions/);
+  assert.throws(()=>fast.mix4(rows,vec(4,()=>1),0,1),/Invalid batch or matrix dimensions/);
   const signs=vec(3,()=>-1);
   assert.throws(()=>fast.relaySweep(vec(3),a,vec(3,()=>1),signs,Float64Array.of(4,NaN)));
   assert.deepEqual([...signs],[-1,-1,-1]);

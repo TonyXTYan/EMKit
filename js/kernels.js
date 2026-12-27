@@ -139,7 +139,8 @@ export function createKernels(bytes) {
   // Output is a length for an owned result, a destination view, or null
   // for in-place updates. The first writes parts are explicitly writable.
   function exchange(id, n, param, parts, output, writes=0) {
-    if (!Number.isSafeInteger(n) || n < 0 || n > 0xffffffff || !Number.isFinite(param)) throw new RangeError(messages[2]);
+    if (!Number.isSafeInteger(n) || n < 0 || n > 0xffffffff) throw new RangeError(messages[1]);
+    if (!Number.isFinite(param)) throw new RangeError(messages[2]);
     const length = parts.reduce((size, part) => size + part.length, output instanceof Float64Array ? output.length : output ?? 0);
     if (length > limit) throw new RangeError("Batch exceeds the 64 MiB exchange buffer");
     const pointer = reserve(length);
