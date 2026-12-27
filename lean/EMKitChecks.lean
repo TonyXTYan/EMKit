@@ -1,5 +1,6 @@
 import Std
 import EMKitChecks.Benchmarks
+import EMKitChecks.BoxFlux
 import EMKitChecks.Echo
 import EMKitChecks.FarField
 import EMKitChecks.Grid

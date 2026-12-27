@@ -80,6 +80,12 @@ const point = maxwell.kerrNewman({ mass: 1, spin: 0, charge: 0.5, r: 5, theta: M
 console.log(point.field[1][0]); // F_rt = 0.02
 ```
 
+Run `node examples/gauss-box.mjs` to compare the six outward face fluxes
+of a box with the enclosed charge. The [field and wave API](js/README.md)
+also covers complex Fourier propagation, planar slabs, reflectors and
+second-harmonic pulse propagation. All calculations run independently
+of the lab interface.
+
 ## Choose a calculation
 
 | Module | What it computes | Conventions to check |

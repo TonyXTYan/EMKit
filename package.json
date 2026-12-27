@@ -11,6 +11,7 @@
     "./metasurface": "./js/metasurface.js",
     "./poling": "./js/poling.js",
     "./crystals": "./js/crystals.js",
+    "./flux": "./js/flux.js",
     "./maxwell": "./js/maxwell.js",
     "./spectrum": "./js/spectrum.js",
     "./nmr": "./js/nmr.js",
