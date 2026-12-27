@@ -25,9 +25,9 @@ Omitting `--check` regenerates the copies and their manifest.
 ## Shared page integration
 
 The [V23 checkpoint](https://github.com/TonyXTYan/TonyXTYan.github.io/commit/ff3bccd72e7ffce567e19ac1de516c7258a7923f)
-records a prototype. Its shared runtime, consumer pins and final declaration
-schema are still pending. EMKit keeps the QMKit revision above. No build step
-fetches code from the prototype.
+records the lab prototype used for this integration. EMKit keeps the QMKit
+revision above and [pins the radio assets](../labs/radio/labs-shared.lock)
+separately. No build step fetches code from the prototype.
 
 - [`manifest(demos)`](../labs/integration.js) combines native parameters with
   EMKit’s explicit roles, placement, units, physics levels, related routes and
@@ -78,10 +78,41 @@ uses GRKit dual numbers to obtain the field and computes curvature from the geom
 The test compares 8πT with that independent Ricci tensor. The spacetime integrator and
 renderer stay in GRKit.
 
+## Documentation sources
+
+Edit each guide in one place. The [native builder](../labs/tools/docs.mjs)
+orders the public groups, records experiment links and maps source paths
+to routes. Lab and concept chapters live in `docs/`, the radio
+guide in [its README](../labs/radio/README.md) and numerical guides under
+[the field API](../js/README.md). Relative links between these sources
+become local guide links. Solver routes use a `solver-` prefix so that
+a calculation and a lab can have different chapters.
+
+Run from the repository root with Node 22 or later and Pandoc 3.
+
+```sh
+npm run check:pages
+```
+
+The build writes the navigation and `dist/docs/sources.json` from the
+same groups. The index records each article's source, route, heading
+anchors, SHA-256 of the exact Markdown bytes and optional lab link.
+GitHub Actions supplies the commit SHA for the source links. Local builds
+without that information report a null revision and link to the default
+branch. A digest identifies content. It conveys no physical verification.
+
+Preserve old filenames and anchors when revising a guide. Use LaTeX
+math delimiters for new equations and fenced code for runnable examples.
+Keep mathematical hypotheses alongside claims and link to the exact Lean
+revision when referencing a companion result. The [shared documentation
+contract](https://github.com/TonyXTYan/TonyXTYan.github.io/blob/35975385c1c12a4c01c2fc4638b1da0c60c6327b/DOCUMENTATION.md)
+describes the cross-kit reading structure. EMKit retains its own builder,
+MathML, on-demand experiments and Pages deployment.
+
 ## Reproduction
 
 `npm test` uses local fixtures and independent calculations. `npm run example` checks
-the connection between all three modules. For the optional comparisons, pass a QMKit
+the connection between polarisation, crystals and Maxwell stress. For the optional comparisons, pass a QMKit
 repository containing the pinned commit and a clean GRKit checkout at its pinned
 commit with the SRKit submodule initialised.
 

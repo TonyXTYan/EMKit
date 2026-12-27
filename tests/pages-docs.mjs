@@ -1,6 +1,7 @@
 // Run against the complete Pages build. The portable lab test suite can
 // still run without Pandoc or a dist directory.
 import test from "node:test";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 
@@ -44,5 +45,49 @@ test("Every local documentation link, fragment and embed resolves under a projec
         assert.ok(read(target).includes('id="' + decodeURIComponent(url.hash.slice(1)) + '"'), context);
       }
     }
+  }
+});
+
+test("The source index covers each native and solver guide once with its own anchors and hash", () => {
+  const {repo, revision, guides} = JSON.parse(read("docs/sources.json"));
+  assert.equal(repo, "https://github.com/TonyXTYan/EMKit");
+  assert.equal(revision, /^[0-9a-f]{40}$/.test(process.env.GITHUB_SHA ?? "") ? process.env.GITHUB_SHA : null);
+  const expected = ["js/README.md", "labs/radio/README.md"];
+  for (const folder of ["docs", "js/docs"]) {
+    for (const file of readdirSync(folder)) if (file.endsWith(".md")) expected.push(folder + "/" + file);
+  }
+  assert.deepEqual(guides.map(g => g.source).sort(), expected.sort());
+  assert.equal(new Set(guides.map(g => g.route)).size, guides.length);
+  const actual = readdirSync("dist/docs").filter(name => name.endsWith(".html"));
+  assert.deepEqual(actual.sort(), ["index.html", ...guides.map(g => g.route)].sort(),
+    "Unexpected guide files in dist/docs. Check for stale output after moving a page.");
+  const index = read("docs/index.html");
+  for (const {source,route,title,group,sha256,headings,lab} of guides) {
+    const page = read("docs/" + route);
+    assert.equal(sha256, createHash("sha256").update(readFileSync(source)).digest("hex"), source);
+    assert.ok(index.includes('href="' + route + '">' + title + '</a>') && index.includes(group), source);
+    assert.ok(page.includes('href="' + repo + '/blob/' + (revision ?? "main") + "/" + source + '"'), source);
+    assert.ok(page.includes('href="sources.json"'), source);
+    assert.ok(headings.length && headings[0].level === 1, source);
+    assert.equal(new Set(headings.map(h => h.anchor)).size, headings.length, source);
+    for (const {level,anchor} of headings)
+      assert.ok(page.includes('<h' + level + ' id="' + anchor + '"'), source + "#" + anchor);
+    if (lab) assert.ok(page.includes('href="' + lab.replaceAll("&", "&amp;") + '"'), source);
+  }
+  assert.match(read("docs/solver-inverse.html"), /<math /);
+  assert.match(read("docs/worked-examples.html"), /href="solver-ports.html"/);
+});
+
+test("Hash destinations and board links resolve in static site checks", () => {
+  for (const path of ["", "lab/nmr/", "lab/spin-echo/"]) {
+    const html = read(path + "index.html");
+    for (const name of ["nmr", "spin-echo"]) {
+      assert.ok(html.includes('href="#' + name + '"'));
+      assert.equal(html.split('id="' + name + '"').length, 2);
+    }
+  }
+  for (const id of ["antenna", "radar", "solid", "shape"]) {
+    assert.ok(read("radio/board/index.html").includes('href="../../lab/' + id + '/"'));
+    assert.ok(existsSync("dist/lab/" + id + "/index.html"));
   }
 });

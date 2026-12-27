@@ -61,13 +61,17 @@ export function writeRadio(out, catalogue, withDocs = false) {
   // The full-wave solver uses its own worker and a different set of fields.
   // The same source entry also works on a static server at radio/board/.
   const board = readFileSync(join(web, "board/index.html"), "utf8");
+  // The copied board entry and the canonical PCB routes are all two
+  // levels deep. Expose the same static destinations to link checkers.
+  const boardRoute = /href="\.\.\/#(\w+)"/g;
+  const direct = (_, id) => id === "pcb" ? 'href="../../lab/antenna/#pcb"' : `href="../../lab/${id}/"`;
+  if (withDocs) writeFileSync(join(assets, "board/index.html"), board.replace(boardRoute, direct));
   for (const kind of ["lab", "embed"]) {
     const dir = join(out, kind, "pcb");
     const neighbours = related.map(l => `<a href="../../lab/${l.name}/">${safe(l.title)}</a>`).join("");
     const html = board
       .replace(/href="\.\.\/(?!#)/g, 'href="../../radio/')
-      .replace(/href="\.\.\/#(\w+)"/g, (_, id) =>
-        id === "pcb" ? 'href="../../lab/antenna/#pcb"' : `href="../../lab/${id}/"`)
+      .replace(boardRoute, direct)
       .replace('href="board.css"', 'href="../../radio/board/board.css"')
       .replace('src="app.js"', 'src="../../radio/board/app.js"')
       .replace("<!-- Other labs -->", neighbours +

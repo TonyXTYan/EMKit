@@ -56,30 +56,12 @@ See [INTEGRATION.md](INTEGRATION.md) for the adapter, route and settings contrac
 
 ## Host and tests
 
-The page shell and controls are in `web/index.html`, `web/main.js`, `web/controls.js` and `web/library.js`. The [IO Pages shared lab plan](https://github.com/TonyXTYan/TonyXTYan.github.io/tree/ff3bccd72e7ffce567e19ac1de516c7258a7923f) is at Stage 0. The workbench follows its V23 design checkpoint. The menu, display, settings and diagnostic modules, stylesheets and fonts in `web/ui` are unchanged copies from the Physics Kits UI Lab prototype. The individual source files and the QMKit baseline from the plan are pinned in `labs-shared.lock`. The font licences accompany the bundled files. The palette module and demo stylesheet are vendored unmodified in `web/kit` under [their MIT licence](web/kit/LICENSE.txt). Run `node tools/theme.mjs` to regenerate `web/theme.css` from that palette with the adapted QMKit generator. EMKit-specific layout and controls live in `web/style.css`. Teal is the provisional kit accent. The antenna dB scale and signed field colours retain their physical meanings. The board and charts use the palette for their backgrounds, traces and annotations.
+The page shell and controls are in `web/index.html`, `web/main.js`, `web/controls.js` and `web/library.js`. The [original IO Pages shared lab plan](https://github.com/TonyXTYan/TonyXTYan.github.io/tree/ff3bccd72e7ffce567e19ac1de516c7258a7923f) records Stage 0. The workbench follows its V23 design checkpoint. The menu, display, settings and diagnostic modules, stylesheets and fonts in `web/ui` are unchanged copies from the Physics Kits UI Lab prototype. The individual source files and the QMKit baseline from the plan are pinned in `labs-shared.lock`. The font licences accompany the bundled files. The palette module and demo stylesheet are vendored unmodified in `web/kit` under [their MIT licence](web/kit/LICENSE.txt). Run `node tools/theme.mjs` to regenerate `web/theme.css` from that palette with the adapted QMKit generator. EMKit-specific layout and controls live in `web/style.css`. Teal is the provisional kit accent. The antenna dB scale and signed field colours retain their physical meanings. The board and charts use the palette for their backgrounds, traces and annotations.
 
 Theme, contrast and motion follow the device by default. Use View to switch between Modern and Academic, set the panel position, change typography or choose a separate canvas theme. A URL such as `?layout=plain&theme=light&canvas=dark&panel=right#solid` overrides the saved choices on load. The STIX Two Text font is bundled under the [SIL Open Font License](web/fonts/STIX-OFL.txt).
 
-Run `npm test` in the repository root with Node 22 or later. To run the radio checks individually, use these commands from `labs/radio/`.
-
-```sh
-node tests/appearance.mjs
-node tests/settings.mjs
-node tests/embed.mjs
-node tests/integration.mjs
-node tests/antenna.mjs
-node tests/angular.mjs
-node tests/pcb.mjs
-node tests/radar.mjs
-node tests/waves.mjs
-node tests/response.mjs
-node tests/shape.mjs
-node tests/models.mjs
-node tests/solids.mjs
-node tests/surface.mjs
-node tests/solid-view.mjs
-node tests/linked.mjs
-node tests/scenes.mjs
-```
+Run `npm test` in the repository root with Node 22 or later. From
+`labs/radio/`, use `node --test tests/*.mjs` for the radio suite or give
+one filename, such as `node --test tests/angular.mjs`.
 
 These cover independent field sums and sphere integration, phase and array steering, point responses and path kinematics, outline responses against independent numerical integration, 3D mesh geometry, surface echoes, camera controls, simulated pointer edits, scene round trips and input limits. The Inter typeface is distributed under the SIL Open Font License in [web/fonts/LICENSE.txt](web/fonts/LICENSE.txt).

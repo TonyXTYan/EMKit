@@ -82,6 +82,29 @@ checks the signed clock, both transverse quadratures and longitudinal
 recovery using expm1. The [NMR model](nmr.md) uses milliseconds and hertz.
 Convert detuning to radians per millisecond before accumulating phase.
 
+## Three-dimensional fields
+
+Follow one row from an exact physical assumption to its implementation
+and a numerical experiment. Each companion link targets the checked
+Lean revision. A proof about an algebraic update leaves the software
+implementation, resolution and rounding to separate tests.
+
+| Assumptions and exact results | EMKit algorithm | Numerical evidence |
+| --- | --- | --- |
+| [Adjoint curl pair, work and positivity](https://github.com/TonyXTYan/physlib_Electromagnetism/blob/2a79b3c0ca24af8a6de03fc6211605b7d412b8c6/docs/PhyslibElectromagnetism/Volume/Yee.md) | [Yee](../lean/EMKitChecks/Volume.lean) | [Cavity, absorbing boundaries and double-negative dispersion](../js/docs/volume.md) |
+| [Affine edge voltage and bilinear face flux](https://github.com/TonyXTYan/physlib_Electromagnetism/blob/2a79b3c0ca24af8a6de03fc6211605b7d412b8c6/docs/PhyslibElectromagnetism/Volume/Geometry.md) | [Geometry](../lean/EMKitChecks/Geometry.lean) | [Analytic shapes, STL and board coefficients](../js/docs/geometry.md) |
+| [Ideal current loop and continuum fill](https://github.com/TonyXTYan/physlib_Electromagnetism/blob/2a79b3c0ca24af8a6de03fc6211605b7d412b8c6/docs/PhyslibElectromagnetism/Volume/UnitCells.md) | [UnitCells](../lean/EMKitChecks/UnitCells.lean) | [Feature counts and wire-area refinement](../js/docs/unitCells.md) |
+| [Travelling power and coherent passivity](https://github.com/TonyXTYan/physlib_Electromagnetism/blob/2a79b3c0ca24af8a6de03fc6211605b7d412b8c6/docs/PhyslibElectromagnetism/Volume/Ports.md) | [Ports](../lean/EMKitChecks/Ports.lean) | [Two-sided dielectric and grating comparisons](../js/docs/ports.md) |
+| [Unit ray and equivalent-current radiation](https://github.com/TonyXTYan/physlib_Electromagnetism/blob/2a79b3c0ca24af8a6de03fc6211605b7d412b8c6/docs/PhyslibElectromagnetism/Volume/NearFar.md) | [NearFar](../lean/EMKitChecks/NearFar.lean) | [Dipole and plane-wave cancellation](../js/docs/nearFar.md) |
+| [Finite linearised trajectory and its transpose](https://github.com/TonyXTYan/physlib_Electromagnetism/blob/2a79b3c0ca24af8a6de03fc6211605b7d412b8c6/docs/PhyslibElectromagnetism/Volume/Adjoint.md) | [Adjoint](../lean/EMKitChecks/Adjoint.lean) | [Centred differences at every design site](../js/docs/inverse.md) |
+
+For example, a passive, symmetric, reciprocal two-port must contract
+both even and odd incident waves. One-sided power balance alone cannot
+establish this. The [split-ring example](worked-examples.md#replace-the-slab-with-metal-patterns)
+also shows why scattering from both faces matters before fitting an index.
+The [batch comparisons](../js/docs/volumeKernels.md) separately exercise
+binary64 and binary32 kernels.
+
 ## Reproduce the checks
 
 Use Lean 4.36.0 and Node 22 or later. The EMKit checks need only the Lean
@@ -89,12 +112,13 @@ standard library and run without a sibling checkout.
 
 ```sh
 (cd lean && lake build && lake env lean CheckAxioms.lean)
-npm test
-npm run example
+npm run check
 ```
 
-The [audit](../lean/CheckAxioms.lean) checks the root imports and permits
-only `propext`, `Classical.choice` and `Quot.sound`. The
+The [audit](../lean/CheckAxioms.lean) checks that the
+[root module](../lean/EMKitChecks.lean) imports every source file under
+`EMKitChecks/` directly. It permits only `propext`, `Classical.choice`
+and `Quot.sound`. The
 [radio references](radio-verification.md) include the separate symbolic
 checks. These observed absolute errors are rounded up from Node 24.22.3.
 The grid stores binary32 fields and coefficients. Other arithmetic here is
@@ -109,7 +133,7 @@ binary64. Tolerances apply to these samples only.
 | [Signed Boris rotations](../tests/benchmarks.test.mjs) | 2.67 × 10⁻¹⁵ m/s speed change and 0.0130 m/s velocity error | Speed within 10⁻¹² m/s, velocity within the arc bound plus 10⁻¹² m/s |
 | [4,800 echo components](../tests/echo-identities.test.mjs) | 1.13 × 10⁻¹⁶ in ensemble x at 180°, τ = 25 ms, T₁ = 300 ms, T₂ = 600 ms | Within 2 × 10⁻¹⁴ of equilibrium units |
 
-[physics]: https://github.com/TonyXTYan/physlib_Electromagnetism/blob/6dcca98fa71c4ea526e685e41fdc56b57eb7dde2/docs/README.md
+[physics]: https://github.com/TonyXTYan/physlib_Electromagnetism/blob/2a79b3c0ca24af8a6de03fc6211605b7d412b8c6/docs/README.md
 [port]: https://github.com/TonyXTYan/physlib_Electromagnetism/blob/6dcca98fa71c4ea526e685e41fdc56b57eb7dde2/docs/PhyslibElectromagnetism/Transmission/Reflection.md
 [energy]: https://github.com/TonyXTYan/physlib_Electromagnetism/blob/6dcca98fa71c4ea526e685e41fdc56b57eb7dde2/docs/PhyslibElectromagnetism/Fields/Poynting.md
 [dipole]: https://github.com/TonyXTYan/physlib_Electromagnetism/blob/6dcca98fa71c4ea526e685e41fdc56b57eb7dde2/docs/PhyslibElectromagnetism/Radiation/Dipole.md
