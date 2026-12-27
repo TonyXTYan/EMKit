@@ -1,6 +1,12 @@
 import Std
 import EMKitChecks.Benchmarks
 import EMKitChecks.BoxFlux
+import EMKitChecks.FDTD
+import EMKitChecks.Magnetostatics
+import EMKitChecks.Materials
+import EMKitChecks.Modes
+import EMKitChecks.Multilayer
+import EMKitChecks.Relativity
 import EMKitChecks.Echo
 import EMKitChecks.FarField
 import EMKitChecks.Grid
