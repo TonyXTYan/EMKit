@@ -139,8 +139,16 @@ console.log(lens.T, reflector.peak.m, pulse.frames.at(-1).harmonic);
   negative imaginary part. R and T weight propagating components by
   normal power. The thin window can include evanescent modes up to
   2.5 times the vacuum wave number. The calculation is monochromatic.
+  A beam wider than the FFT period can sample just one Fourier mode.
+  If the sampled weights vanish or the incident beam power falls below
+  the smallest normal binary64 value, `solveSlab` throws a `RangeError`.
+  Reduce the waist or change the tilt to resolve the spectrum.
 - [Metasurface](metasurface.js) uses exp(+iωt), TE incidence from z > 0,
   32 tile phases in degrees, pitch in mm and frequency in GHz.
+  `design` requires positive pitch, incidence strictly between −90° and
+  90°, steering within ±90° and positive focal distance for a lens or
+  split focus. `quantise` wraps a finite angle to one turn. Use zero
+  levels for continuous phase or a positive integer for stepped phase.
   The finite and periodic masks prescribe a field. For a coupled periodic
   impedance use `model:"coupled"`, compare cutoffs and inspect
   `diagnostics.missingOpen`, `change` and `residual`. The model cannot

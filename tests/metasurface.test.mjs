@@ -95,6 +95,14 @@ test('Metasurface · finite slit and lens',t=>{
 test('Metasurface · phase wrapping and bad configuration',()=>{
   assert.equal(quantise(-90,4),270)
   assert.equal(quantise(359,4),0)
+  assert.equal(quantise(-15),345)
+  assert.equal(quantise(Number.MAX_VALUE,4),quantise(Number.MAX_VALUE%360,4))
+  for(const args of [[NaN,4],[Infinity,0],[0,-1],[0,1.5],[0,NaN]])
+    assert.throws(()=>quantise(...args),RangeError)
+  for(const args of [['steer',10,0,NaN],['steer',10,0,91],['lens',-10],['lens',10,0,0,-50],
+    ['split',10,0,0,0],['ramp',Infinity],['mirror',10,90],['steer',10,0,30,120,-1]])
+    assert.throws(()=>design(...args),RangeError)
+  assert.ok(design('steer',10,0,90).every(Number.isFinite))
   for(const bad of [{phases:[0]},{phases:Array(tiles).fill(NaN)},{angle:90},{loss:-1},{pitch:0},{cutoff:1000}])
     assert.throws(()=>sheet('mirror',bad),RangeError)
 })

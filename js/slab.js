@@ -150,6 +150,12 @@ export function solveSlab(options={}) {
     reflected += power*abs2(mode.reflection)
     spectrum.push({j,drive,mode,face:mul(drive,propagation(mode.q0,k*s.a))})
   }
+  // An off-bin Gaussian can lose its squared weights before the amplitudes
+  // underflow. Subnormal incident power cannot reliably normalise R and T.
+  if (!(normaliser>0) || !finite(normaliser,incidentPower) ||
+      (s.source==='beam' && incidentPower<2**-1022)) {
+    throw new RangeError('Unresolved source spectrum on this FFT grid. Reduce the beam waist or change the tilt.')
+  }
   const re = new Float64Array(nx*nz), im = new Float64Array(nx*nz)
   const rowRe = new Float64Array(n), rowIm = new Float64Array(n)
   for (let iz=0; iz<nz; iz++) {
