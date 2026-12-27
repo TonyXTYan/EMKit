@@ -1,9 +1,14 @@
 import Std
 import EMKitChecks.Benchmarks
+import EMKitChecks.BoxFlux
 import EMKitChecks.Echo
 import EMKitChecks.FarField
 import EMKitChecks.Grid
 import EMKitChecks.Port
+import EMKitChecks.Slab
+import EMKitChecks.Metasurface
+import EMKitChecks.Poling
+import EMKitChecks.Waves
 
 open Std Lean.Grind Lean.Grind.OrderedRing
 namespace EMKit
