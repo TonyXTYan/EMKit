@@ -16,7 +16,7 @@ Run each command from the project root with the indicated optional tool installe
 # Python with SymPy 1.14.0
 python oracle/radio/generate.py --check
 # Lean 4.36.0, standard library only
-(cd lean && lake build)
+(cd lean && lake build && lake env lean CheckAxioms.lean)
 # Optional Wolfram Language cross-check
 wolframscript -file oracle/radio/check.wls
 ```
@@ -64,7 +64,7 @@ towards +z, both in degrees. The unit vector **u** points towards the observer.
   vacuum and a homogeneous 3D dielectric with εᵣ = 2.25. No feed, absorber
   or interface enters this comparison.
 
-[Lean](../lean/EMKitChecks.lean) proves the squared length of any finite sum
+[Lean](../lean/EMKitChecks/Radio.lean) proves the squared length of any finite sum
 of unit phasors with nonnegative amplitudes is bounded by the squared total
 amplitude. Conjugate steering attains that bound before phase rounding.
 It also proves facet reversal symmetry and 0 ≤ return ≤ μ² ≤ 1.

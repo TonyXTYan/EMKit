@@ -1,11 +1,11 @@
 # What could EMKit add?
 
-Surveyed 26 December 2026. **A promising first lab is a movable Gaussian box.** It would let a learner
-change a field or move a boundary, read the signed flux through each face, and compare the sum with
-the enclosed charge. The companion [Lean survey](https://github.com/TonyXTYan/physlib_Electromagnetism/blob/21db1136c16c12fb051caf7710f765369ea9be86/scout/README.md)
-identifies exactly which parts of this calculation are already formalised. This is a proposal.
-Since the survey, [EMKit](../../README.md) has added JavaScript calculations from QMKit and GRKit.
-The [first interactive lab](../labs.md) asks players to identify substances by proton NMR.
+This survey records the comparisons and proposals of 26 December 2026.
+The [first interactive lab](../labs.md) now asks players to identify substances by proton NMR.
+The movable Gaussian box proposed below has a [six-face calculation](../../js/README.md#a-six-face-check)
+and a [runnable example](../../examples/gauss-box.mjs). See the
+[companion survey](https://github.com/TonyXTYan/physlib_Electromagnetism/blob/21db1136c16c12fb051caf7710f765369ea9be86/scout/README.md)
+for the original Lean inventory and the [model guide](../conventions.md) for current solvers.
 
 ## What to keep and what to investigate
 

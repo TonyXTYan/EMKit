@@ -124,7 +124,7 @@ Pages. The [Pages workflow](../.github/workflows/pages.yml) runs the tests,
 builds the labs and [documentation](https://tonyxtyan.github.io/EMKit/docs/)
 and publishes `dist/` when the site sources change on `main`.
 For a complete local build, use Node 22 or later and Pandoc 3.
-Run `npm run pages` and then `node --test tests/pages-docs.mjs` to check
+Run `npm run check:pages` to build the site and check
 the generated links, equations and embedded labs. The guide list in
 [`docs.mjs`](../labs/tools/docs.mjs) controls the sidebar and page names.
 To republish the current version, choose **Actions → Pages → Run workflow**

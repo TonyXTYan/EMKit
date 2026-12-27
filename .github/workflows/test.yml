@@ -11,17 +11,6 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm test
-      - run: npm run example
-
-  radio:
-    name: Radio reference values and SIMD binary
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -30,21 +19,36 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - name: Regenerate the reference values with SymPy
+      - run: npm run check
+
+  radio:
+    name: Reference values, Rust and Wasm SIMD
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Verify radio, grating and nonlinear reference values
         run: |
           python3 -m venv .venv
           .venv/bin/pip install sympy==1.14.0 mpmath==1.3.0
           .venv/bin/python oracle/radio/generate.py --check
-      - name: Test native Rust and reproduce the shipped WebAssembly
+          .venv/bin/python oracle/nonlinear/generate.py --check
+          .venv/bin/python oracle/grating/generate.py --check
+      - name: Test native and portable kernels and reproduce both SIMD binaries
         run: |
           rustup toolchain install 1.85.1 --profile minimal --target wasm32-unknown-unknown
           export RUSTUP_TOOLCHAIN=1.85.1
-          cargo test --locked --manifest-path rust/Cargo.toml
-          node labs/tools/wasm.mjs --check
-          node --test tests/radio-oracle.test.mjs labs/radio/tests/wasm.mjs
+          cargo test --offline --locked --manifest-path rust/Cargo.toml
+          cargo test --offline --locked --manifest-path rust/fields/Cargo.toml
+          cargo test --offline --locked --manifest-path rust/fields/Cargo.toml --features portable
+          node rust/build.mjs --check
 
   proofs:
-    name: Lean radio checks
+    name: Lean physics checks
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -57,3 +61,6 @@ jobs:
           test: false
           lint: false
           use-github-cache: false
+      - name: Audit EMKit imports and axioms
+        working-directory: lean
+        run: lake env lean CheckAxioms.lean
