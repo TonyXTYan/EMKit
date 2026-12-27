@@ -100,7 +100,9 @@ The [survey](docs/scout/README.md) maps [sibling work](docs/scout/siblings.md),
 compares [simulators and teaching tools](docs/scout/tools.md), and includes
 [reproducible calculations](docs/scout/checks.py) for a current loop and a dielectric interface.
 [physlib_Electromagnetism](https://github.com/TonyXTYan/physlib_Electromagnetism)
-is the companion Lean library for reusable mathematical results.
+is the companion Lean library for reusable mathematical results. See the
+[physics proof guide](docs/physics-checks.md) for the seven models, assumptions,
+implementation checks and measured errors.
 
 See the [open questions](.ai/memory/project_open-questions.md) and [contributor notes](AGENTS.md).
 Released under the [MIT licence](LICENSE).

@@ -1,4 +1,10 @@
 import Std
+import EMKitChecks.Benchmarks
+import EMKitChecks.Echo
+import EMKitChecks.FarField
+import EMKitChecks.Grid
+import EMKitChecks.Port
+
 open Std Lean.Grind Lean.Grind.OrderedRing
 namespace EMKit
 variable {R : Type} [CommRing R] [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R]

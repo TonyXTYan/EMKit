@@ -11,7 +11,7 @@ const groups = [
     "board-stack": "Copper layers and vias", "board-port": "Port and frequency sweep" }],
   ["Fields and optics", { maxwell: "Maxwell stress", polarisation: "Polarisation", crystals: "Nonlinear crystals" }],
   ["Magnetic resonance", { labs: "NMR detective", nmr: "Spin echo", samples: "Sample identification", spectrum: "Proton spectra" }],
-  ["Verification", { "board-checks": "Field solver", "board-far-checks": "Near to far field",
+  ["Verification", { "physics-checks": "Physics proofs", "board-checks": "Field solver", "board-far-checks": "Near to far field",
     "radio-verification": "Radio reference checks", "shared-evidence": "NMR evidence" }],
   ["Implementation", { wasm: "Rust and Wasm SIMD", webgpu: "WebGPU", provenance: "Sources and licences" }]
 ];
