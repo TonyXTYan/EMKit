@@ -40,6 +40,9 @@ The [metamaterial kernels](metamaterials.md#optional-rust-and-wasm-kernels)
 add real eigenmodes, complex scattering, ring sweeps, coordinate maps
 and time-modulated resonators.
 
+For 3D source-free batches, see [the volume kernels](volumeKernels.md)
+for the required material coefficients, WebGPU option and precision checks.
+
 ## Linear field kernels
 
 Use flat arrays or `Float64Array` for numeric buffers. Complex entries take

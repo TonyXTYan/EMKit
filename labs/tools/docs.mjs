@@ -1,24 +1,58 @@
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { icon } from "../radio/web/icons.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const repo = "https://github.com/TonyXTYan/EMKit";
+// Ordered public guides. The same entries drive the native navigation,
+// source index and local route rewriting. Prefix solver routes to leave
+// existing and planned lab chapters (e.g. poling.html) independent.
+const revision = /^[0-9a-f]{40}$/.test(process.env.GITHUB_SHA ?? "") ? process.env.GITHUB_SHA : null;
+const blob = repo + "/blob/" + (revision ?? "main") + "/";
+function solvers(title, entries) {
+  return [title, Object.fromEntries(Object.entries(entries).map(([id, label]) => ["solver-" + id, label]))];
+}
 const groups = [
+  ["Start here", { conventions: "Models and units", "worked-examples": "Worked examples" }],
   ["Radio labs", { radio: "Antennas and radar", pcb: "PCB workbench", "pcb-import": "Import KiCad and Gerber",
     "board-stack": "Copper layers and vias", "board-port": "Port and frequency sweep" }],
   ["Fields and optics", { maxwell: "Maxwell stress", polarisation: "Polarisation", crystals: "Nonlinear crystals" }],
   ["Magnetic resonance", { labs: "NMR detective", nmr: "Spin echo", samples: "Sample identification", spectrum: "Proton spectra" }],
+  ["API reference", { "field-api": "Field and wave calculations" }],
+  solvers("Three-dimensional fields", {
+    volume: "Yee grid and materials", geometry: "Solids, STL and PCB", unitCells: "Periodic cells",
+    ports: "Scattering and retrieval", nearFar: "Radiation from a surface", inverse: "Inverse design"
+  }),
+  solvers("Field solvers", {
+    magnetostatics: "Magnetic fields", materials: "Dispersion", multilayer: "Layer stacks",
+    fdtd: "Time-domain solver", relativity: "Moving observers", modes: "Eigenmodes"
+  }),
+  solvers("Nonlinear models", {
+    nonlinear: "Compare models", threeWave: "Three-wave mixing", poling: "Poled pulses",
+    kerr: "Kerr mixing", nlse: "Fibre propagation", nonlinearMaxwell: "Nonlinear Maxwell",
+    resonator: "Kerr resonators", hysteresis: "Magnetic hysteresis"
+  }),
+  solvers("Metamaterials", {
+    metamaterials: "Compare models", effective: "Effective media", tensors: "Anisotropic media",
+    sheets: "Vector sheets", photonic: "Photonic bands", rcwa: "Diffraction orders",
+    transformation: "Transformation optics", modulation: "Time modulation"
+  }),
   ["Verification", { "physics-checks": "Physics proofs", "board-checks": "Field solver", "board-far-checks": "Near to far field",
     "radio-verification": "Radio reference checks", "shared-evidence": "NMR evidence" }],
+  solvers("Solver performance", { kernels: "Rust and Wasm batches", volumeKernels: "3D SIMD and WebGPU" }),
   ["Implementation", { wasm: "Rust and Wasm SIMD", webgpu: "WebGPU", provenance: "Sources and licences" }]
 ];
 const pages = Object.assign({}, ...groups.map(([, entries]) => entries));
-const sources = new Map(Object.keys(pages).map(id => [
-  id === "radio" ? "labs/radio/README.md" : "docs/" + id + ".md", id + ".html"
-]));
+function sourcePath(id) {
+  if (id === "radio") return "labs/radio/README.md";
+  if (id === "field-api") return "js/README.md";
+  if (id.startsWith("solver-")) return "js/docs/" + id.slice(7) + ".md";
+  return "docs/" + id + ".md";
+}
+const sources = new Map(Object.keys(pages).map(id => [sourcePath(id), id + ".html"]));
 const experiments = {
   pcb: ["Four patches", "pcb/?view=work&design=patch"],
   "board-port": ["Port sweep", "pcb/?view=work&design=patch&record=2304"],
@@ -35,13 +69,14 @@ function href(source, url) {
   const [path, fragment] = url.split("#");
   const file = posix.join(posix.dirname(source), path);
   if (!existsSync(join(root, file))) throw Error("Missing link in " + source + " to " + url);
-  return (sources.get(file) ?? repo + "/blob/main/" + file) + (fragment ? "#" + fragment : "");
+  const prefix = statSync(join(root, file)).isDirectory() ? repo + "/tree/" + (revision ?? "main") + "/" : blob;
+  return (sources.get(file) ?? prefix + file) + (fragment ? "#" + fragment : "");
 }
 
 function render(source) {
   // Pandoc handles GFM tables, fenced examples and native, offline MathML.
   return execFileSync("pandoc", ["--from=gfm+tex_math_dollars-raw_html", "--to=html5",
-    "--mathml", "--wrap=none", "--no-highlight", source], {cwd: root, encoding: "utf8"})
+    "--mathml", "--fail-if-warnings", "--wrap=none", "--no-highlight", source], {cwd: root, encoding: "utf8"})
     .replace(/href="([^"]+)"/g, (_, url) => 'href="' + href(source, url) + '"')
     .replace(/<table[ >]/g, match => '<div class="scroll">' + match).replaceAll("</table>", "</table></div>");
 }
@@ -85,6 +120,9 @@ function overview() {
   ];
   return `<div class="hero"><h1>EMKit documentation</h1>
     <p>Choose an experiment, explore the equations behind it and check how closely the simulation follows the model.</p></div>
+    <p><a href="conventions.html">Choose a model and check units</a> ·
+    <a href="worked-examples.html">Run a worked example</a> ·
+    <a href="field-api.html">Browse the solver API</a></p>
     <h2>Start with a lab</h2><div class="cards">
     ${paths.map(([symbol, title, intro, guide, route]) => `<section>
       <h3>${icon(symbol)}${title}</h3><p>${intro}</p>
@@ -116,7 +154,7 @@ function article(id, source) {
       <iframe title="${name}" src="../embed/${route}"></iframe></template></details></div>`;
   }
   return `<article>${html.replace("</h1>", "</h1>" + demo + toc)}</article>
-    <footer><a href="./">← All guides</a><a href="${repo}/blob/main/${source}">View source ↗</a></footer>`;
+    <footer><a href="./">← All guides</a><a href="sources.json">Source index</a><a href="${blob}${source}">View source ↗</a></footer>`;
 }
 
 export function writeDocs(out) {
@@ -124,8 +162,16 @@ export function writeDocs(out) {
   mkdirSync(dest, { recursive: true });
   for (const file of ["docs.css", "docs.js"]) copyFileSync(join(root, "labs", file), join(dest, file));
   writeFileSync(join(dest, "index.html"), layout("", overview()));
-  for (const [source, file] of sources) {
-    const id = file.slice(0, -5);
-    writeFileSync(join(dest, file), layout(id, article(id, source)));
+  const guides = [];
+  for (const [group, entries] of groups) for (const [id, title] of Object.entries(entries)) {
+    const source = sourcePath(id), route = sources.get(source);
+    const body = article(id, source);
+    writeFileSync(join(dest, route), layout(id, body));
+    const sha256 = createHash("sha256").update(readFileSync(join(root, source))).digest("hex");
+    const headings = [...body.matchAll(/<h([1-6]) id="([^"]+)"/g)]
+      .map(([, level, anchor]) => ({ level: Number(level), anchor }));
+    guides.push({ group, title, source, route, sha256, headings,
+      lab: experiments[id] ? "../lab/" + experiments[id][1] : null });
   }
+  writeFileSync(join(dest, "sources.json"), JSON.stringify({ repo, revision, guides }, null, 2) + "\n");
 }

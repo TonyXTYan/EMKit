@@ -11,7 +11,7 @@ on:
       - 'LICENSE'
       - '.github/workflows/pages.yml'
   pull_request:
-    paths: ['.github/workflows/pages.yml', 'docs/**', 'labs/**', 'package.json', 'tests/pages-docs.mjs']
+    paths: ['.github/workflows/pages.yml', 'docs/**', 'js/docs/**', 'js/README.md', 'labs/**', 'package.json', 'tests/pages-docs.mjs']
   workflow_dispatch:
 
 permissions:

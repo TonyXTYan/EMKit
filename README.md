@@ -7,6 +7,17 @@ or Node without a build or third-party packages.
 
 [EMKit documentation](https://tonyxtyan.github.io/EMKit/docs/) · [Browse the labs](https://tonyxtyan.github.io/EMKit/)
 
+## Find your way around
+
+| Goal | Start here |
+| --- | --- |
+| Pick a model | [Units, phases and assumptions](docs/conventions.md) · [worked examples](docs/worked-examples.md) |
+| Use the library | [Field and wave API](js/README.md) · [nonlinear models](js/README.md#nonlinear-models) · [metamaterials](js/README.md#metamaterials) |
+| Simulate a structure | [Three-dimensional fields](js/README.md#three-dimensional-fields) · [inverse design](js/docs/inverse.md) · [acceleration](js/docs/volumeKernels.md) |
+| Explore the experiments | [Magnetic resonance](#play-nmr-detective) · [antennas and radar](#design-antennas-and-explore-radar) |
+| Check a result | [Physics proofs](docs/physics-checks.md) · [numerical tests](tests/) · [Lean checks](lean/EMKitChecks.lean) |
+| Build the documentation | [Source layout and local checks](docs/provenance.md#documentation-sources) |
+
 ## Play NMR detective
 
 [Play NMR detective](https://tonyxtyan.github.io/EMKit/) · [Try a hidden ratio](https://tonyxtyan.github.io/EMKit/lab/nmr/?mode=ratio&seed=5) · [Explore spin echo](https://tonyxtyan.github.io/EMKit/lab/spin-echo/)
@@ -105,6 +116,12 @@ ring array with a specified electric response, compare a grating with
 a homogeneous slab and trace power into polarisation and frequency
 channels. The [metamaterial guides](js/README.md#metamaterials) include
 2D photonic bands, transformation optics and optional SIMD acceleration.
+
+Run `node examples/volume.mjs` to extract the complex index of a
+matched dispersive slab from a broadband 3D field calculation. Add
+`--cells` for a [wire grid, split ring and perforated films](docs/worked-examples.md#replace-the-slab-with-metal-patterns).
+Run `node examples/inverse.mjs` to fit two field traces with a constrained
+dielectric profile. These examples use the library directly.
 
 ## Choose a calculation
 
