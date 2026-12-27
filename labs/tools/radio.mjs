@@ -4,6 +4,7 @@ import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { labs } from "../radio/web/labs.js";
+import { waveLabs, writeWaves } from "./waves.mjs";
 import { icon } from "../radio/web/icons.js";
 
 const web = fileURLToPath(new URL("../radio/web/", import.meta.url));
@@ -17,6 +18,7 @@ export function radioCards(root) {
   cards.push(["pcb/", {
     title: "PCB antenna sandbox", icon: "layers", summary: "Edit copper and vias, then compare near fields, radiation and S₁₁."
   }]);
+  for (const [name, lab] of Object.entries(waveLabs)) cards.push([name + "/", lab]);
   return cards.map(([path, lab]) => `<a class="card radio-card" href="${root}lab/${path}">
     ${icon(lab.icon)}
     <div><h3>${safe(lab.title)}</h3><p>${safe(lab.summary)}</p></div>
@@ -24,6 +26,13 @@ export function radioCards(root) {
 }
 
 export function writeRadio(out, catalogue, withDocs = false) {
+  writeWaves(out, [
+    ...Object.entries(waveLabs).map(([id, lab]) => [id, lab.title]),
+    ...Object.entries(labs).map(([id, lab]) => [id, lab.title]),
+    ["pcb", "PCB antenna sandbox"], ...catalogue.map(lab => [lab.name, lab.title])
+  ], withDocs);
+  const related = [...catalogue, ...Object.entries(waveLabs).map(([name, lab]) =>
+    ({name, title:lab.title, purpose:lab.summary, icon:lab.icon}))];
   const assets = join(out, "radio");
   cpSync(web, assets, { recursive: true });
   const template = readFileSync(join(web, "index.html"), "utf8");
@@ -35,8 +44,8 @@ export function writeRadio(out, catalogue, withDocs = false) {
   function entry(base, name, embed = false) {
     const dir = join(out, base);
     const root = base === "radio" ? "../" : "../../";
-    const other = embed ? "" : catalogue.map(lab =>
-      `<a href="${root}lab/${lab.name}/">${icon(lab.name === "nmr" ? "pulse" : "wave")}
+    const other = embed ? "" : related.map(lab =>
+      `<a href="${root}lab/${lab.name}/">${icon(lab.icon ?? (lab.name === "nmr" ? "pulse" : "wave"))}
         <div><h3>${safe(lab.title)}</h3><p>${safe(lab.purpose)}</p></div></a>`).join("");
     const docs = withDocs && !embed ? `<a href="${root}docs/">${icon("book")}<div><h3>Documentation</h3><p>Lab guides, models and verification.</p></div></a>` : "";
     const html = template
@@ -59,7 +68,7 @@ export function writeRadio(out, catalogue, withDocs = false) {
   if (withDocs) writeFileSync(join(assets, "board/index.html"), board.replace(boardRoute, direct));
   for (const kind of ["lab", "embed"]) {
     const dir = join(out, kind, "pcb");
-    const neighbours = catalogue.map(l => `<a href="../../lab/${l.name}/">${safe(l.title)}</a>`).join("");
+    const neighbours = related.map(l => `<a href="../../lab/${l.name}/">${safe(l.title)}</a>`).join("");
     const html = board
       .replace(/href="\.\.\/(?!#)/g, 'href="../../radio/')
       .replace(boardRoute, direct)

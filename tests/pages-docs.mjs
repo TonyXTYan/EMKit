@@ -16,7 +16,13 @@ test("Pages includes the guides, equations and links from the lab catalogue", ()
   for (const file of readdirSync("docs").filter(f => f.endsWith(".md"))) {
     assert.ok(index.includes('href="' + file.replace(/\.md$/, ".html") + '"'), file);
   }
-  for (const route of ["", "lab/pcb/", "lab/antenna/", "lab/radar/", "lab/nmr/", "lab/spin-echo/"]) {
+  for (const name of ["slab", "metasurface", "poling"]) {
+    const guide = read("docs/" + name + ".html");
+    assert.ok(guide.includes('src="../embed/' + name + '/"'));
+    const lab = read("lab/" + name + "/index.html");
+    assert.ok(lab.includes('href="../../docs/' + name + '.html"'));
+  }
+  for (const route of ["lab/slab/", "lab/metasurface/", "lab/poling/", "", "lab/pcb/", "lab/antenna/", "lab/radar/", "lab/nmr/", "lab/spin-echo/"]) {
     const page = read(route + "index.html");
     const url = new URL(route, base);
     assert.ok([...page.matchAll(/href="([^"]*docs\/)"/g)].some(m =>

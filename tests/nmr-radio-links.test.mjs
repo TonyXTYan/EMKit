@@ -11,7 +11,7 @@ test("radio links resolve from each hosted NMR page and stay inert in offline fi
   execFileSync(process.execPath, ["labs/tools/pages.mjs", out], { cwd: new URL("../", import.meta.url) });
   const read = path => readFileSync(join(out, path, "index.html"), "utf8");
   const root = "https://example.org/teaching/EMKit/";
-  const routes = ["antenna/", "radar/", "solid/", "shape/", "antenna/#pcb", "pcb/"];
+  const routes = ["antenna/", "radar/", "solid/", "shape/", "antenna/#pcb", "pcb/", "slab/", "metasurface/", "poling/"];
   for (const path of ["", "lab/nmr/", "lab/spin-echo/"]) {
     const page = read(path);
     const cards = page.match(/<template id="radio-links">([\s\S]*?)<\/template>/);
@@ -49,6 +49,25 @@ test("radio links resolve from each hosted NMR page and stay inert in offline fi
       assert.ok(existsSync(join(out, url.slice(root.length))), asset);
     }
   }
+  for (const name of ["slab", "metasurface", "poling"]) {
+    for (const kind of ["lab", "embed"]) {
+      const path = kind + "/" + name + "/";
+      const page = read(path);
+      assert.ok(page.includes('data-wave="' + name + '"'), path);
+      assert.equal(page.includes('data-embedded="true"'), kind === "embed");
+      assert.ok(page.includes('src="../../labs/waves/workbench.js"'));
+      assert.doesNotMatch(page, /{{|undefined/);
+      for (const [, asset] of page.matchAll(/(?:href|src)="([^"#]+)"/g)) {
+        if (asset.startsWith("https://github.com/TonyXTYan/EMKit/")) continue;
+        const url = new URL(asset, root + path).href;
+        assert.ok(url.startsWith(root), asset);
+        assert.ok(existsSync(join(out, url.slice(root.length))), asset);
+      }
+    }
+    assert.ok(existsSync(join(out, "js", name + ".js")));
+    assert.ok(existsSync(join(out, "labs/waves", name + ".js")));
+  }
+  for (const name of ["waves", "crystals"]) assert.ok(existsSync(join(out, "js", name + ".js")));
   for (const file of ["board/worker.js", "board/gpu.js", "board/fdtd.js", "wasm-radio.wasm",
     "board/analysis.js", "board/port-worker.js", "board/port.js", "board/sweep.js",
     "board/far-worker.js", "board/far-view.js", "board/import.js"]) {

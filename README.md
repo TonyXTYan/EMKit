@@ -8,13 +8,25 @@ runs in a browser or Node without a build or third-party packages.
 
 | Goal | Start here |
 | --- | --- |
-| Run an experiment | [NMR and spin echo](#play-nmr-detective) · [Antennas, PCBs and radar](#design-antennas-and-explore-radar) |
+| Run an experiment | [Complex waves](#explore-complex-waves) · [NMR and spin echo](#play-nmr-detective) · [Antennas, PCBs and radar](#design-antennas-and-explore-radar) |
 | Use the library | [Run a calculation](#try-the-calculations) · [Worked examples](docs/worked-examples.md) · [Field and wave API](js/README.md) |
 | Pick a solver | [Model guide](#choose-a-calculation) · [Units, phases and assumptions](docs/conventions.md) |
 | Check a result | [Physics proofs and numerical checks](docs/physics-checks.md) · [Reference data](tests/reference/) |
 | Work on EMKit | [Repository layout and checks](#working-on-emkit) · [Documentation sources](docs/provenance.md#documentation-sources) |
 
 [EMKit documentation](https://tonyxtyan.github.io/EMKit/docs/) · [Browse the labs](https://tonyxtyan.github.io/EMKit/)
+
+## Explore complex waves
+
+Run `npm run labs`, serve `dist/` over HTTP and open one of the paths below.
+The [shared engine and verification guide](docs/waves.md) explains how to
+check the numerical models against exact solutions and Lean proofs.
+
+| Experiment | Lab path | Try this |
+| --- | --- | --- |
+| [Negative-index slab](docs/slab.md) | [`lab/slab/`](https://tonyxtyan.github.io/EMKit/lab/slab/) | Move a source through the focal range of a flat lens. Compare how loss changes transmitted power and resolution. |
+| [Programmable metasurface](docs/metasurface.md) | [`lab/metasurface/`](https://tonyxtyan.github.io/EMKit/lab/metasurface/) | Paint tile phases, drag a focus and switch from a phase mask to a coupled impedance boundary. |
+| [Nonlinear crystal](docs/poling.md) | [`lab/poling/`](https://tonyxtyan.github.io/EMKit/lab/poling/) | Reverse domains in a poled crystal and track both colours as they exchange energy and separate in time. |
 
 ## Play NMR detective
 

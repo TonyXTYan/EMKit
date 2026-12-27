@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark" data-wave="{{name}}" {{embed}}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a1526">
+<title>{{title}} · EMKit</title>
+<meta name="description" content="{{summary}}">
+<link rel="icon" href="../../radio/signal.svg">
+<link rel="stylesheet" href="../../radio/theme.css">
+<link rel="stylesheet" href="../../radio/kit/demos.css">
+<link rel="stylesheet" href="../../radio/ui/themes.css">
+<link rel="stylesheet" href="../../radio/ui/fonts.css">
+<link rel="stylesheet" href="../../labs/waves/workbench.css">
+</head>
+<body>
+<header class="mast">
+  <div class="home">
+    <button id="all" aria-label="All labs" title="All labs">{{icon:grid}}<span>All labs</span></button>
+    <strong>EMKit</strong>
+  </div>
+  <nav class="switcher" aria-label="Wave experiments">{{tabs}}</nav>
+  <div class="actions">
+    <button id="guide" aria-label="Experiment guide" title="Experiment guide">{{icon:book}}<span>Guide</span></button>
+    <button id="share" aria-label="Share and export" title="Share and export">{{icon:link}}<span>Share</span></button>
+    <button id="view" aria-label="View options" title="View options">{{icon:sliders}}</button>
+    <button id="look" aria-label="Change appearance"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" fill="none" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18Z"/></svg></button>
+  </div>
+</header>
+<main>
+  <div class="heading">
+    <div><h1>{{title}}</h1><p>{{summary}}</p></div>
+    <div class="actions">
+      <button id="reset" title="Reset experiment" aria-label="Reset experiment">{{icon:reset}}<span>Reset</span></button>
+      <button id="hide" aria-controls="controls">{{icon:panel}}<span>Controls</span></button>
+    </div>
+  </div>
+  <div class="bench">
+    <section class="figure" aria-label="Experiment">
+      <div id="toolbar"></div>
+      <canvas tabindex="0" id="field" aria-label="{{title}}" aria-describedby="hint"></canvas>
+      <div id="hint"></div>
+      <dl id="metrics"></dl>
+      <div id="extra"></div>
+    </section>
+    <aside aria-label="Simulation controls" id="controls"></aside>
+  </div>
+  <footer><a id="open" href="../../lab/{{name}}/" target="_blank" rel="noopener">Open in EMKit</a>
+    {{docs}}<a href="{{guide}}" target="_blank" rel="noopener">Model and checks</a></footer>
+</main>
+<dialog id="all-dialog" aria-labelledby="all-title">
+  <form method="dialog"><h2 id="all-title">All labs</h2><button aria-label="Close">{{icon:close}}</button></form>
+  <nav class="chooser">{{chooser}}</nav>
+</dialog>
+<dialog id="guide-dialog" aria-labelledby="guide-title">
+  <form method="dialog"><h2 id="guide-title">{{title}}</h2><button aria-label="Close">{{icon:close}}</button></form>
+  <h3>Try this</h3><p>{{challenge}}</p>
+  <h3>About the model</h3><p>{{limit}}</p>
+  <a href="{{guide}}" target="_blank" rel="noopener">Read the lab guide and verification</a>
+</dialog>
+<dialog id="view-dialog" aria-labelledby="view-title">
+  <form method="dialog"><h2 id="view-title">View options</h2><button aria-label="Close">{{icon:close}}</button></form>
+  <label>Layout<select id="pref-layout"><option value="workbench">Modern</option><option value="plain">Academic</option></select></label>
+  <label>Page<select id="pref-theme"><option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">High contrast</option></select></label>
+  <label>Controls<select id="pref-panel"><option value="auto">Automatic</option><option value="left">Left</option><option value="right">Right</option><option value="hidden">Hidden</option></select></label>
+  <label>Typeface<select id="pref-font"></select></label>
+  <label><input type="checkbox" id="pref-largeText"> Larger text and controls</label>
+  <p>Field colours use a fixed dark background for comparison across themes.</p>
+</dialog>
+<dialog id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><h2 id="share-title">Share this experiment</h2><button aria-label="Close">{{icon:close}}</button></form>
+  <label>Scene link<input type="url" id="scene-link" readonly></label>
+  <button id="copy">{{icon:link}}Copy link</button>
+  <label>Embed code<textarea id="embed-code" rows="3" readonly></textarea></label>
+  <button id="embed">{{icon:layers}}Copy embed code</button>
+  <button id="image">{{icon:image}}Save plot as PNG</button>
+  <p id="feedback" role="status"></p>
+</dialog>
+<div id="status" role="status" hidden></div>
+<noscript>This experiment needs JavaScript enabled.</noscript>
+<script type="module" src="../../labs/waves/workbench.js"></script>
+</body>
+</html>

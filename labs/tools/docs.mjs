@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
+import { waveLabs } from "./waves.mjs";
 import { icon } from "../radio/web/icons.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -19,6 +20,8 @@ const groups = [
   ["Start here", { conventions: "Models and units", "worked-examples": "Worked examples" }],
   ["Radio labs", { radio: "Antennas and radar", pcb: "PCB workbench", "pcb-import": "Import KiCad and Gerber",
     "board-stack": "Copper layers and vias", "board-port": "Port and frequency sweep" }],
+  ["Wave experiments", { waves: "Complex waves and checks", slab: "Negative-index slab",
+    metasurface: "Programmable metasurface", poling: "Crystal poling" }],
   ["Fields and optics", { maxwell: "Maxwell stress", polarisation: "Polarisation", crystals: "Nonlinear crystals" }],
   ["Magnetic resonance", { labs: "NMR detective", nmr: "Spin echo", samples: "Sample identification", spectrum: "Proton spectra" }],
   ["API reference", { "field-api": "Field and wave calculations" }],
@@ -54,6 +57,7 @@ function sourcePath(id) {
 }
 const sources = new Map(Object.keys(pages).map(id => [sourcePath(id), id + ".html"]));
 const experiments = {
+  ...Object.fromEntries(Object.entries(waveLabs).map(([id, lab]) => [id, [lab.title, id + "/"]])),
   pcb: ["Four patches", "pcb/?view=work&design=patch"],
   "board-port": ["Port sweep", "pcb/?view=work&design=patch&record=2304"],
   "board-far-checks": ["Radiation pattern", "pcb/?view=far&design=patch&cycles=40"],
@@ -116,6 +120,7 @@ function overview() {
     ["pcb", "PCB antennas", "Draw copper, move the feed and compare the radiation pattern with the impedance sweep.", "pcb.html#live-workbench", "pcb/?view=work&design=patch"],
     ["antenna", "Antenna arrays", "Steer a beam by changing the phase and spacing of individual elements.", "radio.html#experiment", "antenna/"],
     ["radar", "Radar targets", "Rotate a 3D target or sketch an outline and examine its echoes from different angles.", "radio.html#models", "solid/"],
+    ...Object.entries(waveLabs).map(([id, lab]) => [lab.icon, lab.title, lab.summary, id + ".html", id + "/"]),
     ["pulse", "Magnetic resonance", "Identify unknown molecules from proton spectra and investigate the spin echo.", "labs.html", "nmr/?seed=42"]
   ];
   return `<div class="hero"><h1>EMKit documentation</h1>
@@ -133,7 +138,8 @@ function overview() {
     <a href="crystals.html">nonlinear crystal</a>. Compute energy and momentum
     from a field with the <a href="maxwell.html">Maxwell stress tensor</a>.</p>
     <h2>Check a result</h2>
-    <p>Compare a <a href="board-far-checks.html">dipole pattern</a> with its analytical solution,
+    <p>Check <a href="waves.html">wave calculations and Lean proofs</a> across the three wave experiments.
+    Compare a <a href="board-far-checks.html">dipole pattern</a> with its analytical solution,
     inspect the <a href="board-port.html">port assumptions</a> or reproduce the
     <a href="radio-verification.html">radio reference calculations</a>.</p>
     <footer><a href="labs.html#use-in-a-class-or-on-another-page">Share and embed labs →</a>

@@ -3,7 +3,8 @@
 Run `npm run labs` from the repository root with Node 22 or later. Open
 `dist/index.html` in a browser or copy that single file to another computer.
 The file includes NMR detective and Spin echo and needs no server, packages or network connection.
-When served over HTTP, **All labs** also opens the [antenna and radar sandboxes](../labs/radio/README.md).
+When served over HTTP, **All labs** also opens the [antenna and radar sandboxes](../labs/radio/README.md)
+and the [wave experiments](waves.md).
 Serve the entire `dist/` directory to include their JavaScript modules, fonts and styles.
 
 ## Identify five unknowns
@@ -136,6 +137,9 @@ everyone using the same version.
 
 | Path | What opens |
 | --- | --- |
+| `lab/slab/` | [Negative-index slab](slab.md) and image resolution |
+| `lab/metasurface/` | [Programmable metasurface](metasurface.md) with editable tile phases |
+| `lab/poling/` | [Nonlinear crystal](poling.md) with editable domains |
 | `lab/antenna/` | Antenna array editor and radiation patterns |
 | `lab/antenna/#pcb` | PCB design library with eight editable Butler inputs |
 | `lab/pcb/` | [Edit a multilayer PCB](pcb.md) with live fields and an automatic port sweep |
