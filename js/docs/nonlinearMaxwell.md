@@ -52,7 +52,10 @@ when |d|/ε falls below 2⁻¹⁰²² V/m, the solver uses d/ε directly, allowi
 rounding to zero. For nonzero binary64 d this implies ε ≥ 2⁻⁵², so the
 relative nonlinear correction χ (d/ε)²/ε is below 2⁻⁹⁶⁸ even for the
 largest finite χ. Invalid inputs, unresolved roots and non-finite
-intermediate results can raise errors.
+intermediate results can raise errors. In particular, the binary64
+JavaScript and SIMD solvers evaluate βE² while bracketing the root.
+An extreme linear upper bound can overflow that product even when the
+final root would be representable.
 
 `constitutive(E, material)` returns `d`, `differential` (Q) and electric
 `energy` U in J/m³. Since dU = E dD, integration by parts gives
