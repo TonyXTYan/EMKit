@@ -5,7 +5,10 @@
 mod complex;
 mod constitutive;
 mod fields;
+mod floquet;
+mod metamaterials;
 mod mixing;
+mod modal;
 mod optics;
 mod pair;
 mod spectra;
@@ -14,7 +17,10 @@ mod web;
 
 pub use constitutive::{invert_d, relay_sweep};
 pub use fields::{boost_fields, loop_field, yee, yee_pec};
+pub use floquet::floquet_chain;
+pub use metamaterials::{push_forward, ring_batch};
 pub use mixing::{mix3, mix4};
+pub use modal::{solve_complex, symmetric};
 pub use optics::{kerr_phase, OpticalPlan, PulseResponse, SpectralStep};
 use pair::Pair as P;
 pub use spectra::{bloch, cascade, permittivity, sturm};

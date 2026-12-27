@@ -3,7 +3,7 @@ import {validateMaterial} from "./materials.js";
 
 const messages = ["", "Invalid batch or matrix dimensions", "Outside the physical domain",
   "Singular source, pole or internal resonance", "Outside the numerical range",
-  "Nonlinear iteration did not converge. Refine the step or check the material parameters."];
+  "Iteration did not converge. Check the step, material parameters or matrix conditioning."];
 const limit = 8 * 1024 * 1024; // binary64 elements per instance
 function buffer(a, stride = 1) {
   if (!(a instanceof Float64Array) && !Array.isArray(a)) throw new TypeError("Expected a flat numeric buffer");
@@ -90,6 +90,43 @@ function nonlinear(exchange) {
   };
 }
 
+// Shared Fourier-mode and material operations. All inputs are read-only.
+function metamaterials(exchange) {
+  function input(a) {
+    if (!(a instanceof Float64Array) || !a.length) throw new TypeError("Expected a nonempty Float64Array");
+  }
+  return {
+    eigen(matrix) {
+      input(matrix);
+      const n=Math.sqrt(matrix.length);
+      if (!Number.isInteger(n)) throw new RangeError(messages[1]);
+      const out=exchange(14,n,0,[matrix],n+matrix.length);
+      return {values:out.subarray(0,n),vectors:out.subarray(n)};
+    },
+    solveComplex(matrix,rhs) {
+      input(matrix); input(rhs);
+      const n=Math.sqrt(matrix.length/2);
+      if (!Number.isInteger(n) || rhs.length%(2*n)) throw new RangeError(messages[1]);
+      return exchange(15,n,0,[matrix,rhs],rhs.length);
+    },
+    floquet(detuning,ratios,phases,beta,eta,loss,cycles) {
+      input(detuning); input(ratios); input(phases);
+      if (detuning.length!==ratios.length) throw new RangeError(messages[1]);
+      return exchange(18,detuning.length,0,
+        [detuning,ratios,buffer([beta,eta,loss,cycles]),phases],2*detuning.length+3);
+    },
+    ringBatch(frequencies,resonance,damping,filling) {
+      input(frequencies);
+      return exchange(16,frequencies.length,resonance,[frequencies,buffer([damping,filling])],2*frequencies.length);
+    },
+    pushForward(j,t) {
+      input(j); input(t);
+      if (j.length!==t.length || j.length%9) throw new RangeError(messages[1]);
+      return exchange(17,j.length/9,0,[j,t],j.length);
+    }
+  };
+}
+
 /** Create an independent, synchronous backend from fields-simd.wasm bytes
  * or a compiled module. Writable inputs are changed only after the entire call succeeds. */
 export function createKernels(bytes) {
@@ -137,8 +174,11 @@ export function createKernels(bytes) {
     exchange(id,count,courant,parts,null,2);
   }
 
+  const modal=metamaterials(exchange);
   return {
     ...nonlinear(exchange),
+    ...modal,
+    solve:modal.solveComplex,
     /** Implicitly closed xyz vertices. The probe and result buffers are flat xyz triples. */
     loopField(vertices, current, points) {
       if (!Array.isArray(vertices)) throw new TypeError("Expected an array of vertices");
