@@ -4,6 +4,21 @@ Import the modules directly from this directory in a browser, or use the
 package exports from Node 22 or later inside the repository. No DOM, worker,
 graphics device or sibling checkout is needed.
 
+## Metamaterials
+
+Start with the [worked comparisons and SIMD guide](docs/metamaterials.md).
+Use exp(+iωt), frequencies in Hz and distances in metres.
+
+| Guide | What you can calculate |
+| --- | --- |
+| [Effective media](docs/effective.md) | Spherical mixtures, loaded split-ring permeability and branch-aware retrieval from complex slab data. |
+| [Tensor waves](docs/tensors.md) | Laminates, tilted uniaxial interfaces, hyperbolic refraction and zero-index slab limits. |
+| [Vector sheets](docs/sheets.md) | Huygens retarders, general tangential jumps, polarisation conversion and absorption. |
+| [Photonic bands](docs/photonic.md) | Two-dimensional periodic rods, holes and pixel cells, Bloch fields and sampled gaps. |
+| [Diffraction gratings](docs/rcwa.md) | Coupled Fourier orders and internal fields in shifted dielectric layers. |
+| [Transformation optics](docs/transformation.md) | Coordinate maps, cloaks, concentrators, material tensors, mapped rays and flux. |
+| [Tunable resonators](docs/modulation.md) | Travelling modulation, directional sideband conversion, bias work and Kerr bistability. |
+
 ## Nonlinear models
 
 | Guide and module | What you can calculate |

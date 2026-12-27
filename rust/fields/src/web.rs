@@ -83,7 +83,7 @@ fn dispatch(data: &mut [f64], kind: u32, n: usize, param: f64) -> Result {
         let (h, eps) = rest.split_at_mut(nodes - 1);
         return super::yee_pec(e, h, eps, param, n);
     }
-    // All packed row counts below are at most eight times n.
+    // The exchange limit bounds n before taking strides. Guard n² separately.
     if n > data.len() {
         return Err(Error::Shape);
     }
@@ -157,6 +157,46 @@ fn dispatch(data: &mut [f64], kind: u32, n: usize, param: f64) -> Result {
             let (up, rest) = rest.split_at(n);
             let (weights, fields) = rest.split_at(n);
             super::relay_sweep(down, up, weights, state, fields, out)
+        }
+        14 if n > 0
+            && n.checked_mul(n) == Some((data.len() - n) / 2)
+            && (data.len() - n) % 2 == 0 =>
+        {
+            let (matrix, out) = data.split_at_mut(n * n);
+            let (values, vectors) = out.split_at_mut(n);
+            super::symmetric(matrix, values, vectors)
+        }
+        15 if n > 0
+            && n.checked_mul(n).is_some_and(|len| len < data.len() / 2)
+            && data.len() % 2 == 0 =>
+        {
+            let (matrix, rest) = data.split_at_mut(2 * n * n);
+            let (rhs, out) = rest.split_at_mut(rest.len() / 2);
+            out.copy_from_slice(rhs);
+            super::solve_complex(n, matrix, out)
+        }
+        16 if data.len() == 3 * n + 2 => {
+            let (input, out) = data.split_at_mut(n + 2);
+            super::ring_batch(&input[..n], param, input[n], input[n + 1], out)
+        }
+        17 if data.len() == 27 * n => {
+            let (input, out) = data.split_at_mut(18 * n);
+            let (j, t) = input.split_at(9 * n);
+            super::push_forward(j, t, out)
+        }
+        // Detunings, frequency ratios, four bias parameters, phases.
+        18 if data.len() > 4 * n + 7 => {
+            let (input, out) = tail(data, 2 * n + 3)?;
+            let (detuning, rest) = input.split_at(n);
+            let (ratios, rest) = rest.split_at(n);
+            let (params, phases) = rest.split_at(4);
+            super::floquet_chain(
+                detuning,
+                ratios,
+                phases,
+                params.try_into().map_err(|_| Error::Shape)?,
+                out,
+            )
         }
         _ => Err(Error::Shape),
     }

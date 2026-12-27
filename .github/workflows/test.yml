@@ -30,12 +30,13 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - name: Verify radio and nonlinear reference values
+      - name: Verify radio, grating and nonlinear reference values
         run: |
           python3 -m venv .venv
           .venv/bin/pip install sympy==1.14.0 mpmath==1.3.0
           .venv/bin/python oracle/radio/generate.py --check
           .venv/bin/python oracle/nonlinear/generate.py --check
+          .venv/bin/python oracle/grating/generate.py --check
       - name: Test native Rust and reproduce the shipped WebAssembly
         run: |
           rustup toolchain install 1.85.1 --profile minimal --target wasm32-unknown-unknown
@@ -50,7 +51,7 @@ jobs:
           cargo test --locked --manifest-path rust/fields/Cargo.toml
           cargo test --locked --manifest-path rust/fields/Cargo.toml --features portable
           node rust/fields/build.mjs --check
-          node --test tests/kernels.test.mjs tests/nonlinear-kernels.test.mjs
+          node --test tests/kernels.test.mjs tests/nonlinear-kernels.test.mjs tests/metamaterial-kernels.test.mjs tests/rcwa.test.mjs
 
   proofs:
     name: Lean physics checks

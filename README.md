@@ -100,6 +100,12 @@ parametric oscillation, pulse broadening, Kerr combs, saturating media
 and magnetic hysteresis. Each solver runs in JavaScript with optional
 [Rust and Wasm SIMD acceleration](js/docs/nonlinear.md).
 
+Run `node examples/metamaterials.mjs` to retrieve the index of a loaded
+ring array with a specified electric response, compare a grating with
+a homogeneous slab and trace power into polarisation and frequency
+channels. The [metamaterial guides](js/README.md#metamaterials) include
+2D photonic bands, transformation optics and optional SIMD acceleration.
+
 ## Choose a calculation
 
 | Module | What it computes | Conventions to check |
