@@ -117,6 +117,20 @@ test('Slab · a negative-index lens recovers the entire source profile at both i
   t.diagnostic('Largest absolute image or power error '+worst)
 })
 
+test('Slab · reject unresolved Gaussian power and amplitude before normalising', ()=>{
+  const beam={source:'beam',tilt:35}
+  // At 700 the amplitudes still survive but their squares round to zero.
+  for (const waist of [700,1000,10000]) {
+    assert.throws(()=>solveSlab({...beam,waist}), {name:'RangeError',message:/Unresolved source spectrum/})
+  }
+  // Small but representable off-bin weights and an exactly centred mode.
+  for (const options of [{...beam,waist:100},{...beam,tilt:0,waist:10000}]) {
+    const f=solveSlab(options)
+    assert.ok(f.re.every(Number.isFinite) && f.im.every(Number.isFinite))
+    assert.ok(Math.abs(f.T-1)<2e-13 && f.R===0)
+  }
+})
+
 test('Slab · two coherent sources, finite evanescent band and loss', t=>{
   const pair={micro:true,a:.25,d:.5,source:'pair',separation:.34,evanescent:true}
   const ideal=solveSlab(pair)
