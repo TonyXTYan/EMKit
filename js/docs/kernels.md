@@ -36,6 +36,10 @@ so it survives subsequent calls and memory growth.
 The [nonlinear models](nonlinear.md) use the same loader. Their optical
 carrier, in-place arrays and coupled time steps are described separately.
 
+The [metamaterial kernels](metamaterials.md#optional-rust-and-wasm-kernels)
+add real eigenmodes, complex scattering, ring sweeps, coordinate maps
+and time-modulated resonators.
+
 ## Linear field kernels
 
 Use flat arrays or `Float64Array` for numeric buffers. Complex entries take
