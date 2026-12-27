@@ -54,7 +54,7 @@ The six [EMKit proof modules](../lean/EMKitChecks) check exact identities
 used by the algorithms. These include cancellation-resistant segment and
 retarded-time formulae, the sign of oscillator loss, cascade elimination,
 local staggered energy balances and tridiagonal elimination. The companion
-[physics library](https://github.com/TonyXTYan/physlib_Electromagnetism/pull/7)
+[physics library](https://github.com/TonyXTYan/physlib_Electromagnetism/blob/main/README.md#six-field-and-material-models)
 proves the underlying continuum and algebraic results. Floating-point
 errors, convergence and agreement between implementations are tested
 separately. From the repository root run

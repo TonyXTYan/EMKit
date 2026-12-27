@@ -69,6 +69,9 @@ The wrapper throws for invalid inputs, unresolved poles or resonances and
 detected out-of-range arithmetic. Caller-owned Yee arrays are updated only
 on success. In native Rust discard the output on error. Finite inputs alone
 cannot guarantee resolution of very small gaps, extreme boosts or cancellation.
+In particular, `loopField` squares distances in metres directly. At extreme
+scales those squares can underflow or overflow in binary64 even when the
+JavaScript solver can still evaluate a distance with `Math.hypot`.
 
 ## Reproduce and compare
 
