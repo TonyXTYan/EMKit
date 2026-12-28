@@ -58,7 +58,7 @@ test("every lab page is self-contained with a valid inline bundle", t => {
 test("settings links work at a subpath, on direct routes and in a renamed offline file", () => {
   const site = "https://example.org/teaching/emkit/";
   const [game, echo] = manifest(demos);
-  for (const path of ["", "index.html", "lab/nmr/", "lab/nmr/index.html", "lab/spin-echo", "embed/spin-echo/"]) {
+  for (const path of ["", "index.html", "lab/nmr/", "lab/nmr/index.html", "lab/nmr/original.html", "original.html", "lab/spin-echo", "embed/spin-echo/"]) {
     const base = site + path + "?seed=2#nmr";
     assert.equal(address(base, echo, "time=48"), site + "lab/spin-echo/?time=48");
     assert.equal(address(base, game, "seed=17", true), site + "embed/nmr/?seed=17");

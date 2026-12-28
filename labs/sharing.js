@@ -89,7 +89,7 @@ export function decode(d, text) {
 
 /** Old links can outlive a setting. Keep every usable option and report the rest. */
 export function readLink(d, search = "") {
-  const shell = ["appearance", "canvas", "panel", "experience", "filter", "group"];
+  const shell = ["appearance", "canvas", "panel", "experience", "filter", "group", "layout", "readingSize", "readingMotion", "debug"];
   const query = new URLSearchParams();
   const extra = new Map();
   const wrong = [];

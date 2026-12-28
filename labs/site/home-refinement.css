@@ -1,0 +1,26 @@
+/* EM uses the same quiet code-led homepage as the other native kits. */
+.kit-home-v49 .pair-code-actions{margin:0;gap:3px;justify-content:flex-end}
+/* Two columns on desktop; no duplicate in-flow previews in the same slot. */
+.kit-home-v49 .compact-intro{align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,min(38%,17rem));gap:clamp(.8rem,2vw,1.5rem);padding:0 0 .7rem}
+.kit-home-v49 .compact-intro h1{white-space:normal;overflow-wrap:anywhere}
+.kit-home-v49 .compact-intro .em-hero{width:100%;max-width:17rem;margin:0;justify-self:end;min-width:0}
+.kit-home-v49 .em-hero .picture{width:100%;max-width:100%;aspect-ratio:8/5;border-color:var(--edge)}
+.kit-home-v49 .em-hero .picture img{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain}
+:root[data-theme=dark] .kit-home-v49 .em-hero .when-light,:root:not([data-theme=dark]) .kit-home-v49 .em-hero .when-dark{display:none}
+.kit-home-v49 .em-hero figcaption{margin:.35rem 0 0;padding:0;font:.75rem/1.25 system-ui,sans-serif;display:flex;gap:.3rem;align-items:center}
+.kit-home-v49 .em-hero figcaption button{font:.76rem/1.2 system-ui,sans-serif;min-height:27px;padding:.25rem .4rem;white-space:nowrap}
+.kit-home-v49 .em-live-intro:empty{display:none!important}
+.kit-home-v49 .em-live-intro:not(:empty){max-width:840px;margin:.2rem auto .8rem}
+.kit-home-v49 .em-live-intro iframe{width:100%;height:clamp(280px,50vh,440px)}
+@media(min-width:861px) and (max-height:820px){
+ :root:is([data-font-size="90"],[data-font-size="100"]) .kit-home-v49:not([data-showcase-layout=rows]) .compact-intro .em-hero{max-width:14rem}
+}
+@media(max-width:680px){.kit-home-v49 .compact-intro{grid-template-columns:minmax(0,1fr);gap:.7rem}.kit-home-v49 .compact-intro .em-hero{justify-self:start;max-width:19rem}}
+@media(pointer:coarse){.kit-home-v49 .em-hero button{min-height:44px}}
+
+.kit-home-v49 .compact-row-controls{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}
+
+/* Native global section[id] rules otherwise add a 72px vertical gap to
+   pinned rows. Use the same compact rhythm as the shared catalogue. */
+:root[data-layout][data-catalogue-view][data-catalogue-density] .kit-unified .native-catalogue-results .native-topic-bin.pinned-row{padding:6px 0 8px}
+.kit-home-v49 .em-hero figcaption{flex-wrap:wrap;overflow-wrap:anywhere}

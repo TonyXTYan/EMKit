@@ -76,3 +76,19 @@
   .head { align-items: center; padding-inline: 4px; }
   .head button { padding-inline: 2px; }
 }
+
+/* Reading size changes controls and chrome, not the plotted data. */
+:root[data-reading-size="90"] :is(.tool,#side,#answer){font-size:90%}
+:root[data-reading-size="120"] :is(.tool,#side,#answer){font-size:120%}
+:root[data-reading-size="140"] :is(.tool,#side,#answer){font-size:140%}
+:root[data-reading-size="160"] :is(.tool,#side,#answer){font-size:160%}
+[data-reading-size]:not([data-reading-size="100"]) :is(.tool,#side,#answer) :is(label,button,p,select,input,h3){font-size:inherit}
+[data-motion="reduce"] *{scroll-behavior:auto!important;animation-duration:.001ms!important;transition-duration:.001ms!important}
+.em-lab-nav{display:flex;flex-wrap:wrap;gap:.5rem 1em;padding:8px var(--gutter);border-bottom:1px solid var(--line);font-size:.85rem}
+@media(min-width:1000px){.detective,.split{align-items:start}#answer,#side{max-height:calc(100svh - var(--head));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}}
+
+/* Hosted pages share the cross-kit title/prose font while preserving local
+   portable defaults and using system controls and monospaced numeric values. */
+[data-hosted-lab=true] :is(h1,h2,h3,.identity,.peak-title,.guide p,.related){font-family:var(--preview-font)}
+[data-hosted-lab=true] :is(.head,.tool,button,select,input,textarea,label,legend,summary){font-family:var(--ui-font)}
+[data-hosted-lab=true] :is(output,input[type=number],code,pre,.numbers dd,.readings td){font-family:var(--numeric)}

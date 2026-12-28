@@ -8,8 +8,8 @@ export function address(base, record, query, frame = false) {
   const url = new URL(base);
   const local = url.protocol === "file:";
   if (frame && local) throw new Error("Open the hosted lab to copy an iframe.");
-  const deep = /\/(lab|embed)\/[^/]+(?:\/(?:index\.html)?)?$/.test(url.pathname);
-  if (deep && !local && !url.pathname.endsWith("index.html") && !url.pathname.endsWith("/")) url.pathname += "/";
+  const deep = /\/(lab|embed)\/[^/]+(?:\/(?:(?:index|original)\.html)?)?$/.test(url.pathname);
+  if (deep && !local && !url.pathname.endsWith("index.html") && !url.pathname.endsWith("original.html") && !url.pathname.endsWith("/")) url.pathname += "/";
   const route = record.routes[frame ? "embed" : "lab"];
   const target = local ? url : new URL((deep ? "../../" : "") + route, url);
   target.search = query;

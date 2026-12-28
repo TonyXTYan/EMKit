@@ -25,6 +25,12 @@ const files = [
 // The other files in kit/ are local adapters. Only JavaScript runs here and
 // the offline lab includes the film writer in the same script.
 const changes = {
+  "kit/style.js": [["const styles = {\n", `const styles = {\n  contrast: {
+    called: "High contrast",
+    paper: "#000000", ink: "#ffffff", strong: "#ffffff", soft: "#eeeeee", bar: "#cccccc", rule: "#bbbbbb", line: "#737373", well: "#111111",
+    apart: ["#77e7ff", "#ffd270", "#85f5ba"],
+  },
+`]],
   "kit/controls.js": [[/\n\n$/, "\n"]],
   "kit/pictures.js": [
     // Only the canvas and SVG paths are needed. Keep the camera for the globe.
@@ -40,7 +46,7 @@ const changes = {
       `function embedSite() {
   const base = globalThis.document?.baseURI;
   if (!/^https?:/.test(base)) return null;
-  const deep = /\\/(lab|embed)\\/[^/]+\\/(index\\.html)?$/.test(new URL(base).pathname);
+  const deep = /\\/(lab|embed)\\/[^/]+\\/((?:index|original)\\.html)?$/.test(new URL(base).pathname);
   return new URL(deep ? "../../embed/" : "embed/", base).href;
 }`],
     ["export function asFrame(view) {", `export function asFrame(view) {

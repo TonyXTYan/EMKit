@@ -12,19 +12,45 @@ function appearance(views) {
   const root = document.documentElement;
   const scheme = matchMedia("(prefers-color-scheme: dark)");
   const search = new URLSearchParams(location.search);
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let previousMotion;
+  let preferences={};
+  try { preferences=JSON.parse(localStorage.getItem("physics-doc-reading-v1"))||{}; } catch { /* Optional storage */ }
+  $("debug").hidden=search.get("debug")!=="1";
+  const reduced=()=>$("readingMotion").value==="reduce"||($("readingMotion").value==="system"&&motion.matches);
+  for(const [id,value] of [["readingSize",search.get("readingSize")??preferences.size??"100"],["readingMotion",search.get("readingMotion")??preferences.motion??"system"]]){
+    if(Array.from($(id).options).some(option=>option.value===String(value)))$(id).value=String(value);
+    else if(id==="readingSize")$(id).value="100";
+  }
+  const persistReading=()=>{try{localStorage.setItem("physics-doc-reading-v1", JSON.stringify({...preferences,size:$("readingSize").value,motion:$("readingMotion").value}));}catch{}};
+  for(const id of ["readingSize","readingMotion"])$(id).onchange=()=>{persistReading();refresh();};
   const canvas = () => $("canvas").value === "auto" ? root.dataset.theme : $("canvas").value;
   const refresh = () => {
     const choice = $("appearance").value;
     root.dataset.theme = choice === "system" ? (scheme.matches ? "dark" : "light") : choice;
+    root.dataset.contrast = String(choice === "contrast");
+    root.dataset.readingSize = $("readingSize").value;
+    root.dataset.motion = reduced() ? "reduce" : "full";
+    if (reduced() && previousMotion!==true) for (const view of views.values()) view.pause();
+    previousMotion=reduced();
     root.dataset.panel = $("panel").value;
     root.dataset.experience = $("experience").value;
     $("restore").hidden = root.dataset.panel !== "hidden";
     for (const view of views.values()) if (view.theme.name !== canvas()) view.theme = canvas();
+    for (const a of document.querySelectorAll(".em-lab-nav [data-kit-destination], #related[data-kit-destination]")) {
+      const url=new URL(a.getAttribute("href"),location.href); const role=a.dataset.kitDestination;
+      const layout=$("experience").value==="academic"?(role==="docs"?"academic":"plain"):(role==="docs"?"modern":role==="lab"?"workbench":"native");
+      url.searchParams.set("layout",layout);url.searchParams.set("theme",choice);
+      url.searchParams.set(role==="lab"?"readingSize":"size",$("readingSize").value);
+      url.searchParams.set(role==="docs"?"motion":"readingMotion",$("readingMotion").value);
+      a.href=url.href;
+    }
     dispatchEvent(new CustomEvent("qmkit-theme", { detail: root.dataset.theme }));
   };
   for (const key of ["appearance", "canvas", "panel", "experience"]) {
     const select = $(key);
     let value = search.get(key);
+    if (key === "experience" && !value && search.has("layout")) value=["academic","plain"].includes(search.get("layout"))?"academic":"modern";
     if (key === "appearance" && !value) {
       value = search.get("theme");
       try { value ??= localStorage.getItem("emkit-appearance"); } catch { /* Offline storage is optional. */ }
@@ -54,8 +80,9 @@ function appearance(views) {
     if (e.key.toLowerCase() === "s" || (e.key === "Escape" && root.dataset.panel === "hidden")) togglePanel();
   });
   scheme.addEventListener("change", refresh);
+  motion.addEventListener("change", refresh);
   refresh();
-  return canvas;
+  return {canvas,reduced,refresh};
 }
 
 function install(view, record) {
@@ -116,7 +143,7 @@ export function workbench(views) {
   if (location.protocol === "https:" || location.protocol === "http:") {
     $("catalogue").querySelector("nav").append($("radio-links").content);
   }
-  const canvas = appearance(views);
+  const {canvas,reduced,refresh} = appearance(views);
   let current;
   const render = exporter(() => current);
   $("speed").onchange = e => {
@@ -162,8 +189,13 @@ export function workbench(views) {
     $("model").textContent = record.model;
     $("limits").textContent = record.limits;
     const next = records.find(r => r.name === record.related[0]);
-    $("related").href = next.routes.standalone;
+    const related = $("related");
+    if(document.body.dataset.hostedLab==="true"){
+      related.href="../"+next.name+"/";
+      related.dataset.kitDestination="lab";
+      refresh();
+    }else related.href=next.routes.standalone;
     $("related").textContent = next.title;
   }
-  return { canvas, show };
+  return { canvas, reduced, show };
 }

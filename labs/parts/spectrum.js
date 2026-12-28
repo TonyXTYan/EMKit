@@ -17,7 +17,7 @@ function trace(model, high, low, mhz, count) {
 // Space the labels out from each end and average the two layouts. Both
 // respect the minimum gap, so their average does too. Bound each label by
 // the space needed for its neighbours, even if every peak coincides.
-function placeLabels(centres, gap, edge, w) {
+function placeLabels(centres, gap, edge, end) {
   const order = centres.map((_, i) => i).sort((i, j) => centres[i] - centres[j]);
   const right = order.map(i => centres[i]);
   const left = [...right];
@@ -27,22 +27,23 @@ function placeLabels(centres, gap, edge, w) {
   const labels = [];
   order.forEach((index, i) => {
     const mean = (left[i] + right[i]) / 2;
-    labels[index] = Math.max(edge + i * gap, Math.min(mean, w - edge - (last - i) * gap));
+    labels[index] = Math.max(edge + i * gap, Math.min(mean, end - (last - i) * gap));
   });
   return labels;
 }
 
 function geometry({ w, h, frame: { groups, reference } }) {
   const small = w < 560 || h < 120;
-  const edge = small ? 17 : 32;
+  const edge = small ? 43 : 54;
+  const end = w - (small ? 17 : 32);
   const high = Math.max(3, Math.ceil(Math.max(...(reference ?? groups).map(g => g.ppm)) + 0.45));
-  const x = ppm => edge + (w - 2 * edge) * (1 - ppm / high);
+  const x = ppm => edge + (end - edge) * (1 - ppm / high);
   const centres = groups.map(g => x(g.ppm));
-  const gap = Math.min(small ? 42 : 66, (w - 2 * edge) / Math.max(1, groups.length - 1));
-  const labels = placeLabels(centres, gap, edge, w);
+  const gap = Math.min(small ? 42 : 66, (end - edge) / Math.max(1, groups.length - 1));
+  const labels = placeLabels(centres, gap, edge, end);
   const size = Math.min(small ? 11 : 14, gap / 3);
   const top = small ? 29 : 45;
-  const floor = h - (small ? 29 : 42);
+  const floor = h - (small ? 47 : 57);
   return { x, edge, high, small, top, floor, centres, labels, size };
 }
 
@@ -59,6 +60,7 @@ export function drawSpectrum(c, state) {
   if (w < 90 || h < 85) return;
   const { x, high, small, top, floor, edge, centres, labels, size } = geometry(state);
   const [blue, amber] = theme.apart;
+  const contrast = theme.name === "contrast";
   const height = floor - top;
   const model = spectrum(groups, mhz);
   const data = trace(model, high, 0, mhz, Math.ceil(2 * w));
@@ -68,25 +70,40 @@ export function drawSpectrum(c, state) {
   const max = background.reduce((v, [, y]) => Math.max(v, y), 0);
   const y = v => floor - v / max * height * 0.94;
   const active = centres[focus];
-  const band = Math.max(10, (w - 2 * edge) * 0.11 / high);
+  const band = Math.max(10, (x(0) - edge) * 0.11 / high);
   c.save();
   c.fillStyle = blue;
   c.globalAlpha = theme.light ? 0.09 : 0.11;
   c.fillRect(active - band, top - 4, band * 2, height + 4);
   c.restore();
 
+  // The full sample's tallest line is 1, even when one component is isolated.
+  // The integral overlay has its own gain and does not use this scale.
+  const axisSize = small ? 12 : 14;
+  const axis = theme.light ? theme.soft : theme.bar;
+  c.save();
+  c.translate(axisSize / 2 + 2, (floor + y(max)) / 2);
+  c.rotate(-Math.PI / 2);
+  text(c, "Relative intensity", 0, 0, theme.ink, axisSize);
+  c.restore();
+  text(c, "Chemical shift δ (ppm)", (edge + x(0)) / 2, h - axisSize, theme.ink, axisSize);
+  polyline(c, [[edge, y(max)], [edge, floor]], axis, 1);
   for (let k = 0; k <= 4; k++) {
-    const yy = floor - height * k / 4;
-    polyline(c, [[edge, yy], [w - edge, yy]], k ? theme.line : theme.rule, 1, k ? [2, 5] : []);
+    const yy = y(max * k / 4);
+    polyline(c, [[edge, yy], [x(0), yy]], k ? theme.line : axis, 1, k ? [2, 5] : []);
+    if (k % 2 === 0) {
+      polyline(c, [[edge - 4, yy], [edge, yy]], axis, 1);
+      text(c, String(k / 4), edge - 8, yy, theme.soft, axisSize, "right");
+    }
   }
   for (let i = 0; i <= high * 10; i++) {
     const xx = x(i / 10);
     const major = i % 10 === 0;
     if (major) {
-      polyline(c, [[xx, top], [xx, floor]], theme.line, 0.8);
-      text(c, String(i / 10), xx, floor + (small ? 18 : 24), theme.soft, size);
+      if (i !== high * 10) polyline(c, [[xx, top], [xx, floor]], theme.line, 0.8);
+      text(c, String(i / 10), xx, floor + (small ? 17 : 20), theme.soft, axisSize);
     }
-    polyline(c, [[xx, floor], [xx, floor + (major ? 7 : 3)]], theme.rule, 1);
+    polyline(c, [[xx, floor], [xx, floor + (major ? 7 : 3)]], axis, 1);
   }
   if (reference) {
     polyline(c, background.map(([d, v]) => [x(d), y(v)]), theme.rule, small ? 1.4 : 2);
@@ -94,14 +111,14 @@ export function drawSpectrum(c, state) {
   if (integrals === "on") {
     const total = full.integral(-Infinity);
     const step = data.map(([d]) => [x(d), floor - height * (0.12 + 0.66 * model.integral(d) / total)]);
-    polyline(c, step, amber, small ? 1.4 : 1.9);
+    polyline(c, step, amber, contrast ? 2 : small ? 1.4 : 1.9);
   }
   const curve = data.map(([d, v]) => [x(d), y(v)]);
   c.save();
   c.globalAlpha = 0.12;
   polyline(c, curve, blue, small ? 4 : 7);
   c.globalAlpha = 1;
-  polyline(c, curve, blue, small ? 1.45 : 2.2);
+  polyline(c, curve, blue, contrast ? 2.5 : small ? 1.45 : 2.2);
   c.restore();
 
   // Draw the selected leader last so another signal at the same shift never hides it.

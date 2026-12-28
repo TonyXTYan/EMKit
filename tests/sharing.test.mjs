@@ -129,3 +129,10 @@ test("copied JavaScript calls mount with radians, waits to resume and applies th
     assert.deepEqual(calls, d === game ? [["blend", "3:2"]] : ["ready", "play"]);
   }
 });
+
+
+test("shared reading preferences do not change native simulation settings",()=>{
+  const native=readLink(game,"?p.mhz=400&seed=42");
+  const styled=readLink(game,"?p.mhz=400&seed=42&layout=plain&readingSize=160&readingMotion=reduce&debug=1");
+  assert.deepEqual(styled,native);
+});

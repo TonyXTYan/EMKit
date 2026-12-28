@@ -17,7 +17,7 @@ function render(shifts, w) {
   const labels = [];
   const c = new Recorder();
   c.fillText = (text, x, y) => {
-    if (text.includes(".")) labels.push({ text, x, y, width: c.measureText(text).width });
+    if (text.includes(".") && y < 25) labels.push({ text, x, y, width: c.measureText(text).width });
   };
   drawSpectrum(c, state);
   labels.sort((a, b) => a.x - b.x);
@@ -59,4 +59,14 @@ test("plot taps use true chemical shifts and the arrow keys step through coincid
   assert.equal(state.frame.focus, 0);
   pickPeak.key("ArrowLeft", state, view);
   assert.equal(state.frame.focus, 2);
+});
+
+
+test("spectrum includes physical axes and normalised ticks in both light and high contrast",()=>{
+  for(const theme of [themes.light,themes.dark,themes.contrast]){
+    const state={w:400,h:190,theme,params:{mhz:400,integrals:"on"},frame:{groups:[{ppm:1.25,n:0,h:1,j:0}],focus:0}};
+    const labels=[];const recorder=new Recorder();recorder.fillText=(text,x,y)=>labels.push({text,x,y});
+    drawSpectrum(recorder,state);
+    for(const text of ["Relative intensity","Chemical shift δ (ppm)","0","0.5","1"])assert.ok(labels.some(row=>row.text===text),text);
+  }
 });

@@ -29,9 +29,8 @@
 .integral { margin-left: auto; gap: 8px; font-size: 14px; cursor: pointer; }
 .integral input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 #field { width: auto; background: var(--paper); font-size: 14px; }
-.instrument #stage { flex: 1; min-height: 0; margin: clamp(14px,4vh,64px) calc(-1 * min(1.8vw, 26px)) 0; }
-.axis, .instruction { text-align: center; font-size: 14px; color: var(--soft); }
-.axis { margin: 0 0 clamp(18px,4svh,58px); }
+.instrument #stage { flex: 1; min-height: 0; margin: clamp(14px,4vh,64px) calc(-1 * min(1.8vw, 26px)) clamp(18px,4svh,58px); }
+.instruction { text-align: center; font-size: 14px; color: var(--soft); }
 .instruction { margin: 14px 0 0; max-width: none; }
 #detail { display: grid; grid-template-columns: 1fr minmax(180px,1fr); gap: 4%; align-items: center; padding: clamp(16px,2.7vh,32px) clamp(16px,2.3vw,42px); background: var(--well); border: 1px solid var(--line); border-radius: var(--corner); }
 .signals { gap: 12px; }
@@ -89,8 +88,7 @@
   .instrument { height: clamp(500px,65svh,640px); min-height: 0; position: relative; top: 0; padding-block: 14px 12px; }
   .instrument:has(#isolate:not([hidden])) { height: clamp(554px,72svh,700px); }
   .set-up { margin-bottom: 16px; }
-  .instrument #stage { margin-top: 16px; }
-  .axis { margin-bottom: 12px; }
+  .instrument #stage { margin-block: 16px 12px; }
   .instruction { display: none; }
   #detail { padding: 12px 20px; }
   #answer { border: none; padding: 12px var(--gutter) 28px; }
@@ -113,7 +111,7 @@
   .formula { margin-top: 3px; }
   .sample { gap: 10px; }
   .sample h1 { font-size: 24px; }
-  .sample p, .axis, .integral, #field { font-size: 12px; }
+  .sample p, .integral, #field { font-size: 12px; }
   #field { height: 32px; padding: 0 4px; }
   #vials { gap: 1px; padding: 0; }
   #vials svg { width: 11px; }
