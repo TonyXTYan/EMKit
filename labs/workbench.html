@@ -3,17 +3,17 @@
   <div class="identity"><span>EMKit</span><strong id="lab-title"></strong></div>
   <button data-open="view">View</button>
   <button data-open="export">Export</button>
-  <button data-open="simulation">Simulation</button>
+  <button data-open="simulation">Advanced parameters</button>
   <button id="guide">Guide</button>
 </header>
 <p id="compact-score" hidden></p>
 <dialog class="tool" id="view" aria-labelledby="view-title">
   <form method="dialog"><h2 id="view-title">View</h2><button>Close</button></form>
   <label class="setting">Page appearance
-    <select id="appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    <select id="appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option><option value="contrast">High contrast</option></select>
   </label>
   <label class="setting">Canvas
-    <select id="canvas"><option value="auto">Follow page</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    <select id="canvas"><option value="auto">Follow page</option><option value="light">Light</option><option value="dark">Dark</option><option value="contrast">High contrast</option></select>
   </label>
   <label class="setting">Style
     <select id="experience"><option value="modern">Modern</option><option value="academic">Academic</option></select>
@@ -21,11 +21,13 @@
   <label class="setting">Side panel <kbd>S</kbd>
     <select id="panel"><option value="right">Right</option><option value="left">Left</option><option value="hidden">Hidden</option></select>
   </label>
+  <label class="setting">Text size<select id="readingSize"><option value="90">90%</option><option value="100">100%</option><option value="120">120%</option><option value="140">140%</option><option value="160">160%</option></select></label>
+  <label class="setting">Motion<select id="readingMotion"><option value="system">System</option><option value="reduce">Reduce</option><option value="full">Full</option></select></label>
   <div data-for="nmr" id="spectrum-view"></div>
   <div data-for="spin-echo" id="echo-view"></div>
 </dialog>
 <dialog class="tool" id="simulation" aria-labelledby="simulation-title">
-  <form method="dialog"><h2 id="simulation-title">Simulation</h2><button>Close</button></form>
+  <form method="dialog"><h2 id="simulation-title">Advanced parameters</h2><button>Close</button></form>
   <div data-for="nmr">
     <label class="setting" id="spectrometer">Spectrometer</label>
     <p>Higher fields bring split lines closer together in ppm. Their spacing in hertz stays the same.</p>
@@ -36,11 +38,11 @@
     <label class="setting">Playback speed (×)<input type="number" min="0.1" max="10" step="any" id="speed"></label>
   </div>
   <details id="physicist">
-    <summary>Physicist</summary>
+    <summary>Model and limitations</summary>
     <p id="model"></p><p id="limits"></p>
     <p class="reading" id="measurement"></p>
   </details>
-  <details id="debug"><summary>Debug</summary><p id="diagnostics"></p></details>
+  <details id="debug" hidden><summary>Debug</summary><p id="diagnostics"></p></details>
 </dialog>
 <dialog class="tool" id="export" aria-labelledby="export-title">
   <form method="dialog"><h2 id="export-title">Export</h2><button>Close</button></form>

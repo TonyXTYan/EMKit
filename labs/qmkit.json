@@ -6,7 +6,7 @@
     "kit/advanced.js": {
       "from": "demos/kit/advanced.js",
       "changed": true,
-      "sha256": "b2ea10e610495f1a555e711ebc782c607b244dd0f750f717a4e98cf489f0f8e6"
+      "sha256": "29780545462670d2a79ad984d49a402c8a005df17173ae79b22982ffbffe7970"
     },
     "kit/colour.js": {
       "from": "demos/kit/colour.js",
@@ -95,8 +95,8 @@
     },
     "kit/style.js": {
       "from": "demos/kit/style.js",
-      "changed": false,
-      "sha256": "588c72b98570402a3beabbacce1421194465991ce9616c444d422abef0c3f88c"
+      "changed": true,
+      "sha256": "e0b834db3ac25a9369f26bfe8cfe242843efd6730a09300a5f22b05ee8e10368"
     },
     "kit/zip.js": {
       "from": "demos/kit/zip.js",

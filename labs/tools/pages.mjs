@@ -26,6 +26,8 @@ const safe = s => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
 const [detective, echo] = demos;
 
 function write(dir, lab, body, embed = "") {
+  const hosted = withDocs && !embed && dir.startsWith("lab/");
+  const nav = hosted ? `<nav class="em-lab-nav" aria-label="Kit navigation"><a data-kit-destination="home" href="../../">EMKit</a><a data-kit-destination="showcase" href="../../showcase/">Simulations</a><a data-kit-destination="docs" href="../../docs/${lab.name === "nmr" ? "labs.html" : "nmr.html"}">Documentation</a><a href="../../original.html#${lab.name}">Portable interface</a></nav>` : "";
   mkdirSync(join(out, dir), { recursive: true });
   writeFileSync(join(out, dir, "index.html"), `<!doctype html>
 <!-- EMKit with the lab interface from QMKit. Both under the following licence.
@@ -38,9 +40,10 @@ ${licence}-->
 <link rel="icon" href="data:,">
 ${embed ? asked : ""}
 <style>${css}</style>
+${hosted ? '<link rel="stylesheet" href="../../shared-ui/v85/typography.css">' : ""}
 </head>
-<body class="${embed}" data-lab="${lab.name}">
-${body}
+<body class="${embed}" data-lab="${lab.name}"${hosted ? ' data-hosted-lab="true"' : ""}>
+${nav}${body}
 <noscript>This lab needs JavaScript enabled.</noscript>
 <script>${script}</script>
 </body>
@@ -105,5 +108,7 @@ write("embed/spin-echo", echo, `
 writeRadio(out, catalogue, withDocs);
 if (withDocs) {
   const {writeDocs} = await import("./docs.mjs");
+  const {writeHosted} = await import("./hosted.mjs");
+  writeHosted(out);
   writeDocs(out);
 }

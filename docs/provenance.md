@@ -147,3 +147,12 @@ together. Record any intentional differences here.
 [gr-licence]: https://github.com/TonyXTYan/GRKit/blob/0a15a86d0ecf77301ef9a296c563d43b3a299236/LICENSE
 [geometry]: https://github.com/TonyXTYan/GRKit/blob/0a15a86d0ecf77301ef9a296c563d43b3a299236/crates/grkit-metric/src/kerr_newman.rs
 [electrovac]: https://github.com/TonyXTYan/GRKit/blob/0a15a86d0ecf77301ef9a296c563d43b3a299236/crates/grkit-metric/tests/metric_algebra.rs#L164-L254
+
+
+## Hosted presentation package
+
+The hosted page builder uses the public [presentation-core lock](../labs-shared.lock) and verifies the vendored manifest and all nineteen byte-identical generic source files before generating the catalogue. Local adapters and native EMKit catalogue metadata are separate from this package. The wave workbenches use an isolated presentation adapter over the same native EMKit calculation modules; the adjacent original paths and embedded pages use the existing workbench. The portable NMR builder remains independent.
+
+The four source excerpts refer to the immutable EMKit revision `8bab870d70080de9ea2fb27e123c3f4cf722bed5`, whose original code and model limits are recorded in the [local evidence metadata](../labs/site/evidence.json). The slab and poling poster SVGs were rendered from that native revision and their hashes are included in the generated `showcase-evidence.json`. NMR and Spin echo stills and Spin echo frames are rebuilt from the native headless rendering API. Specialised pages without a reviewed screenshot are truthfully labelled rather than illustrated with invented output. Font files retain their licence notices in the vendored font directories.
+
+The docs builder still derives scientific content and MathML from local Markdown; the generated `agent-index.json` binds the actual generated human route and Markdown SHA-256 to the source manifest. Reading controls, search and navigation are presentation, not proof or additional model validation.

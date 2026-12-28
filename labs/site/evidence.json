@@ -1,0 +1,34 @@
+[
+  {
+    "id": "nmr",
+    "code": "const model = spectrum(groups, mhz);",
+    "source": "labs/parts/spectrum.js",
+    "line": 63,
+    "guide": "docs/labs.html",
+    "scope": "First-order multiplets and weak coupling; rounded sample chemical shifts."
+  },
+  {
+    "id": "spin-echo",
+    "code": "const trail = Array.from({ length: 13 }, (_, i) => spins(p, Math.max(lastPulse, t - span * ((12 - i) / 12)), 33));",
+    "source": "labs/spin-echo.js",
+    "line": 34,
+    "guide": "docs/nmr.html",
+    "scope": "Ideal pulses and spin ensemble; common phenomenological relaxation."
+  },
+  {
+    "id": "slab",
+    "code": "f=solveSlab(s)",
+    "source": "labs/waves/slab.js",
+    "line": 403,
+    "guide": "docs/slab.html",
+    "scope": "Frequency-domain scalar slab model; finite angular spectrum, not full broadband electromagnetism."
+  },
+  {
+    "id": "poling",
+    "code": "s = simulate(p);",
+    "source": "labs/waves/poling.js",
+    "line": 113,
+    "guide": "docs/poling.html",
+    "scope": "One-axis envelope model; transverse effects and absorption are not resolved."
+  }
+]

@@ -168,6 +168,7 @@ function pages() {
       const { options, wrong } = query(demos.find(d => d.name === name));
       for (const problem of wrong) console.warn("EMKit", problem);
       options.theme = tools.canvas();
+      if (tools.reduced()) options.play=false;
       views.set(name, active === mystery.name ? detective(options) : spinEcho(options));
       if (active === lab.name && options.play && options.time !== undefined) {
         const view = views.get(name);

@@ -16,6 +16,8 @@ runs in a browser or Node without a build or third-party packages.
 
 [EMKit documentation](https://tonyxtyan.github.io/EMKit/docs/) · [Browse the labs](https://tonyxtyan.github.io/EMKit/)
 
+`npm run pages` builds the hosted catalogue, all ten native experiment routes and the Markdown-derived guides. The five shared workbenches are NMR detective, Spin echo and the three wave experiments; the five specialised native workbenches retain their own interfaces. `npm run labs` continues to build the self-contained portable NMR page. The hosted `original.html` provides the same portable interface, and the legacy NMR hash routes still resolve.
+
 ## Explore complex waves
 
 Run `npm run labs`, serve `dist/` over HTTP and open one of the paths below.

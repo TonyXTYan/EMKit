@@ -38,7 +38,7 @@ const styled = ({ theme: { name } }) => (name !== DEFAULT && Object.hasOwn(theme
 function embedSite() {
   const base = globalThis.document?.baseURI;
   if (!/^https?:/.test(base)) return null;
-  const deep = /\/(lab|embed)\/[^/]+\/(index\.html)?$/.test(new URL(base).pathname);
+  const deep = /\/(lab|embed)\/[^/]+\/((?:index|original)\.html)?$/.test(new URL(base).pathname);
   return new URL(deep ? "../../embed/" : "embed/", base).href;
 }
 /** What `view` shows as names and values, as an address or a slide has them. */

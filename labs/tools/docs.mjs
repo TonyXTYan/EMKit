@@ -91,6 +91,10 @@ function navigation(active) {
   </section>`).join("");
 }
 
+function reader(){
+  const field=(name,label,choices)=>`<fieldset><legend>${label}</legend>${choices.map(([value,title])=>`<label><input type="radio" name="${name}" value="${value}"> ${title}</label>`).join('')}</fieldset>`;
+  return `<details class="kit-view" data-kit-view><summary>View</summary><div class="kit-view-body">${field("layout","Theme",[["native","Modern"],["plain","Academic"]])}${field("theme","Appearance",[["system","System"],["light","Light"],["dark","Dark"],["contrast","High contrast"]])}${field("size","Text size",[90,100,120,140,160].map(n=>[String(n),n+"%"]))}${field("motion","Motion",[["system","System"],["reduce","Reduce"],["full","Full"]])}<button type="button" data-kit-view-done>Done</button></div></details>`;
+}
 function layout(id, content) {
   const title = id ? pages[id] + " · EMKit docs" : "EMKit documentation";
   return `<!doctype html>
@@ -102,11 +106,15 @@ function layout(id, content) {
 <link rel="icon" href="../radio/signal.svg">
 <link rel="stylesheet" href="docs.css">
 <script src="docs.js" defer></script>
+<script src="guide-search.js" defer></script><script src="guide-index.js" defer></script>
+<link rel="stylesheet" href="../shared-ui/v85/typography.css"><link rel="stylesheet" href="../shared-ui/v85/site-nav.css"><link rel="stylesheet" href="review.css">
+<link rel="alternate" type="application/json" href="agent-index.json" title="EMKit agent index">
+<script type="module" src="../shared-ui/v85/site-nav.mjs"></script>
 </head>
-<body>
-<header><div><a class="brand" href="../">${icon("wave")} EMKit</a>
-<a class="home" href="./">Documentation</a>
-<nav aria-label="Project"><a href="../">Labs</a><a href="${repo}">GitHub ↗</a></nav></div></header>
+<body data-kit-page="docs" class="em-docs">
+<header><div><a class="brand" data-kit-destination="home" href="../">${icon("wave")} EMKit</a>
+<a class="home" data-kit-destination="docs" href="./">Documentation</a>
+<nav aria-label="Project"><a data-kit-destination="home" href="../">Labs</a><a href="${repo}">GitHub ↗</a></nav>${reader()}</div></header>
 <div class="shell">
 <aside><details id="topics" open><summary>Browse guides ${icon("chevron")}</summary>
 <nav aria-label="Documentation"><a href="./"${id ? "" : ' aria-current="page"'}>Overview</a>
@@ -167,8 +175,11 @@ export function writeDocs(out) {
   const dest = join(out, "docs");
   mkdirSync(dest, { recursive: true });
   for (const file of ["docs.css", "docs.js"]) copyFileSync(join(root, "labs", file), join(dest, file));
+  copyFileSync(join(root,"labs/site/docs-review.css"),join(dest,"review.css"));
+  copyFileSync(join(root,"labs/site/guide-search.js"),join(dest,"guide-search.js"));
+  copyFileSync(join(root,"labs/site/doc-math-overflow.mjs"),join(out,"doc-math-overflow.mjs"));
   writeFileSync(join(dest, "index.html"), layout("", overview()));
-  const guides = [];
+  const guides = [], search = [];
   for (const [group, entries] of groups) for (const [id, title] of Object.entries(entries)) {
     const source = sourcePath(id), route = sources.get(source);
     const body = article(id, source);
@@ -176,8 +187,16 @@ export function writeDocs(out) {
     const sha256 = createHash("sha256").update(readFileSync(join(root, source))).digest("hex");
     const headings = [...body.matchAll(/<h([1-6]) id="([^"]+)"/g)]
       .map(([, level, anchor]) => ({ level: Number(level), anchor }));
+    const sections=[...body.matchAll(/<h[2-6] id="([^"]+)">(.*?)<\/h[2-6]>/g)].map(([,id,text])=>[id,text.replace(/<[^>]*>/g,'')]);
+    search.push({group,title,route,sections});
     guides.push({ group, title, source, route, sha256, headings,
       lab: experiments[id] ? "../lab/" + experiments[id][1] : null });
   }
-  writeFileSync(join(dest, "sources.json"), JSON.stringify({ repo, revision, guides }, null, 2) + "\n");
+  const manifest=JSON.stringify({repo,revision,guides},null,2)+"\n";
+  writeFileSync(join(dest, "sources.json"),manifest);
+  // On Pages the CI env records the exact source revision; an offline build
+  // keeps an honest null revision rather than advertising an uncommitted SHA.
+  const agent={kit:"EMKit",revision,routes_relative_to:"docs/",source_manifest:"sources.json",source_manifest_sha256:createHash("sha256").update(manifest).digest("hex"),pages:guides.map(g=>({human_route:g.route,html_sha256:createHash("sha256").update(readFileSync(join(dest,g.route))).digest("hex"),source_path:g.source,source_sha256:g.sha256,source_url:blob+g.source}))};
+  writeFileSync(join(dest,"agent-index.json"),JSON.stringify(agent,null,2)+"\n");
+  writeFileSync(join(dest,"guide-index.js"),"installGuideSearch(document.getElementById('topics'), "+JSON.stringify(search).replaceAll("<","\\u003c")+");\n");
 }

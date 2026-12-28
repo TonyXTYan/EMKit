@@ -1,0 +1,24 @@
+@import url("../reading.css");
+:root{--gutter:var(--pad);--edge:var(--line);--well:var(--panel);--serif:Optima,"CMU Sans Serif",system-ui,sans-serif;--sans:system-ui,sans-serif;--corner:6px;--mono:ui-monospace,monospace}:root[data-theme=light]{color-scheme:light;--paper:#fff;--panel:#f5f8fa;--line:#d9e2e7;--ink:#102734;--text:#304653;--soft:#536977;--link:#006e62;--tint:#e2f5f0}:root[data-theme=dark]{color-scheme:dark;--paper:#0b1119;--panel:#111c27;--line:#263744;--ink:#f4f9fb;--text:#cedae4;--soft:#99adbf;--link:#61e1cd;--tint:#133632}:root[data-contrast=true]{--paper:#000;--panel:#111;--line:#aaa;--ink:#fff;--text:#fff;--soft:#ddd;--link:#9ee;--tint:#222}:root[data-layout=plain] .em-docs{--corner:0}html{font-size:var(--kit-text-size,100%)}.em-docs{font:1rem/1.65 system-ui,sans-serif}.em-docs :is(h1,h2,h3,h4){font-family:var(--serif);font-weight:500}.em-docs :is(h1,h2,h3,h4){scroll-margin-top:64px}.em-docs .kit-site-nav{padding-inline:var(--pad);border-bottom:1px solid var(--line);max-width:1360px;margin:auto}.em-docs .kit-site-nav a{color:var(--ink)}.em-docs .kit-site-nav svg{width:auto;height:auto}.em-docs :is(.shell aside,article) :is(p,a,li){font-size:1rem}.em-docs .kit-view-body{background:var(--paper);border:1px solid var(--line)}.em-docs math{font-family:"Latin Modern Math",math,serif}.em-docs pre,.em-docs code{font-family:var(--mono)}.em-docs :is(.kit-view-body,pre,.scroll){max-width:100%;overflow:auto}
+/* Keep the native article, topic search and collapsed demos. Scale prose and
+   the surrounding navigation with the same reading size as the shared View. */
+.em-docs :is(h1,h2,h3,h4) {letter-spacing:normal}
+.em-docs main h1 {font-size:clamp(1.55rem,3.7vw,2.65rem)}
+.em-docs main h2 {font-size:1.36rem}
+.em-docs main h3 {font-size:1.15rem}
+.em-docs .hero p {font-size:1.05rem}
+.em-docs #topics h2 {font-size:.8rem}
+.em-docs :is(table,footer,.experiment,.cards p,.cards section>div,#topics summary) {font-size:.94rem}
+.em-docs main :is(a,summary):focus-visible {outline:2px solid currentColor;outline-offset:3px}
+.em-docs article math {max-width:100%;overflow:auto}
+.em-docs article :is(pre,.scroll) {box-sizing:border-box}
+:root[data-layout=plain] .em-docs main {font-family:var(--academic-font)}
+:root[data-layout=plain] .em-docs :is(.cards section,#topics a,blockquote) {border-radius:0}
+:root[data-layout=plain] .em-docs :is(.cards,main footer) a {text-decoration:underline}
+@media (max-width:520px) {
+  .em-docs main {padding-top:1rem}
+  .em-docs .cards section {padding:.7rem}
+  .em-docs :is(td,th) {padding:.35em}
+}
+/* The kit's local face includes the outward arrow in the original guide link. */
+.em-docs .experiment > a {font-family:var(--preview-font);text-wrap:balance}

@@ -22,6 +22,11 @@ export const PAGE_FONTS = Object.freeze({
  * What an entry leaves out, `usual` below fills in from those.
  */
 const styles = {
+  contrast: {
+    called: "High contrast",
+    paper: "#000000", ink: "#ffffff", strong: "#ffffff", soft: "#eeeeee", bar: "#cccccc", rule: "#bbbbbb", line: "#737373", well: "#111111",
+    apart: ["#77e7ff", "#ffd270", "#85f5ba"],
+  },
   dark: {
     called: "Black",
     paper: "#000000", ink: "#f1eff6", strong: "#ffffff", soft: "#a9a6b6", bar: "#8b8798", rule: "#5d5a6b", line: "#34323f", well: "#0d0c11",
