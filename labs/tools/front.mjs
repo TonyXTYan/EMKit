@@ -1,0 +1,101 @@
+// The front page of the hosted site, and what every lab's page has there besides: the way back to it, related labs and the row of kits.
+// The parts come from the pages that the Physics Kits share, in pages/. The labs themselves are as they are in the portable build.
+
+import { cpSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { still } from "../index.js";
+import { labs as radio } from "../radio/web/labs.js";
+import { button, dressed, sheet } from "./look.mjs";
+import { css as shared, dress, finder, foot, known, list, listScript, related } from "./pages/parts.mjs";
+import { waveLabs } from "./waves.mjs";
+
+const here = (name) => fileURLToPath(new URL(name, import.meta.url));
+const safe = (text) => String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const KIT = "EMKit";
+const LINKS = (up) => [[`${up}docs/`, "Documentation"], ["https://github.com/TonyXTYan/EMKit", "Code"]];
+/** Pictures that are the same in both styles. */
+const ONE = ["slab", "metasurface", "poling", "pcb"];
+
+/** Old addresses of the front page, which was NMR detective until the labs had a page of their own: #nmr, #spin-echo, and a shared game. */
+function forward() {
+  const name = /^#(nmr|spin-echo)$/.exec(location.hash)?.[1];
+  if (name || /[?&](p\.\w+|mode|family|mhz|integrals|blend|seed|appearance|canvas|experience)=/.test(location.search)) {
+    location.replace(`lab/${name ?? "nmr"}/${location.search}`);
+  }
+}
+/** The labs keep a visitor's choice of style under names of their own. */
+function follow({ detail }) {
+  try {
+    for (const key of ["emkit-appearance", "physics-ui-theme"]) localStorage.setItem(key, detail);
+  } catch { /* it lasts for this page */ }
+}
+
+/** The names of the hosted labs, in the order of the front page, each with its title and a line. */
+export function hosted(catalogue) {
+  const all = {
+    ...Object.fromEntries(catalogue.map((lab) => [lab.name, [lab.title, lab.purpose]])),
+    ...Object.fromEntries(Object.entries({ ...waveLabs, ...radio }).map(([name, lab]) => [name, [lab.title, lab.summary]])),
+    pcb: ["PCB antenna sandbox", "Edit copper and vias, then compare near fields, radiation and S₁₁."],
+  };
+  return Object.fromEntries([...known(KIT).filter((name) => all[name]), ...Object.keys(all).filter((name) => !known(KIT).includes(name))].map((name) => [name, all[name]]));
+}
+
+export function writeFront(out, catalogue) {
+  const all = hosted(catalogue);
+  const drawn = catalogue.map((lab) => lab.name);
+  cpSync(here("../pictures/"), join(out, "pictures"), { recursive: true });
+  for (const name of drawn) {
+    for (const theme of ["dark", "light"]) writeFileSync(join(out, "pictures", `${name}-${theme}.svg`), still(name, { width: 480, height: 300, theme, seed: 7 }));
+  }
+  const picture = (name, up) => (ONE.includes(name) ? [["", ""]] : [["-dark", "when-dark"], ["-light", "when-light"]]).map(([end, when]) =>
+    `<img${when && ` class="${when}"`} src="${up}pictures/${name}${end}.${drawn.includes(name) ? "svg" : "webp"}" width="640" height="400" alt="" loading="lazy" decoding="async">`).join("");
+  const card = (up) => (name) => all[name] && `<a class="card" href="${up}lab/${name}/"><span class="picture">${picture(name, up)}</span>
+<h3>${safe(all[name][0])}</h3><p>${safe(all[name][1])}</p></a>`;
+  const names = Object.keys(all);
+
+  writeFileSync(join(out, "pages.css"), `${sheet(here("../style.css"))}\n${shared()}`);
+  writeFileSync(join(out, "index.html"), `<!doctype html>
+<html lang="en-GB" ${dress(KIT)}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMKit: electromagnetism labs in your browser</title>
+<meta name="description" content="Labs on magnetic resonance, antennas, radar, and materials that steer a wave. Each one is worked out in your browser while you watch.">
+<script>(${String(forward)})();</script>
+${dressed}
+<script>addEventListener("qmkit-theme", ${String(follow)});</script>
+<link rel="icon" href="radio/signal.svg">
+<link rel="stylesheet" href="radio/ui/fonts.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<a class="skip" href="#labs">Skip to the labs</a>
+<header class="top">
+<h1>EMKit</h1>
+<p>Electromagnetism in ${names.length} labs: magnetic resonance, antennas and radar, and materials that steer a wave. Each one is worked out in your browser while you watch.</p>
+</header>
+${finder({ kit: KIT, names, links: LINKS("").slice(0, 1), look: button })}
+<main>
+${list({ kit: KIT, names, card: card("") })}
+</main>
+${foot({ kit: KIT, links: LINKS("") })}
+${listScript()}
+</body>
+</html>
+`);
+
+  for (const name of names) {
+    const file = join(out, "lab", name, "index.html");
+    const page = readFileSync(file, "utf8");
+    const opener = /<button\b[^>]*\bid="all(?:-labs)?"[^>]*>([\s\S]*?)<\/button>/;
+    if (!opener.test(page) || !/<\/head>/.test(page)) throw new Error(`lab/${name}/ has no button for all labs`);
+    // The dialogs are in the page's top layer, so what is added goes after them, where a reader gets to it last.
+    const below = `<div class="below">\n${related({ kit: KIT, name, card: card("../../") })}\n${foot({ kit: KIT, links: LINKS("../../") })}\n</div>`;
+    writeFileSync(file, page
+      .replace(opener, (_, words) => `<a id="all" class="all-labs" href="../../" title="All labs">${words}</a>`)
+      .replace("</head>", `<link rel="stylesheet" href="../../below.css">\n</head>`)
+      .replace(/(?=<script type="module"|<noscript>This lab)/, () => `${below}\n`));
+  }
+  writeFileSync(join(out, "below.css"), readFileSync(here("below.css"), "utf8"));
+}

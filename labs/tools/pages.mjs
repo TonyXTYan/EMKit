@@ -1,5 +1,6 @@
 // From the repository root, node labs/tools/pages.mjs builds the offline lab,
 // a catalogue, direct links to each lab and embeds for a static web server.
+// With --docs it builds the hosted site, which has a front page and guides too.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
@@ -106,4 +107,6 @@ writeRadio(out, catalogue, withDocs);
 if (withDocs) {
   const {writeDocs} = await import("./docs.mjs");
   writeDocs(out);
+  const {writeFront} = await import("./front.mjs");
+  writeFront(out, catalogue);
 }
