@@ -18,6 +18,8 @@
     "./magnetostatics": "./js/magnetostatics.js",
     "./materials": "./js/materials.js",
     "./multilayer": "./js/multilayer.js",
+    "./electrostatics": "./js/electrostatics.js",
+    "./induction": "./js/induction.js",
     "./fdtd": "./js/fdtd.js",
     "./relativity": "./js/relativity.js",
     "./modes": "./js/modes.js",

@@ -22,7 +22,7 @@ const groups = [
     "board-stack": "Copper layers and vias", "board-port": "Port and frequency sweep" }],
   ["Wave experiments", { waves: "Complex waves and checks", slab: "Negative-index slab",
     metasurface: "Programmable metasurface", poling: "Crystal poling" }],
-  ["Fields and optics", { maxwell: "Maxwell stress", polarisation: "Polarisation", crystals: "Nonlinear crystals" }],
+  ["Fields and optics", { fields: "Electrostatics and induction", maxwell: "Maxwell stress", polarisation: "Polarisation", crystals: "Nonlinear crystals" }],
   ["Magnetic resonance", { labs: "NMR detective", nmr: "Spin echo", samples: "Sample identification", spectrum: "Proton spectra" }],
   ["API reference", { "field-api": "Field and wave calculations" }],
   solvers("Three-dimensional fields", {
