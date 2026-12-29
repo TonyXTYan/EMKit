@@ -3,7 +3,8 @@
 Run `npm run labs` from the repository root with Node 22 or later. Open
 `dist/index.html` in a browser or copy that single file to another computer.
 The file includes NMR detective and Spin echo and needs no server, packages or network connection.
-When served over HTTP, **All labs** also opens the [antenna and radar sandboxes](../labs/radio/README.md)
+The [public site](https://tonyxtyan.github.io/EMKit/) opens with a front page of all labs instead, which
+`npm run pages` builds. When the offline build is served over HTTP, **All labs** also opens the [antenna and radar sandboxes](../labs/radio/README.md)
 and the [wave experiments](waves.md).
 Serve the entire `dist/` directory to include their JavaScript modules, fonts and styles.
 
@@ -137,6 +138,7 @@ everyone using the same version.
 
 | Path | What opens |
 | --- | --- |
+| `./` | All labs with search and filters, as in `?filter=game` or `?q=radar`. Older links to it with `#nmr`, `#spin-echo` or a game's settings go on to the lab |
 | `lab/slab/` | [Negative-index slab](slab.md) and image resolution |
 | `lab/metasurface/` | [Programmable metasurface](metasurface.md) with editable tile phases |
 | `lab/poling/` | [Nonlinear crystal](poling.md) with editable domains |

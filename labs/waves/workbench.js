@@ -156,6 +156,7 @@ addEventListener("hashchange", () => location.reload());
 byId("open").onclick = e => { e.currentTarget.href = address("lab"); };
 const feedback = byId("feedback");
 for (const target of ["guide","view","all","share"]) {
+  if (byId(target).matches("a")) continue; // on the hosted site, all labs are on the front page
   byId(target).onclick = () => {
     if (target === "share") {
       byId("scene-link").value = address("lab");

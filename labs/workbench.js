@@ -17,7 +17,7 @@ function appearance(views) {
     const choice = $("appearance").value;
     root.dataset.theme = choice === "system" ? (scheme.matches ? "dark" : "light") : choice;
     root.dataset.panel = $("panel").value;
-    root.dataset.experience = $("experience").value;
+    root.dataset.look = root.dataset.experience = $("experience").value;
     $("restore").hidden = root.dataset.panel !== "hidden";
     for (const view of views.values()) if (view.theme.name !== canvas()) view.theme = canvas();
     dispatchEvent(new CustomEvent("qmkit-theme", { detail: root.dataset.theme }));
@@ -29,6 +29,7 @@ function appearance(views) {
       value = search.get("theme");
       try { value ??= localStorage.getItem("emkit-appearance"); } catch { /* Offline storage is optional. */ }
     }
+    if (key === "experience") value ??= root.dataset.look; // chosen on another page
     if (Array.from(select.options).some(option => option.value === value)) select.value = value;
     select.onchange = () => {
       if (key === "appearance") {
@@ -47,6 +48,12 @@ function appearance(views) {
     }
     refresh();
   }
+  // The menu behind the circle, where the page has it: tools/pages/view.js
+  const its = { colours: "appearance", look: "experience" };
+  globalThis.viewChoices = {
+    get: name => $(its[name]).value,
+    set(name, value) { $(its[name]).value = value; $(its[name]).onchange(); },
+  };
   $("restore").onclick = togglePanel;
   document.addEventListener("keydown", e => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.repeat || e.defaultPrevented ||
