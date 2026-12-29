@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { still } from "../index.js";
 import { labs as radio } from "../radio/web/labs.js";
 import { button, dressed, sheet } from "./look.mjs";
-import { css as shared, dress, finder, foot, known, list, listScript, related } from "./pages/parts.mjs";
+import { below, belowCss, css as shared, dress, finder, foot, known, list, listScript } from "./pages/parts.mjs";
 import { waveLabs } from "./waves.mjs";
 
 const here = (name) => fileURLToPath(new URL(name, import.meta.url));
@@ -16,6 +16,9 @@ const KIT = "EMKit";
 const LINKS = (up) => [[`${up}docs/`, "Documentation"], ["https://github.com/TonyXTYan/EMKit", "Code"]];
 /** Pictures that are the same in both styles. */
 const ONE = ["slab", "metasurface", "poling", "pcb"];
+
+/** These led from one lab to the next, in rows of links that differed. The related labs do that now. */
+const MOVED = ".mast .switcher, nav#related, footer.related { display: none !important; }\n";
 
 /** Old addresses of the front page, which was NMR detective until the labs had a page of their own: #nmr, #spin-echo, and a shared game. */
 function forward() {
@@ -91,11 +94,10 @@ ${listScript()}
     const opener = /<button\b[^>]*\bid="all(?:-labs)?"[^>]*>([\s\S]*?)<\/button>/;
     if (!opener.test(page) || !/<\/head>/.test(page)) throw new Error(`lab/${name}/ has no button for all labs`);
     // The dialogs are in the page's top layer, so what is added goes after them, where a reader gets to it last.
-    const below = `<div class="below">\n${related({ kit: KIT, name, card: card("../../") })}\n${foot({ kit: KIT, links: LINKS("../../") })}\n</div>`;
     writeFileSync(file, page
       .replace(opener, (_, words) => `<a id="all" class="all-labs" href="../../" title="All labs">${words}</a>`)
       .replace("</head>", `<link rel="stylesheet" href="../../below.css">\n</head>`)
-      .replace(/(?=<script type="module"|<noscript>This lab)/, () => `${below}\n`));
+      .replace(/(?=<script type="module"|<noscript>This lab)/, () => `${below({ kit: KIT, name, card: card("../../"), links: LINKS("../../") })}\n`));
   }
-  writeFileSync(join(out, "below.css"), readFileSync(here("below.css"), "utf8"));
+  writeFileSync(join(out, "below.css"), `${belowCss()}\n${MOVED}`);
 }
