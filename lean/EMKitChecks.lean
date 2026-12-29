@@ -1,5 +1,6 @@
 -- Reference calculations, lab models and wave propagation
 import EMKitChecks.Benchmarks
+import EMKitChecks.BenchOptics
 import EMKitChecks.BoxFlux
 import EMKitChecks.Echo
 import EMKitChecks.FarField

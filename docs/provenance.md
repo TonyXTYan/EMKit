@@ -147,3 +147,24 @@ together. Record any intentional differences here.
 [gr-licence]: https://github.com/TonyXTYan/GRKit/blob/0a15a86d0ecf77301ef9a296c563d43b3a299236/LICENSE
 [geometry]: https://github.com/TonyXTYan/GRKit/blob/0a15a86d0ecf77301ef9a296c563d43b3a299236/crates/grkit-metric/src/kerr_newman.rs
 [electrovac]: https://github.com/TonyXTYan/GRKit/blob/0a15a86d0ecf77301ef9a296c563d43b3a299236/crates/grkit-metric/tests/metric_algebra.rs#L164-L254
+
+## Optical bench
+
+The [Gaussian beam and laser dynamics calculations](optical-bench.md) adapt
+[QMKit's laser model](https://github.com/TonyXTYan/QMKit/blob/d059297cb4d51ea6bba5e375e7087ea647de64d8/demos/parts/laser.js)
+under its [MIT licence](https://github.com/TonyXTYan/QMKit/blob/d059297cb4d51ea6bba5e375e7087ea647de64d8/LICENSE).
+The ray matrices and beam radius follow `cavityMode`, with the strict
+stability discriminant evaluated as 4g(1−g). The log-intensity integrator
+and relaxation poles adapt `switchOn` and `swings` at unit gain slope.
+EMKit adds spatial bins, several modes, explicit seeds and rejection of
+unresolved steps. The numerical regression uses values from this revision.
+
+To reproduce the two comparisons, run the following from the pinned
+QMKit root with Node as an ES module.
+
+```js
+import {cavityMode, switchOn} from "./demos/parts/laser.js";
+console.log(cavityMode(.1,.3,.2,1e-6,.03));
+console.log(switchOn(2,{atom:1,light:.1,steep:1},10,101,1e-6)
+  .filter((_,i)=>i>0 && i%25===0));
+```
