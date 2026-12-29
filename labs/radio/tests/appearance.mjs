@@ -125,7 +125,8 @@ for(const page of ['light','dark','contrast']){
     'emkit.appearance':JSON.stringify({layout:'workbench',panel:'left',theme:'light',canvas:'match',motion:'reduce'})}
   const {store,dataset,ids,api,choose}=await mount({search:'?theme=auto&state=1&p.count=4',saved})
   assert.equal(dataset.theme,'light')
-  assert.equal(dataset.layout,'plain')
+  assert.equal(dataset.look,'academic')
+  assert.equal(dataset.layout,'workbench','the controls stay where they are')
   assert.equal(dataset.canvasTheme,'light')
   assert.equal(dataset.previewFont,'optima')
   assert.equal(dataset.largeText,'true')
@@ -145,6 +146,7 @@ for(const page of ['light','dark','contrast']){
   assert.equal(location.searchParams.has('dock'),false)
   choose('layout','workbench')
   assert.equal(store.get('physics-ui-layout'),'native')
+  assert.equal(dataset.look,'modern')
   choose('font','cmu-sans')
   assert.equal(store.get('physics-ui-font-preview-v2'),'cmu-sans')
   choose('largeText',false)

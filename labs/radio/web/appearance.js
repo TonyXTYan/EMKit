@@ -83,7 +83,9 @@ export let theme,reduced
 
 function apply(){
   const page=follows(options.contrast,'more',contrast)?'contrast':options.theme
-  dress(options.layout,page)
+  // Academic is a look of the same workbench: labs/tools/pages/academic.css has what it changes, and nothing moves.
+  dress('workbench',page)
+  root.dataset.look=options.layout==='plain'?'academic':'modern'
   root.dataset.previewFont=options.font
   root.dataset.panel=options.panel
   root.dataset.largeText=String(options.largeText==='1')
