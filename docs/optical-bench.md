@@ -154,3 +154,54 @@ nonzero sample times (limit 1e−7). These are sampled differences.
 See [QMKit comparisons](provenance.md#optical-bench) and the
 [exact algorithm identities](../lean/EMKitChecks/BenchOptics.lean).
 The companion physics library treats exact fields and rate equations.
+
+## From fields to solver inputs
+
+The companion Lean proofs and the last three [bench tests](../tests/optical-bench.test.mjs)
+use the following conventions. Run `node --test tests/optical-bench.test.mjs`.
+Each example checks dimensionless quantities with absolute tolerance 2e−13.
+
+### Slab and mirror phase
+
+For a lossless dielectric slab between equal exterior media the
+[Maxwell derivation](https://github.com/TonyXTYan/physlib_Electromagnetism/blob/8e8b0735bd9bb51ed4e658573e1867a66651e8fd/PhyslibElectromagnetism/Optics/MaxwellSlab.lean)
+starts with the integrated transverse curl equations. Set both power
+reflectances to ((y−Y)/(y+Y))² and p to one. Here y is the external
+admittance and Y the internal admittance. The reflected **field** has
+an additional minus sign relative to the positive-mirror convention
+when y < Y. Set the transmitted reference phase to zero at the order
+where the slab has positive transmission amplitude.
+
+For Y = 2y and one-way phase π/2, continuity gives 1−r = 4(1+r).
+The signed electric reflection amplitude is −3/5, the transmitted
+amplitude is 4i/5 and the reflected power fraction is 9/25. Coating
+dispersion and finite mirror apertures require more physics.
+
+### Coherence from two incident fields
+
+For [complex field vectors](https://github.com/TonyXTYan/physlib_Electromagnetism/blob/8e8b0735bd9bb51ed4e658573e1867a66651e8fd/PhyslibElectromagnetism/Optics/Coherence.lean)
+u and v, use squared norms as input powers. Take the inner product
+conjugate-linear in u. For nonzero inputs the coherence magnitude
+is the absolute inner product divided by the product of norms.
+Add its argument to the applied phase. For u = (1,i) and v = (2i,1)
+the inner product is i. The phase offset is π/2 and the coherence
+magnitude is 1/√10. The check adds the components before squaring.
+For a dark arm the phase is irrelevant.
+
+### Where the laser rate model applies
+
+The [two-level derivation](https://github.com/TonyXTYan/physlib_Electromagnetism/blob/8e8b0735bd9bb51ed4e658573e1867a66651e8fd/PhyslibElectromagnetism/Optics/Medium.lean)
+uses a single real resonant field E, population difference D and
+polarisation P. Pump u, decay d and pure dephasing h are rates in s⁻¹.
+Use atom = 1/(u+d), light = 1/(2l) for amplitude loss l, and
+Γ = (u+d)/2 + h. For coupling rates g and k set B = gk/(Γl) and
+J = atom g²/Γ. The uniform mode takes inversion BD, intensity JE²
+and pump atom B(u−d). This mapping assumes unit gain and loss and
+zero spontaneous injection into the selected mode.
+
+For (u,d,h,g,k,l) = (3,1,0,2,6,1), the physical stationary point
+(E,D,P) = (2,1/6,1/3) maps to pump 3, inversion 1 and intensity 2.
+The stationary mapping is exact. During turn-on the rate model omits
+a term proportional to the derivative of P. The Lean tracking bound
+controls that term given a bound on how fast gED changes. It does
+not certify the error accumulated by a numerical time trace.

@@ -147,3 +147,45 @@ test("small-signal relaxation follows the linearised damped oscillator",()=>{
     near((s-1)/amplitude,predicted,2e-5);
   }
 });
+
+test("quarter-wave slab from Maxwell boundary traces, including reference phases",()=>{
+  // With exterior admittance one and slab admittance two, E(L)=i H(0)/2,
+  // H(L)=2i E(0). The exit condition gives 1-r=4(1+r).
+  const length=.02, index=2, frequency=c/(2*length*index);
+  const f=cavity.fabryPerot({length,index,frequency,R1:1/9,R2:1/9,detuning:frequency/2});
+  // EMKit uses positive front reflection. The dielectric step has negative r.
+  near(-f.r[0],-3/5);
+  near(f.r[1],0);
+  near(f.t[0],0);
+  near(f.t[1],4/5);
+  near(f.reflection,9/25);
+});
+
+test("balanced detector from complex two-component fields",()=>{
+  // u=(1,i), v=(2i,1), so <u,v>=i. Positive delay rotates the second arm.
+  for (const delay of [-2,-.1,0,Math.PI/2,Math.PI]) {
+    const z=Math.cos(delay), w=Math.sin(delay);
+    const ports=optics.combine({a:2,b:5,coherence:1/Math.sqrt(10),phase:delay+Math.PI/2});
+    for (const sign of [-1,1]) {
+      const first=power([1-sign*2*w,sign*2*z]);
+      const second=power([sign*z,1+sign*w]);
+      near(sign===1 ? ports.plus : ports.minus,(first+second)/2);
+    }
+  }
+});
+
+test("nonzero stationary state of the resonant two-level generator",()=>{
+  // Same witness as Laser.bright_example. E is the scaled field amplitude.
+  const u=3,d=1,g=2,k=6,l=1,E=2,D=1/6,P=1/3;
+  const atom=1/(u+d), light=1/(2*l), gamma=(u+d)/2;
+  const B=g*k/(gamma*l), J=atom*g*g/gamma, pump=atom*B*(u-d);
+  near(g*E*D-gamma*P,0);
+  near(u-d-(u+d)*D-g*E*P,0);
+  near(k*P-l*E,0);
+  const result=laser.steady({atom,light,pump});
+  near(result.inversion,B*D);
+  near(result.photons,J*E*E);
+  const final=laser.evolve({atom,light,pump,initial:B*D,modes:[{seed:J*E*E}],end:2}).at(-1);
+  near(final.inversion[0],B*D);
+  near(final.photons[0],J*E*E);
+});
