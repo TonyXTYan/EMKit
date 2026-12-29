@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { reading } from "../labs/tools/front.mjs";
+import { known } from "../labs/tools/pages/parts.mjs";
 import { changed } from "../labs/tools/pages/take.mjs";
 
 const base = new URL("https://example.org/EMKit/");
@@ -98,6 +99,7 @@ test("The front page has every lab with a picture, and each lab has one way back
   const front = read("index.html");
   const names = [...front.matchAll(/<li data-name="([^"]+)"/g)].map(m => m[1]);
   assert.deepEqual([...names].sort(), readdirSync("dist/lab").sort());
+  assert.deepEqual([...known("EMKit")].sort(), [...names].sort(), "every lab has its area, level, tags and related labs, in labs/tools/pages/labs.json on labs-shared");
   const local = (route, page) => {
     for (const [, link] of page.replace(/<script>[\s\S]*?<\/script>/g, "").matchAll(/(?:href|src)="([^"#][^"]*)"/g)) {
       const url = new URL(link.replaceAll("&amp;", "&"), new URL(route, base));
