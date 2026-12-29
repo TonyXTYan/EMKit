@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { still } from "../index.js";
 import { labs as radio } from "../radio/web/labs.js";
 import { button, dressed, sheet } from "./look.mjs";
-import { below, belowCss, css as shared, dress, finder, foot, known, list, listScript, proved, reads } from "./pages/parts.mjs";
+import { below, belowCss, css as shared, dress, finder, foot, intro, introScript, known, list, listScript, proved, reads } from "./pages/parts.mjs";
 import { docs, proofs } from "./reads.mjs";
 import { waveLabs } from "./waves.mjs";
 
@@ -34,6 +34,13 @@ function follow({ detail }) {
     for (const key of ["emkit-appearance", "physics-ui-theme"]) localStorage.setItem(key, detail);
   } catch { /* it lasts for this page */ }
 }
+
+/** The short film beside the name: for now the Programmable metasurface lab, recorded from its own canvas over eight periods of the wave, until EMKit has a
+ *  film of its own. To change it, put another labs/pictures/intro.mp4 and intro.webp there, 16 by 9, and say here what it shows. */
+const FILM = {
+  film: "pictures/intro.mp4", still: "pictures/intro.webp", more: { to: "lab/metasurface/", words: "Play with it" },
+  label: "A wave that is reflected from a surface of 32 tiles and drawn together to a bright spot above it, without sound. Below it is how much goes in each direction.",
+};
 
 /** Where to read more about a lab: the part of the documentation about it, and what Lean has proved. */
 export const reading = (name, up) => {
@@ -87,6 +94,7 @@ ${dressed}
 <header class="top">
 <h1>EMKit</h1>
 <p>Electromagnetism in ${names.length} labs: magnetic resonance, antennas and radar, and materials that steer a wave. Each one is worked out in your browser while you watch.</p>
+${intro(FILM)}
 </header>
 ${finder({ kit: KIT, names, links: LINKS("").slice(0, 1), look: button })}
 <main>
@@ -94,6 +102,7 @@ ${list({ kit: KIT, names, card: card("") })}
 </main>
 ${foot({ kit: KIT, links: LINKS("") })}
 ${listScript()}
+${introScript()}
 </body>
 </html>
 `);

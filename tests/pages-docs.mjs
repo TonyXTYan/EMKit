@@ -123,6 +123,11 @@ test("The front page has every lab with a picture, and each lab has one way back
   for (const name of names) assert.ok(!read("embed/" + name + "/index.html").includes('class="below"'), name);
 });
 
+test("The film beside the name is there, with its still and the lab that it is of", () => {
+  const [film] = /<figure id="intro">[\s\S]*?<\/figure>/.exec(read("index.html"));
+  for (const [, to] of film.matchAll(/(?:src|poster|href)="([^"]+)"/g)) assert.ok(existsSync("dist/" + to.replace(/\/$/, "/index.html")), to);
+});
+
 test("Old addresses of the front page lead to the lab that they meant", () => {
   const script = /<script>\((function forward[\s\S]*?)\)\(\);<\/script>/.exec(read("index.html"))[1];
   const lands = (search, hash) => {

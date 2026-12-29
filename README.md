@@ -85,6 +85,9 @@ conductors, run `node examples/volume.mjs --cells`.
 Run `npm run check` for the Node tests and examples. No sibling checkout is
 required. Use the following checks when working on a specific part of the project.
 
+The short film at the top of the front page is a stand-in, recorded from the metasurface lab, until EMKit has a film of its own. To change it,
+replace `intro.mp4` and `intro.webp` in [labs/pictures](labs/pictures) and the words for it in `FILM` in [labs/tools/front.mjs](labs/tools/front.mjs).
+
 | Source | How to check it |
 | --- | --- |
 | [Calculations](js/) and [tests](tests/) | `npm test` runs the library and lab tests, including both shipped Wasm modules. |
