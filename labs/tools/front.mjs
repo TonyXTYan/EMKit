@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { still } from "../index.js";
 import { labs as radio } from "../radio/web/labs.js";
 import { button, dressed, sheet } from "./look.mjs";
-import { below, belowCss, css as shared, dress, finder, foot, intro, introScript, known, list, listScript, proved, reads } from "./pages/parts.mjs";
+import { abstract, below, belowCss, css as shared, dress, finder, foot, intro, introScript, known, list, listScript, proved, reads } from "./pages/parts.mjs";
 import { docs, proofs } from "./reads.mjs";
 import { waveLabs } from "./waves.mjs";
 
@@ -33,6 +33,23 @@ function follow({ detail }) {
   try {
     for (const key of ["emkit-appearance", "physics-ui-theme"]) localStorage.setItem(key, detail);
   } catch { /* it lasts for this page */ }
+}
+
+/** A lab opens in the style that the front page has, dark until a visitor chooses, and a style chosen in a lab goes back to the front page and to the other labs.
+ *  Without this the labs went by the device, so that a dark front page led to a light lab. */
+function agree() {
+  try {
+    const own = ["emkit-appearance", "physics-ui-theme"];
+    const front = localStorage.getItem("qmkit-theme") ?? "dark";
+    for (const key of own) if (!localStorage.getItem(key)) localStorage.setItem(key, front);
+    const now = () => document.documentElement.dataset.theme;
+    let was;
+    addEventListener("load", () => { was = now(); });
+    addEventListener("pagehide", () => {
+      if (!was || now() === was || !["dark", "light"].includes(now())) return;
+      for (const key of ["qmkit-theme", ...own]) localStorage.setItem(key, now());
+    });
+  } catch { /* each page has its own style then */ }
 }
 
 /** The short film beside the name: for now the Programmable metasurface lab, recorded from its own canvas over eight periods of the wave, until EMKit has a
@@ -81,7 +98,7 @@ export function writeFront(out, catalogue) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EMKit: electromagnetism labs in your browser</title>
-<meta name="description" content="Labs on magnetic resonance, antennas, radar, and materials that steer a wave. Each one is worked out in your browser while you watch.">
+<meta name="description" content="${safe(abstract(KIT, names.length))}">
 <script>(${String(forward)})();</script>
 ${dressed}
 <script>addEventListener("qmkit-theme", ${String(follow)});</script>
@@ -93,7 +110,7 @@ ${dressed}
 <a class="skip" href="#labs">Skip to the labs</a>
 <header class="top">
 <h1>EMKit</h1>
-<p>Electromagnetism in ${names.length} labs: magnetic resonance, antennas and radar, and materials that steer a wave. Each one is worked out in your browser while you watch.</p>
+<p>${safe(abstract(KIT, names.length))}</p>
 ${intro(FILM)}
 </header>
 ${finder({ kit: KIT, names, links: LINKS("").slice(0, 1), look: button })}
@@ -115,6 +132,7 @@ ${introScript()}
     // The dialogs are in the page's top layer, so what is added goes after them, where a reader gets to it last.
     writeFileSync(file, page
       .replace(opener, (_, words) => `<a id="all" class="all-labs" href="../../" title="All labs">${words}</a>\n${reads(reading(name, "../../"))}`)
+      .replace(/<head>/, () => `<head>\n<script>(${String(agree)})();</script>`)
       .replace("</head>", `<link rel="stylesheet" href="../../below.css">\n</head>`)
       .replace(/(?=<script type="module"|<noscript>This lab)/, () => `${below({ kit: KIT, name, card: card("../../"), links: LINKS("../../"), read: reading(name, "../../") })}\n`));
   }

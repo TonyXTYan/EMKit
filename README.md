@@ -1,8 +1,11 @@
 # EMKit
 
-Electromagnetism for teaching and simulation. Explore a spectrum, design an
-antenna or calculate how a wave crosses a material. The JavaScript library
-runs in a browser or Node without a build or third-party packages.
+EMKit calculates electric and magnetic fields and the waves they make, from
+Gauss’s law to light in crystals, layers and patterned materials. It also
+simulates antennas and circuit boards, radar echoes and magnetic resonance.
+
+The JavaScript library runs in a browser or Node without a build or
+third-party packages.
 
 ## Find your way around
 
