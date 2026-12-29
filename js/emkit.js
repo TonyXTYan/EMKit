@@ -3,6 +3,9 @@
 // Optics
 export * as polarisation from "./polarisation.js";
 export * as crystals from "./crystals.js";
+export * as cavity from "./cavity.js";
+export * as interferometer from "./interferometer.js";
+export * as laser from "./laser.js";
 
 // Fields and materials
 export * as maxwell from "./maxwell.js";

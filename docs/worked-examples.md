@@ -1,7 +1,7 @@
 # Worked examples
 
 Use Node 22 or later from the repository root. The JavaScript examples
-need no installation. Run `npm run examples` for all seven commands below,
+need no installation. Run `npm run examples` for all eight commands below,
 or choose one observable and compare it with an independent prediction
 before adding geometry or more materials.
 
@@ -14,6 +14,7 @@ before adding geometry or more materials.
 | Can a slab fit reproduce the data? | `node examples/metamaterials.mjs` | [Material closures and diffraction](../js/docs/metamaterials.md) |
 | Can we recover a negative refractive index? | `node examples/volume.mjs` | [Calibrated travelling waves](../js/docs/ports.md) |
 | Which dielectric fits two traces? | `node examples/inverse.mjs` | [Constrained inverse design](../js/docs/inverse.md) |
+| Can we resolve 10 nm of travel? | `node examples/optical-bench.mjs` | [Laser, filter and Michelson](optical-bench.md) |
 
 ## Recover a negative index
 
