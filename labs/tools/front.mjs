@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { still } from "../index.js";
 import { labs as radio } from "../radio/web/labs.js";
 import { button, dressed, sheet } from "./look.mjs";
-import { abstract, below, belowCss, css as shared, dress, finder, foot, intro, introScript, known, list, listScript, proved, reads } from "./pages/parts.mjs";
+import { abstract, below, belowCss, checks, css as shared, dress, finder, foot, intro, introScript, known, list, listScript, proved, reads } from "./pages/parts.mjs";
 import { docs, proofs } from "./reads.mjs";
 import { waveLabs } from "./waves.mjs";
 
@@ -111,6 +111,7 @@ ${dressed}
 <header class="top">
 <h1>EMKit</h1>
 <p>${safe(abstract(KIT, names.length))}</p>
+${checks(KIT)}
 ${intro(FILM)}
 </header>
 ${finder({ kit: KIT, names, links: LINKS("").slice(0, 1), look: button })}
