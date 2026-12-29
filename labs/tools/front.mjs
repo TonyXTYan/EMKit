@@ -91,7 +91,7 @@ export function writeFront(out, catalogue) {
 <h3>${safe(all[name][0])}</h3><p>${safe(all[name][1])}</p></a>`;
   const names = Object.keys(all);
 
-  writeFileSync(join(out, "pages.css"), `${sheet(here("../style.css"))}\n${shared()}`);
+  writeFileSync(join(out, "pages.css"), `${sheet(here("../style.css")).replace('"STIX Two Text Regular",', '"STIX Two Text Regular", "STIX Two Text Variable",')}\n${shared()}`);
   writeFileSync(join(out, "index.html"), `<!doctype html>
 <html lang="en-GB" ${dress(KIT)}>
 <head>
