@@ -42,7 +42,7 @@
 #catalogue .radio-card h3 { margin: 0; }
 #catalogue .radio-card p { margin: 4px 0 0; }
 [data-experience="academic"] { --corner: 1px; --gutter: clamp(12px, 2vw, 32px); }
-[data-experience="academic"] :is(h1,h2,h3,.identity,.peak-title) { font-family: serif; }
+[data-experience="academic"] :is(.identity,.identity *,.peak-title,#pattern) { font-family: var(--sans); }
 [data-experience="academic"] #answer, [data-experience="academic"] .instrument { padding-block: 14px; }
 [data-experience="academic"] #choices { margin-block: 12px; gap: 5px; }
 [data-experience="academic"] .candidate { min-height: 64px; background: var(--paper); padding-block: 6px; }

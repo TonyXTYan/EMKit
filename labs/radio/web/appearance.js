@@ -83,7 +83,9 @@ export let theme,reduced
 
 function apply(){
   const page=follows(options.contrast,'more',contrast)?'contrast':options.theme
-  dress(options.layout,page)
+  // Academic is a look of the same workbench: labs/tools/pages/academic.css has what it changes, and nothing moves.
+  dress('workbench',page)
+  root.dataset.look=options.layout==='plain'?'academic':'modern'
   root.dataset.previewFont=options.font
   root.dataset.panel=options.panel
   root.dataset.largeText=String(options.largeText==='1')
@@ -153,6 +155,11 @@ export function appearance(onUpdate){
     const refresh=()=>{if(options[k]==='auto')update()}
     if(media?.addEventListener)media.addEventListener('change',refresh)
     else media?.addListener?.(refresh)
+  }
+  // The menu behind the circle, where the page has it: labs/tools/pages/view.js
+  globalThis.viewChoices={
+    get:name=>name==='look'?root.dataset.look:options.theme,
+    set:(name,value)=>name==='look'?set('layout',value==='academic'?'plain':'workbench'):set('theme',value)
   }
   look.onclick=()=>set('theme',root.dataset.theme==='light'?'dark':'light')
   hide.onclick=()=>set('panel',options.panel==='hidden'?options.dock:'hidden')

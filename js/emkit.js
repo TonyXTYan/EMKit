@@ -13,6 +13,8 @@ export * as flux from "./flux.js";
 export * as magnetostatics from "./magnetostatics.js";
 export * as materials from "./materials.js";
 export * as multilayer from "./multilayer.js";
+export * as electrostatics from "./electrostatics.js";
+export * as induction from "./induction.js";
 export * as fdtd from "./fdtd.js";
 export * as relativity from "./relativity.js";
 export * as modes from "./modes.js";

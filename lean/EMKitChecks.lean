@@ -45,3 +45,4 @@ import EMKitChecks.NearFar
 import EMKitChecks.Ports
 import EMKitChecks.UnitCells
 import EMKitChecks.Volume
+import EMKitChecks.Fields

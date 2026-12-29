@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { waveLabs } from "./waves.mjs";
-import { icon } from "../radio/web/icons.js";
+import { docPage, docsCss, docsScript } from "./pages/docs.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const repo = "https://github.com/TonyXTYan/EMKit";
@@ -22,7 +22,7 @@ const groups = [
     "board-stack": "Copper layers and vias", "board-port": "Port and frequency sweep" }],
   ["Wave experiments", { waves: "Complex waves and checks", slab: "Negative-index slab",
     metasurface: "Programmable metasurface", poling: "Crystal poling" }],
-  ["Fields and optics", { "optical-bench": "Optical bench", maxwell: "Maxwell stress", polarisation: "Polarisation", crystals: "Nonlinear crystals" }],
+  ["Fields and optics", { fields: "Electrostatics and induction", "optical-bench": "Optical bench", maxwell: "Maxwell stress", polarisation: "Polarisation", crystals: "Nonlinear crystals" }],
   ["Magnetic resonance", { labs: "NMR detective", nmr: "Spin echo", samples: "Sample identification", spectrum: "Proton spectra" }],
   ["API reference", { "field-api": "Field and wave calculations" }],
   solvers("Three-dimensional fields", {
@@ -82,56 +82,34 @@ function render(source) {
   return execFileSync("pandoc", ["--from=gfm+tex_math_dollars-raw_html", "--to=html5",
     "--mathml", "--fail-if-warnings", "--wrap=none", "--no-highlight", source], {cwd: root, encoding: "utf8"})
     .replace(/href="([^"]+)"/g, (_, url) => 'href="' + href(source, url) + '"')
-    .replace(/<table[ >]/g, match => '<div class="scroll">' + match).replaceAll("</table>", "</table></div>");
+    .replace(/<table[ >]/g, match => '<div class="table">' + match).replaceAll("</table>", "</table></div>");
 }
 
-function navigation(active) {
-  return groups.map(([name, entries]) => `<section><h2>${name}</h2>
-    ${Object.entries(entries).map(([id, title]) => `<a href="${id}.html"${id === active ? ' aria-current="page"' : ""}>${title}</a>`).join("")}
-  </section>`).join("");
-}
+const menu = [["Overview", [["", "All guides"]]], ...groups.map(([name, entries]) => [name, Object.entries(entries).map(([id, title]) => [id + ".html", title])])];
 
-function layout(id, content) {
-  const title = id ? pages[id] + " · EMKit docs" : "EMKit documentation";
-  return `<!doctype html>
-<html lang="en-GB">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title}</title>
-<link rel="icon" href="../radio/signal.svg">
-<link rel="stylesheet" href="docs.css">
-<script src="docs.js" defer></script>
-</head>
-<body>
-<header><div><a class="brand" href="../">${icon("wave")} EMKit</a>
-<a class="home" href="./">Documentation</a>
-<nav aria-label="Project"><a href="../">Labs</a><a href="${repo}">GitHub ↗</a></nav></div></header>
-<div class="shell">
-<aside><details id="topics" open><summary>Browse guides ${icon("chevron")}</summary>
-<nav aria-label="Documentation"><a href="./"${id ? "" : ' aria-current="page"'}>Overview</a>
-${navigation(id)}</nav></details></aside>
-<main>${content}</main>
-</div></body></html>\n`;
+function layout(id, body, source = "") {
+  return docPage({ kit: "EMKit", title: id ? pages[id] : "EMKit documentation", here: id ? id + ".html" : "", menu, body, source, code: repo,
+    links: [["", "Documentation"], [repo, "Code"]], head: '<link rel="icon" href="../radio/signal.svg">\n',
+    fonts: '<link rel="stylesheet" href="../radio/ui/fonts.css">' }); // the kit has the typeface itself, so that nothing comes from another site
 }
 
 function overview() {
   const paths = [
-    ["pcb", "PCB antennas", "Draw copper, move the feed and compare the radiation pattern with the impedance sweep.", "pcb.html#live-workbench", "pcb/?view=work&design=patch"],
-    ["antenna", "Antenna arrays", "Steer a beam by changing the phase and spacing of individual elements.", "radio.html#experiment", "antenna/"],
-    ["radar", "Radar targets", "Rotate a 3D target or sketch an outline and examine its echoes from different angles.", "radio.html#models", "solid/"],
-    ...Object.entries(waveLabs).map(([id, lab]) => [lab.icon, lab.title, lab.summary, id + ".html", id + "/"]),
-    ["pulse", "Magnetic resonance", "Identify unknown molecules from proton spectra and investigate the spin echo.", "labs.html", "nmr/?seed=42"]
+    ["PCB antennas", "Draw copper, move the feed and compare the radiation pattern with the impedance sweep.", "pcb.html#live-workbench", "pcb/?view=work&design=patch"],
+    ["Antenna arrays", "Steer a beam by changing the phase and spacing of individual elements.", "radio.html#experiment", "antenna/"],
+    ["Radar targets", "Rotate a 3D target or sketch an outline and examine its echoes from different angles.", "radio.html#models", "solid/"],
+    ...Object.entries(waveLabs).map(([id, lab]) => [lab.title, lab.summary, id + ".html", id + "/"]),
+    ["Magnetic resonance", "Identify unknown molecules from proton spectra and investigate the spin echo.", "labs.html", "nmr/?seed=42"]
   ];
-  return `<div class="hero"><h1>EMKit documentation</h1>
-    <p>Choose an experiment, explore the equations behind it and check how closely the simulation follows the model.</p></div>
+  return `<h1>EMKit documentation</h1>
+    <p>Choose an experiment, explore the equations behind it and check how closely the simulation follows the model.</p>
     <p><a href="conventions.html">Choose a model and check units</a> ·
     <a href="worked-examples.html">Run a worked example</a> ·
     <a href="field-api.html">Browse the solver API</a></p>
-    <h2>Start with a lab</h2><div class="cards">
-    ${paths.map(([symbol, title, intro, guide, route]) => `<section>
-      <h3>${icon(symbol)}${title}</h3><p>${intro}</p>
-      <div><a href="${guide}">Read guide →</a><a href="../lab/${route}">Open lab ↗</a></div>
+    <h2>Start with a lab</h2><div class="starts">
+    ${paths.map(([title, intro, guide, route]) => `<section>
+      <h3>${title}</h3><p>${intro}</p>
+      <div><a href="${guide}">Read guide</a><a href="../lab/${route}">Open lab</a></div>
     </section>`).join("")}</div>
     <h2>Explore the physics</h2>
     <p>Follow a beam through a <a href="polarisation.html">polariser</a> or a
@@ -142,37 +120,34 @@ function overview() {
     Compare a <a href="board-far-checks.html">dipole pattern</a> with its analytical solution,
     inspect the <a href="board-port.html">port assumptions</a> or reproduce the
     <a href="radio-verification.html">radio reference calculations</a>.</p>
-    <footer><a href="labs.html#use-in-a-class-or-on-another-page">Share and embed labs →</a>
-    <a href="provenance.html">Sources and licences</a></footer>`;
+    <p><a href="labs.html#use-in-a-class-or-on-another-page">Share and embed labs</a> ·
+    <a href="provenance.html">Sources and licences</a></p>`;
 }
 
 function article(id, source) {
   const html = render(source);
-  const headings = [...html.matchAll(/<h2 id="([^"]+)">(.+?)<\/h2>/g)];
-  const toc = headings.length < 2 ? "" : `<details class="toc"><summary>On this page</summary>
-    ${headings.map(([, anchor, title]) => `<a href="#${anchor}">${title.replace(/<[^>]+>/g, "")}</a>`).join("")}</details>`;
   let demo = "";
   if (experiments[id]) {
     const [name, path] = experiments[id];
     const route = escape(path);
-    demo = `<div class="experiment"><a href="../lab/${route}">Open ${name} ↗</a>
-      <details class="demo"><summary>Try here</summary><template>
+    demo = `<div class="trial"><a href="../lab/${route}">Open ${name}</a>
+      <details><summary>Try here</summary><template>
       <iframe title="${name}" src="../embed/${route}"></iframe></template></details></div>`;
   }
-  return `<article>${html.replace("</h1>", "</h1>" + demo + toc)}</article>
-    <footer><a href="./">← All guides</a><a href="sources.json">Source index</a><a href="${blob}${source}">View source ↗</a></footer>`;
+  return html.replace("</h1>", "</h1>" + demo);
 }
 
 export function writeDocs(out) {
   const dest = join(out, "docs");
   mkdirSync(dest, { recursive: true });
-  for (const file of ["docs.css", "docs.js"]) copyFileSync(join(root, "labs", file), join(dest, file));
+  writeFileSync(join(dest, "docs.css"), docsCss());
+  writeFileSync(join(dest, "docs.js"), docsScript());
   writeFileSync(join(dest, "index.html"), layout("", overview()));
   const guides = [];
   for (const [group, entries] of groups) for (const [id, title] of Object.entries(entries)) {
     const source = sourcePath(id), route = sources.get(source);
     const body = article(id, source);
-    writeFileSync(join(dest, route), layout(id, body));
+    writeFileSync(join(dest, route), layout(id, body, `<a href="${blob}${source}">This page's source</a>, and <a href="sources.json">a list of all sources</a> for a program to read.`));
     const sha256 = createHash("sha256").update(readFileSync(join(root, source))).digest("hex");
     const headings = [...body.matchAll(/<h([1-6]) id="([^"]+)"/g)]
       .map(([, level, anchor]) => ({ level: Number(level), anchor }));

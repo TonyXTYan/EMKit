@@ -1,0 +1,146 @@
+// The front page of the hosted site, and what every lab's page has there besides: the way back to it, related labs and the row of kits.
+// The parts come from the pages that the Physics Kits share, in pages/. The labs themselves are as they are in the portable build.
+
+import { cpSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { still } from "../index.js";
+import { labs as radio } from "../radio/web/labs.js";
+import { sheet } from "./look.mjs";
+import { abstract, below, belowCss, checks, css as shared, dress, dressed, finder, foot, intro, introScript, known, list, listScript, look, proved, reads, share, viewScript } from "./pages/parts.mjs";
+import { changes } from "./pages/dates.mjs";
+import { docs, proofs } from "./reads.mjs";
+import { waveLabs } from "./waves.mjs";
+
+const here = (name) => fileURLToPath(new URL(name, import.meta.url));
+const safe = (text) => String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const KIT = "EMKit";
+const LINKS = (up) => [[`${up}docs/`, "Documentation"], ["https://github.com/TonyXTYan/EMKit", "Code"]];
+/** Pictures that are the same in both styles. */
+const ONE = ["slab", "metasurface", "poling", "pcb"];
+
+/** These led from one lab to the next, in rows of links that differed. The related labs do that now. */
+const MOVED = ".mast .switcher, nav#related, footer.related { display: none !important; }\n";
+
+/** Old addresses of the front page, which was NMR detective until the labs had a page of their own: #nmr, #spin-echo, and a shared game. */
+function forward() {
+  const name = /^#(nmr|spin-echo)$/.exec(location.hash)?.[1];
+  if (name || /[?&](p\.\w+|mode|family|mhz|integrals|blend|seed|appearance|canvas|experience)=/.test(location.search)) {
+    location.replace(`lab/${name ?? "nmr"}/${location.search}`);
+  }
+}
+/** A lab opens in the colours that a visitor chose on another page, "system" for the device's, and what is chosen in a lab goes to the other pages. High contrast is the labs' own, and stays. */
+function agree() {
+  try {
+    const own = ["emkit-appearance", "physics-ui-theme"], known = ["system", "dark", "light"];
+    const front = localStorage.getItem("qmkit-theme");
+    if (known.includes(front)) for (const key of own) {
+      const has = localStorage.getItem(key);
+      if (!has || known.includes(has)) localStorage.setItem(key, front);
+    }
+    const read = () => own.map((key) => localStorage.getItem(key));
+    const was = read();
+    addEventListener("pagehide", () => {
+      const now = read().find((it, i) => it !== was[i] && known.includes(it));
+      if (now) for (const key of ["qmkit-theme", ...own]) localStorage.setItem(key, now);
+    });
+  } catch { /* each page has its own style then */ }
+}
+
+/** The short film beside the name: for now the Programmable metasurface lab, recorded from its own canvas over eight periods of the wave, until EMKit has a
+ *  film of its own. To change it, put another labs/pictures/intro.mp4 and intro.webp there, 16 by 9, and say here what it shows. */
+const FILM = {
+  film: "pictures/intro.mp4", still: "pictures/intro.webp", more: { to: "lab/metasurface/", words: "Play with it" },
+  label: "A wave that is reflected from a surface of 32 tiles and drawn together to a bright spot above it, without sound. Below it is how much goes in each direction.",
+};
+
+/** Where to read more about a lab: the part of the documentation about it, and what Lean has proved. */
+export const reading = (name, up) => {
+  const [page, heading, words] = docs[name];
+  return {
+    docs: { to: `${up}docs/${page}.html${heading && `#${heading}`}`, words },
+    lean: proved(new URL("../../lean/EMKitChecks/", import.meta.url), "https://github.com/TonyXTYan/EMKit/blob/main/lean/EMKitChecks/", proofs[name]),
+  };
+};
+
+/** The names of the hosted labs, in the order of the front page, each with its title and a line. */
+export function hosted(catalogue) {
+  const all = {
+    ...Object.fromEntries(catalogue.map((lab) => [lab.name, [lab.title, lab.purpose]])),
+    ...Object.fromEntries(Object.entries({ ...waveLabs, ...radio }).map(([name, lab]) => [name, [lab.title, lab.summary]])),
+    pcb: ["PCB antenna sandbox", "Edit copper and vias, then compare near fields, radiation and S₁₁."],
+  };
+  return Object.fromEntries([...known(KIT).filter((name) => all[name]), ...Object.keys(all).filter((name) => !known(KIT).includes(name))].map((name) => [name, all[name]]));
+}
+
+/** The files that work out each lab and draw it, and nothing that all labs have. When they last changed is in dates.mjs. */
+const web = (...names) => names.map((name) => `labs/radio/web/${name}`);
+export const FILES = {
+  nmr: ["labs/detective.js", "labs/nmr.js", "js/nmr.js", "js/spectrum.js"], "spin-echo": ["labs/spin-echo.js"],
+  slab: ["labs/waves/slab.js"], metasurface: ["labs/waves/metasurface.js"], poling: ["labs/waves/poling.js"],
+  antenna: web("antenna.js"), radar: web("radar.js"), shape: web("shape.js", "target.js"), solid: web("solids.js", "solid-controls.js", "solid-view.js", "surface.js"),
+  pcb: web("pcb.js", "pcb-beams.js", "pcb-drawings.js", "pcb-projects.js", "board"),
+};
+export function writeFront(out, catalogue) {
+  const dates = changes({ root: here("../../"), files: FILES });
+  const all = hosted(catalogue);
+  const drawn = catalogue.map((lab) => lab.name);
+  cpSync(here("../pictures/"), join(out, "pictures"), { recursive: true });
+  for (const name of drawn) {
+    for (const theme of ["dark", "light"]) writeFileSync(join(out, "pictures", `${name}-${theme}.svg`), still(name, { width: 480, height: 300, theme, seed: 7 }));
+  }
+  const picture = (name, up) => (ONE.includes(name) ? [["", ""]] : [["-dark", "when-dark"], ["-light", "when-light"]]).map(([end, when]) =>
+    `<img${when && ` class="${when}"`} src="${up}pictures/${name}${end}.${drawn.includes(name) ? "svg" : "webp"}" width="640" height="400" alt="" loading="lazy" decoding="async">`).join("");
+  const card = (up) => (name) => all[name] && `<a class="card" href="${up}lab/${name}/"><span class="picture">${picture(name, up)}</span>
+<h3>${safe(all[name][0])}</h3><p>${safe(all[name][1])}</p></a>`;
+  const names = Object.keys(all);
+
+  writeFileSync(join(out, "pages.css"), `${sheet(here("../style.css")).replace('"STIX Two Text Regular",', '"STIX Two Text Regular", "STIX Two Text Variable",')}\n${shared()}`);
+  writeFileSync(join(out, "index.html"), `<!doctype html>
+<html lang="en-GB" ${dress(KIT)}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMKit: electromagnetism labs in your browser</title>
+<meta name="description" content="${safe(abstract(KIT, names.length))}">
+<script>(${String(forward)})();</script>
+${dressed()}
+<link rel="icon" href="radio/signal.svg">
+<link rel="stylesheet" href="radio/ui/fonts.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<a class="skip" href="#labs">Skip to the labs</a>
+<header class="top">
+<h1>EMKit</h1>
+<p>${safe(abstract(KIT, names.length))}</p>
+${checks(KIT)}
+${intro(FILM)}
+</header>
+${finder({ kit: KIT, names, links: LINKS("").slice(0, 1), look, dates })}
+<main>
+${list({ kit: KIT, names, card: card(""), dates })}
+</main>
+${foot({ kit: KIT, links: LINKS("") })}
+${listScript()}
+${introScript()}
+</body>
+</html>
+`);
+
+  for (const name of names) {
+    const file = join(out, "lab", name, "index.html");
+    const page = readFileSync(file, "utf8");
+    const opener = /<button\b[^>]*\bid="all(?:-labs)?"[^>]*>([\s\S]*?)<\/button>/;
+    if (!opener.test(page) || !/<\/head>/.test(page)) throw new Error(`lab/${name}/ has no button for all labs`);
+    // The dialogs are in the page's top layer, so what is added goes after them, where a reader gets to it last.
+    writeFileSync(file, page
+      .replace(opener, (_, words) => `<a id="all" class="all-labs" href="../../" title="All labs">${words}</a>\n${reads(reading(name, "../../"))}`)
+      .replace(/<head>/, () => `<head>\n<script>(${String(agree)})();\n(${String(share)})("physics-ui-layout");</script>`)
+      .replace("</head>", () => `<link rel="stylesheet" href="../../below.css">\n${viewScript()}\n</head>`)
+      .replace(/<button\b[^>]*\bid="look"[\s\S]*?<\/button>/, () => look.replace("<button ", '<button id="look" ')) // the circle that every page has
+      .replace('  <button id="guide">', () => `  <!-- the circle -->${/id="look"/.test(page) ? "" : look}\n  <button id="guide">`)
+      .replace(/(?=<script type="module"|<noscript>This lab)/, () => `${below({ kit: KIT, name, card: card("../../"), links: LINKS("../../"), read: reading(name, "../../") })}\n`));
+  }
+  writeFileSync(join(out, "below.css"), `${belowCss()}\n${MOVED}`);
+}

@@ -1,9 +1,13 @@
 // Run against the complete Pages build. The portable lab test suite can
 // still run without Pandoc or a dist directory.
 import test from "node:test";
+import vm from "node:vm";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { reading } from "../labs/tools/front.mjs";
+import { known } from "../labs/tools/pages/parts.mjs";
+import { changed } from "../labs/tools/pages/take.mjs";
 
 const base = new URL("https://example.org/EMKit/");
 const read = path => readFileSync("dist/" + path, "utf8");
@@ -79,7 +83,7 @@ test("The source index covers each native and solver guide once with its own anc
 });
 
 test("Hash destinations and board links resolve in static site checks", () => {
-  for (const path of ["", "lab/nmr/", "lab/spin-echo/"]) {
+  for (const path of ["lab/nmr/", "lab/spin-echo/"]) {
     const html = read(path + "index.html");
     for (const name of ["nmr", "spin-echo"]) {
       assert.ok(html.includes('href="#' + name + '"'));
@@ -90,4 +94,72 @@ test("Hash destinations and board links resolve in static site checks", () => {
     assert.ok(read("radio/board/index.html").includes('href="../../lab/' + id + '/"'));
     assert.ok(existsSync("dist/lab/" + id + "/index.html"));
   }
+});
+
+test("The front page has every lab with a picture, and each lab has one way back to it", () => {
+  const front = read("index.html");
+  const names = [...front.matchAll(/<li data-name="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual([...names].sort(), readdirSync("dist/lab").sort());
+  assert.deepEqual([...known("EMKit")].sort(), [...names].sort(), "every lab has its area, level, tags and related labs, in labs/tools/pages/labs.json on labs-shared");
+  const local = (route, page) => {
+    for (const [, link] of page.replace(/<script>[\s\S]*?<\/script>/g, "").matchAll(/(?:href|src)="([^"#][^"]*)"/g)) {
+      const url = new URL(link.replaceAll("&amp;", "&"), new URL(route, base));
+      if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) continue;
+      const target = url.pathname.slice(base.pathname.length).replace(/(^|\/)$/, "$1index.html");
+      assert.ok(existsSync("dist/" + target), route + " → " + link);
+    }
+  };
+  local("", front);
+  for (const name of names) {
+    const page = read("lab/" + name + "/index.html");
+    assert.equal(page.split('class="all-labs" href="../../"').length, 2, name);
+    assert.ok(!/<button\b[^>]*id="all(-labs)?"/.test(page), name);
+    assert.equal(page.split('id="related-labs"').length, 2, name);
+    const {docs, lean} = reading(name, "../../");
+    const [file, id] = docs.to.replace("../../", "").split("#");
+    assert.ok(!id || read(file).includes(`id="${id}"`), `${name} → ${docs.to}`);
+    assert.ok(page.includes(`class="read" href="${docs.to}"`), `${name}: the bar leads to its documentation`);
+    assert.equal(page.includes('class="read lean"'), lean.length > 0, name);
+    local("lab/" + name + "/", page);
+  }
+  // The embeds are for frames on other pages, and have none of this.
+  for (const name of names) assert.ok(!read("embed/" + name + "/index.html").includes('class="below"'), name);
+});
+
+test("The film beside the name is there, with its still and the lab that it is of", () => {
+  const [film] = /<figure id="intro">[\s\S]*?<\/figure>/.exec(read("index.html"));
+  for (const [, to] of film.matchAll(/(?:src|poster|href)="([^"]+)"/g)) assert.ok(existsSync("dist/" + to.replace(/\/$/, "/index.html")), to);
+});
+
+test("Old addresses of the front page lead to the lab that they meant", () => {
+  const script = /<script>\((function forward[\s\S]*?)\)\(\);<\/script>/.exec(read("index.html"))[1];
+  const lands = (search, hash) => {
+    let to = null;
+    new Function("location", "(" + script + ")()")({ search, hash, replace: url => { to = url; } });
+    return to;
+  };
+  assert.equal(lands("", ""), null);
+  assert.equal(lands("?q=radar&filter=game", ""), null);
+  assert.equal(lands("", "#nmr"), "lab/nmr/");
+  assert.equal(lands("?tau=120", "#spin-echo"), "lab/spin-echo/?tau=120");
+  assert.equal(lands("?mode=ratio&seed=5", ""), "lab/nmr/?mode=ratio&seed=5");
+  assert.equal(lands("?p.mode=mixture&seed=17", "#nmr"), "lab/nmr/?p.mode=mixture&seed=17");
+});
+
+test("The shared pages are as they were taken", () => {
+  assert.deepEqual(changed(), []);
+});
+
+test("A lab opens in the style chosen last, also where that was in another kit", () => {
+  const script = read("lab/radar/index.html").match(/<head>\n<script>(\(function agree[\s\S]*?)\n\(function share/)[1];
+  const opens = kept => {
+    const store = new Map(Object.entries(kept));
+    vm.runInNewContext(script, { document: { documentElement: { dataset: {} } }, addEventListener() {}, localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) } });
+    return [store.get("physics-ui-theme"), store.get("emkit-appearance")];
+  };
+  assert.deepEqual(opens({}), [undefined, undefined], "with no choice yet, the labs go by the device, as the front page does");
+  assert.deepEqual(opens({ "qmkit-theme": "light" }), ["light", "light"]);
+  assert.deepEqual(opens({ "qmkit-theme": "dark", "physics-ui-theme": "light", "emkit-appearance": "light" }), ["dark", "dark"]);
+  assert.deepEqual(opens({ "qmkit-theme": "light", "physics-ui-theme": "contrast", "emkit-appearance": "dark" }), ["contrast", "light"]);
+  assert.deepEqual(opens({ "physics-ui-theme": "light", "emkit-appearance": "light" }), ["light", "light"]);
 });

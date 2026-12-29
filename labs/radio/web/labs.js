@@ -17,7 +17,7 @@ export const labs={
   },
   solid:{
     title:'3D radar targets',icon:'cube',modes:['solid'],
-    summary:'Explore an airliner, a sports car, a yacht or your own 3D shape.',
+    summary:'Measure the radar echo of an airliner, a sports car, a yacht or your own 3D shape.',
     intro:'Drag to orbit. Move the radar to see which surfaces return the most power.',
     note:'Bright facets face the radar. The angular plot is scaled to its peak at this elevation. The model omits shadowing and material effects.',
     model:['solid','solidAngle','elevation','solidBandwidth','height','taper','sketch']

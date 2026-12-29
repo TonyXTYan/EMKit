@@ -389,7 +389,7 @@ $('apply-import').onclick=()=>{
   $('import-box').close()
   notify('Loaded layout. Verify the feed and layer stack.')
 }
-$('all').onclick=()=>$('library').showModal()
+if($('all').matches('button'))$('all').onclick=()=>$('library').showModal() // a link to the front page on the hosted site
 $('guide').onclick=()=>$('guide-box').showModal()
 $('export').onclick=()=>{
   const url=new URL(location.href)

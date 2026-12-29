@@ -42,7 +42,7 @@ button:focus-visible{outline-offset:-2px}
 #stage{overflow:hidden}
 #tools{position:absolute;left:var(--pad);right:var(--pad);bottom:10px;pointer-events:none}
 #tools button,#tools .rate{pointer-events:auto}
-#tools button{background:var(--paper);border:1px solid var(--edge)}
+#tools button,:root .pilot #tools #play{color:var(--ink);background:var(--paper);border:1px solid var(--edge)}
 #tools button:hover{border-color:var(--strong)}
 #transport{color:var(--text);font-size:14px}
 #instruction{padding:3px 5px;background:var(--veil);border-radius:var(--corner)}
@@ -53,7 +53,7 @@ button:focus-visible{outline-offset:-2px}
 #legend>span{grid-column:span 2}
 .scale{background:linear-gradient(to bottom,#ff4539,#ff8a2b,#ffdb48,#9cf653,#00e6ed,#008bff,#233bc3);border-radius:3px}
 .ticks{display:flex;flex-direction:column;justify-content:space-between;margin:-6px 0}
-.graphs{display:grid;flex:0 0 clamp(145px,23svh,250px);border-top:1px solid var(--line);padding:10px var(--pad) 6px;gap:18px}
+.graphs{display:grid;grid-auto-rows:minmax(0,1fr);flex:0 0 clamp(145px,23svh,250px);border-top:1px solid var(--line);padding:10px var(--pad) 6px;gap:18px}
 .scene:is([data-mode=shape],[data-mode=solid]) .graphs{grid-template-columns:minmax(0,1fr) clamp(180px,22vw,300px);flex-basis:clamp(178px,26svh,275px)}
 .trace-panel{display:flex;flex-direction:column;gap:4px}
 .graphs h2{font-size:1.2rem}
@@ -381,3 +381,7 @@ article button{margin-top:12px;white-space:normal}
  .scene .lab-bar{gap:4px}
 }
 #pcb-sim{display:inline-block;color:var(--kit);margin-top:8px;font-weight:500;font-size:14px}
+/* Academic: the same plain type as the page, and the browser's own arrow in a select. */
+[data-look=academic] :is(.brand,#simulation>summary){font-family:var(--sans)}
+[data-look=academic] :is(.select,.quick,.rate) svg{display:none}
+[data-look=academic] :is(.select,.quick,.rate) select{padding-right:4px}
