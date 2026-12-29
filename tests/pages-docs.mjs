@@ -4,6 +4,7 @@ import test from "node:test";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { reading } from "../labs/tools/front.mjs";
 import { changed } from "../labs/tools/pages/take.mjs";
 
 const base = new URL("https://example.org/EMKit/");
@@ -111,6 +112,11 @@ test("The front page has every lab with a picture, and each lab has one way back
     assert.equal(page.split('class="all-labs" href="../../"').length, 2, name);
     assert.ok(!/<button\b[^>]*id="all(-labs)?"/.test(page), name);
     assert.equal(page.split('id="related-labs"').length, 2, name);
+    const {docs, lean} = reading(name, "../../");
+    const [file, id] = docs.to.replace("../../", "").split("#");
+    assert.ok(!id || read(file).includes(`id="${id}"`), `${name} → ${docs.to}`);
+    assert.ok(page.includes(`class="read" href="${docs.to}"`), `${name}: the bar leads to its documentation`);
+    assert.equal(page.includes('class="read lean"'), lean.length > 0, name);
     local("lab/" + name + "/", page);
   }
   // The embeds are for frames on other pages, and have none of this.

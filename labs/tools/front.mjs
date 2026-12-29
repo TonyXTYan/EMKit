@@ -7,7 +7,8 @@ import { fileURLToPath } from "node:url";
 import { still } from "../index.js";
 import { labs as radio } from "../radio/web/labs.js";
 import { button, dressed, sheet } from "./look.mjs";
-import { below, belowCss, css as shared, dress, finder, foot, known, list, listScript } from "./pages/parts.mjs";
+import { below, belowCss, css as shared, dress, finder, foot, known, list, listScript, proved, reads } from "./pages/parts.mjs";
+import { docs, proofs } from "./reads.mjs";
 import { waveLabs } from "./waves.mjs";
 
 const here = (name) => fileURLToPath(new URL(name, import.meta.url));
@@ -33,6 +34,15 @@ function follow({ detail }) {
     for (const key of ["emkit-appearance", "physics-ui-theme"]) localStorage.setItem(key, detail);
   } catch { /* it lasts for this page */ }
 }
+
+/** Where to read more about a lab: the part of the documentation about it, and what Lean has proved. */
+export const reading = (name, up) => {
+  const [page, heading, words] = docs[name];
+  return {
+    docs: { to: `${up}docs/${page}.html${heading && `#${heading}`}`, words },
+    lean: proved(new URL("../../lean/EMKitChecks/", import.meta.url), "https://github.com/TonyXTYan/EMKit/blob/main/lean/EMKitChecks/", proofs[name]),
+  };
+};
 
 /** The names of the hosted labs, in the order of the front page, each with its title and a line. */
 export function hosted(catalogue) {
@@ -95,9 +105,9 @@ ${listScript()}
     if (!opener.test(page) || !/<\/head>/.test(page)) throw new Error(`lab/${name}/ has no button for all labs`);
     // The dialogs are in the page's top layer, so what is added goes after them, where a reader gets to it last.
     writeFileSync(file, page
-      .replace(opener, (_, words) => `<a id="all" class="all-labs" href="../../" title="All labs">${words}</a>`)
+      .replace(opener, (_, words) => `<a id="all" class="all-labs" href="../../" title="All labs">${words}</a>\n${reads(reading(name, "../../"))}`)
       .replace("</head>", `<link rel="stylesheet" href="../../below.css">\n</head>`)
-      .replace(/(?=<script type="module"|<noscript>This lab)/, () => `${below({ kit: KIT, name, card: card("../../"), links: LINKS("../../") })}\n`));
+      .replace(/(?=<script type="module"|<noscript>This lab)/, () => `${below({ kit: KIT, name, card: card("../../"), links: LINKS("../../"), read: reading(name, "../../") })}\n`));
   }
   writeFileSync(join(out, "below.css"), `${belowCss()}\n${MOVED}`);
 }
