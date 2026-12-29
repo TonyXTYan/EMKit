@@ -1,13 +1,14 @@
 // The front page of the hosted site, and what every lab's page has there besides: the way back to it, related labs and the row of kits.
 // The parts come from the pages that the Physics Kits share, in pages/. The labs themselves are as they are in the portable build.
 
-import { cpSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { still } from "../index.js";
 import { labs as radio } from "../radio/web/labs.js";
 import { sheet } from "./look.mjs";
 import { abstract, below, belowCss, checks, css as shared, dress, dressed, finder, foot, intro, introScript, known, list, listScript, look, proved, reads, share, viewScript } from "./pages/parts.mjs";
+import { take } from "./pages/assets.mjs";
 import { changes } from "./pages/dates.mjs";
 import { docs, proofs } from "./reads.mjs";
 import { waveLabs } from "./waves.mjs";
@@ -48,11 +49,15 @@ function agree() {
 }
 
 /** The short film beside the name: for now the Programmable metasurface lab, recorded from its own canvas over eight periods of the wave, until EMKit has a
- *  film of its own. To change it, put another labs/pictures/intro.mp4 and intro.webp there, 16 by 9, and say here what it shows. */
+ *  film of its own. To change it, put another pictures/intro.mp4 and intro.webp on the branch assets-only, 16 by 9, and say here what it shows. */
 const FILM = {
   film: "pictures/intro.mp4", still: "pictures/intro.webp", more: { to: "lab/metasurface/", words: "Play with it" },
   label: "A wave that is reflected from a surface of 32 tiles and drawn together to a bright spot above it, without sound. Below it is how much goes in each direction.",
 };
+
+/** What the pages take from the branch assets-only, at the commit in assets-only.lock: the film, and a picture of each lab that is not drawn here. README.md says how to change one. */
+const TWO = ["antenna", "radar", "shape", "solid"];
+export const PICTURES = [FILM.film, FILM.still, ...ONE.map((name) => `pictures/${name}.webp`), ...TWO.flatMap((name) => ["dark", "light"].map((theme) => `pictures/${name}-${theme}.webp`))];
 
 /** Where to read more about a lab: the part of the documentation about it, and what Lean has proved. */
 export const reading = (name, up) => {
@@ -85,7 +90,8 @@ export function writeFront(out, catalogue) {
   const dates = changes({ root: here("../../"), files: FILES });
   const all = hosted(catalogue);
   const drawn = catalogue.map((lab) => lab.name);
-  cpSync(here("../pictures/"), join(out, "pictures"), { recursive: true });
+  mkdirSync(join(out, "pictures"), { recursive: true });
+  take({ root: here("../../"), files: PICTURES.map((it) => [it]), out });
   for (const name of drawn) {
     for (const theme of ["dark", "light"]) writeFileSync(join(out, "pictures", `${name}-${theme}.svg`), still(name, { width: 480, height: 300, theme, seed: 7 }));
   }

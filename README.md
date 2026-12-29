@@ -89,7 +89,23 @@ Run `npm run check` for the Node tests and examples. No sibling checkout is
 required. Use the following checks when working on a specific part of the project.
 
 The short film at the top of the front page is a stand-in, recorded from the metasurface lab, until EMKit has a film of its own. To change it,
-replace `intro.mp4` and `intro.webp` in [labs/pictures](labs/pictures) and the words for it in `FILM` in [labs/tools/front.mjs](labs/tools/front.mjs).
+replace `intro.mp4` and `intro.webp`, and the words for it in `FILM` in [labs/tools/front.mjs](labs/tools/front.mjs).
+
+That film and the pictures of the labs are in `pictures/` on the branch [`assets-only`](https://github.com/TonyXTYan/EMKit/tree/assets-only),
+which has a root of its own, so that `main` stays small. [`assets-only.lock`](assets-only.lock) holds the id of one commit there, and the build
+takes the files of that commit, fetching it once where this clone hasn't it. To change a picture:
+
+```sh
+git fetch origin assets-only
+git worktree add -B assets-only ../emkit-assets origin/assets-only
+cp radar-dark.webp ../emkit-assets/pictures/
+git -C ../emkit-assets add pictures && git -C ../emkit-assets commit -m "A new picture of the radar lab"
+git -C ../emkit-assets push origin assets-only
+git -C ../emkit-assets rev-parse HEAD > assets-only.lock
+```
+
+Then commit the lock. A new file also needs its name in `PICTURES` in [labs/tools/front.mjs](labs/tools/front.mjs). Only ever add commits to
+`assets-only`: older versions of the site still need theirs.
 
 | Source | How to check it |
 | --- | --- |
