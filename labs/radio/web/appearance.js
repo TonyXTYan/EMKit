@@ -156,6 +156,11 @@ export function appearance(onUpdate){
     if(media?.addEventListener)media.addEventListener('change',refresh)
     else media?.addListener?.(refresh)
   }
+  // The menu behind the circle, where the page has it: labs/tools/pages/view.js
+  globalThis.viewChoices={
+    get:name=>name==='look'?root.dataset.look:options.theme,
+    set:(name,value)=>name==='look'?set('layout',value==='academic'?'plain':'workbench'):set('theme',value)
+  }
   look.onclick=()=>set('theme',root.dataset.theme==='light'?'dark':'light')
   hide.onclick=()=>set('panel',options.panel==='hidden'?options.dock:'hidden')
   update()

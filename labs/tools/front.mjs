@@ -6,8 +6,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { still } from "../index.js";
 import { labs as radio } from "../radio/web/labs.js";
-import { button, sheet } from "./look.mjs";
-import { abstract, below, belowCss, checks, css as shared, dress, dressed, finder, foot, intro, introScript, known, list, listScript, proved, reads, share } from "./pages/parts.mjs";
+import { sheet } from "./look.mjs";
+import { abstract, below, belowCss, checks, css as shared, dress, dressed, finder, foot, intro, introScript, known, list, listScript, look, proved, reads, share, viewScript } from "./pages/parts.mjs";
 import { changes } from "./pages/dates.mjs";
 import { docs, proofs } from "./reads.mjs";
 import { waveLabs } from "./waves.mjs";
@@ -29,30 +29,20 @@ function forward() {
     location.replace(`lab/${name ?? "nmr"}/${location.search}`);
   }
 }
-/** The labs keep a visitor's choice of style under names of their own. A change on the device is no choice. */
-function follow({ detail }) {
-  try {
-    if (localStorage.getItem("qmkit-theme") !== detail) return;
-    for (const key of ["emkit-appearance", "physics-ui-theme"]) localStorage.setItem(key, detail);
-  } catch { /* it lasts for this page */ }
-}
-
-/** A lab opens in the style that the front page has, which is the device's until a visitor chooses, and a style chosen in a lab goes back to the front page and to the other labs. */
+/** A lab opens in the colours that a visitor chose on another page, "system" for the device's, and what is chosen in a lab goes to the other pages. High contrast is the labs' own, and stays. */
 function agree() {
   try {
-    const own = ["emkit-appearance", "physics-ui-theme"];
-    const front = localStorage.getItem("qmkit-theme"), plain = ["dark", "light"];
-    // The choice may have been changed in another kit since. A style of the lab's own, such as more contrast, stays. With no choice yet, the labs go by the device too.
-    if (plain.includes(front)) for (const key of own) {
+    const own = ["emkit-appearance", "physics-ui-theme"], known = ["system", "dark", "light"];
+    const front = localStorage.getItem("qmkit-theme");
+    if (known.includes(front)) for (const key of own) {
       const has = localStorage.getItem(key);
-      if (!has || plain.includes(has)) localStorage.setItem(key, front);
+      if (!has || known.includes(has)) localStorage.setItem(key, front);
     }
-    const now = () => document.documentElement.dataset.theme;
-    let was;
-    addEventListener("load", () => { was = now(); });
+    const read = () => own.map((key) => localStorage.getItem(key));
+    const was = read();
     addEventListener("pagehide", () => {
-      if (!was || now() === was || !own.some((key) => localStorage.getItem(key) === now())) return; // a change on the device is no choice
-      for (const key of ["qmkit-theme", ...own]) localStorage.setItem(key, now());
+      const now = read().find((it, i) => it !== was[i] && known.includes(it));
+      if (now) for (const key of ["qmkit-theme", ...own]) localStorage.setItem(key, now);
     });
   } catch { /* each page has its own style then */ }
 }
@@ -115,7 +105,6 @@ export function writeFront(out, catalogue) {
 <meta name="description" content="${safe(abstract(KIT, names.length))}">
 <script>(${String(forward)})();</script>
 ${dressed()}
-<script>addEventListener("qmkit-theme", ${String(follow)});</script>
 <link rel="icon" href="radio/signal.svg">
 <link rel="stylesheet" href="radio/ui/fonts.css">
 <link rel="stylesheet" href="pages.css">
@@ -128,7 +117,7 @@ ${dressed()}
 ${checks(KIT)}
 ${intro(FILM)}
 </header>
-${finder({ kit: KIT, names, links: LINKS("").slice(0, 1), look: button, dates })}
+${finder({ kit: KIT, names, links: LINKS("").slice(0, 1), look, dates })}
 <main>
 ${list({ kit: KIT, names, card: card(""), dates })}
 </main>
@@ -148,7 +137,9 @@ ${introScript()}
     writeFileSync(file, page
       .replace(opener, (_, words) => `<a id="all" class="all-labs" href="../../" title="All labs">${words}</a>\n${reads(reading(name, "../../"))}`)
       .replace(/<head>/, () => `<head>\n<script>(${String(agree)})();\n(${String(share)})("physics-ui-layout");</script>`)
-      .replace("</head>", `<link rel="stylesheet" href="../../below.css">\n</head>`)
+      .replace("</head>", () => `<link rel="stylesheet" href="../../below.css">\n${viewScript()}\n</head>`)
+      .replace(/<button\b[^>]*\bid="look"[\s\S]*?<\/button>/, () => look.replace("<button ", '<button id="look" ')) // the circle that every page has
+      .replace('  <button id="guide">', () => `  <!-- the circle -->${/id="look"/.test(page) ? "" : look}\n  <button id="guide">`)
       .replace(/(?=<script type="module"|<noscript>This lab)/, () => `${below({ kit: KIT, name, card: card("../../"), links: LINKS("../../"), read: reading(name, "../../") })}\n`));
   }
   writeFileSync(join(out, "below.css"), `${belowCss()}\n${MOVED}`);
