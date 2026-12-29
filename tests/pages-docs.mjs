@@ -5,7 +5,8 @@ import vm from "node:vm";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { reading } from "../labs/tools/front.mjs";
+import { execFileSync } from "node:child_process";
+import { PICTURES, reading } from "../labs/tools/front.mjs";
 import { known } from "../labs/tools/pages/parts.mjs";
 import { changed } from "../labs/tools/pages/take.mjs";
 
@@ -124,6 +125,15 @@ test("The front page has every lab with a picture, and each lab has one way back
   }
   // The embeds are for frames on other pages, and have none of this.
   for (const name of names) assert.ok(!read("embed/" + name + "/index.html").includes('class="below"'), name);
+});
+
+test("The pictures come from one commit of assets-only, which has no others, and none is in the source", () => {
+  const commit = readFileSync("assets-only.lock", "utf8").trim();
+  assert.match(commit, /^[0-9a-f]{40}$/);
+  const git = (...what) => execFileSync("git", what, { encoding: "utf8" }).split("\n").filter(Boolean).sort();
+  assert.deepEqual(git("ls-tree", "-r", "--name-only", commit, "pictures/"), [...PICTURES].sort());
+  assert.deepEqual(git("ls-files", "labs/pictures"), []);
+  for (const it of PICTURES) assert.ok(existsSync("dist/" + it), it);
 });
 
 test("The film beside the name is there, with its still and the lab that it is of", () => {

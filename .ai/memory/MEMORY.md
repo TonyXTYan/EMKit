@@ -6,4 +6,5 @@
 - [Pages](results/2026-12-26-pages.md) records how to publish the public labs.
 - [Radio labs](results/2026-12-26-radio.md) records the linked antenna and radar sandboxes.
 - [Full-wave PCB](results/2026-12-26-pcb.md) records the solver and independent checks.
+- [Big files off main](results/2026-12-30-big-files-off-main.md) records where pictures, clips and results go.
 - [Open questions](project_open-questions.md) lists decisions still to make.

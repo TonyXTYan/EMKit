@@ -24,6 +24,11 @@ The [first lab](.ai/memory/results/2026-12-26-nmr.md) is NMR detective. See the 
 - After initial setup, work on a topic branch such as `codex/<topic>` or `claude/<topic>-<yyyy-mm-dd>`.
   Open a pull request and leave merging to Tony. Keep changes focused and ask before hard-to-reverse choices.
 - Write in British English. Put durable user documentation in the README or `docs/`.
+- Keep big files off `main`. Pictures, clips and the results of long runs go on the branch `assets-only`, which has a
+  root of its own, and `assets-only.lock` names the commit of it that the build takes. The [README](README.md#working-on-emkit)
+  has the steps. Put the results of a run there in `<topic>/<run>/`, with a report, checksums and how to reproduce them,
+  and link to them from here. The code and the reference values that tests read stay on `main`. Only ever add commits to
+  `assets-only`: never merge it into `main` or rewrite it.
 - Keep open questions in `.ai/memory/project_<topic>.md`. When requested or accepted, record a decision
   and its reason in `.ai/memory/results/<yyyy-mm-dd>-<topic>.md` with `date` and `status: settled` in
   the front matter. Update the index with one line per file.

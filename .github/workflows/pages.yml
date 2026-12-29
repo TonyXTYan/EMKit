@@ -9,9 +9,10 @@ on:
       - 'js/**'
       - 'package.json'
       - 'LICENSE'
+      - 'assets-only.lock'
       - '.github/workflows/pages.yml'
   pull_request:
-    paths: ['.github/workflows/pages.yml', 'docs/**', 'js/docs/**', 'js/README.md', 'labs/**', 'package.json', 'tests/pages-docs.mjs']
+    paths: ['.github/workflows/pages.yml', 'assets-only.lock', 'docs/**', 'js/docs/**', 'js/README.md', 'labs/**', 'package.json', 'tests/pages-docs.mjs']
   workflow_dispatch:
 
 permissions:
