@@ -77,7 +77,7 @@ conductors, run `node examples/volume.mjs --cells`.
 
 | Topic | Guides |
 | --- | --- |
-| Fields and sources | [Gauss's law](js/README.md#a-six-face-check) · [Magnetostatics, layers and modes](js/README.md#field-solvers) · [Maxwell stress](docs/maxwell.md) |
+| Fields and sources | [Electrostatics and induction](docs/fields.md) · [Gauss's law](js/README.md#a-six-face-check) · [Magnetostatics, layers and modes](js/README.md#field-solvers) · [Maxwell stress](docs/maxwell.md) |
 | Optics | [Polarisation](docs/polarisation.md) · [Crystals](docs/crystals.md) · [Complex waves](js/README.md#complex-waves) |
 | Material response | [Nonlinear optics and magnetism](js/README.md#nonlinear-models) · [Metamaterials and periodic waves](js/README.md#metamaterials) |
 | Three-dimensional fields | [Geometry and time evolution](js/README.md#three-dimensional-fields) · [Scattering](js/docs/ports.md) · [Radiation](js/docs/nearFar.md) · [Inverse design](js/docs/inverse.md) |

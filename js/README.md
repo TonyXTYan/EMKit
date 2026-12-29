@@ -60,6 +60,9 @@ for phase conventions, numerical tolerances and examples.
 
 ## Field solvers
 
+See [electrostatics and induction](../docs/fields.md) for layered dielectrics,
+fixed-potential Poisson problems, coupled coils and the cavity convergence check.
+
 | Guide | What you can calculate |
 | --- | --- |
 | [Magnetostatics](docs/magnetostatics.md) | Integrate a straight current segment, assemble a polygonal loop, sample a circular loop and compute mutual inductance between disjoint filaments. |
