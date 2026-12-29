@@ -321,3 +321,6 @@ textarea{width:100%;background:var(--well);color:var(--text);border:1px solid va
   .work #bench-probe{display:none}
   .spectrum-head{flex-wrap:wrap}
 }
+/* Academic: the bar's buttons have an edge, so their words need room inside it. */
+[data-look=academic] .head .row button:not(#look,#all){flex:none;padding-inline:8px}
+@media(max-width:760px){[data-look=academic] .head .brand{display:none}[data-look=academic] .head .row button:not(#look,#all){padding-inline:3px}[data-look=academic] .head .row{gap:5px}}

@@ -1,0 +1,23 @@
+// Where to read more about each lab. front.mjs puts it on the lab's page, and stops if a part or a theorem is not there.
+// `docs` is `[page, heading's address, words]`. `proofs` is `[file in lean/EMKitChecks, theorem, what it says]`, about the formulas alone.
+export const docs = {
+  nmr: ["labs", "", "NMR detective"],
+  "spin-echo": ["nmr", "", "Proton NMR and the spin echo"],
+  slab: ["slab", "", "Can a flat slab make an image?"],
+  metasurface: ["metasurface", "", "Programmable metasurface"],
+  poling: ["poling", "", "Pulse propagation in a poled crystal"],
+  antenna: ["radio", "models", "EMKit Labs: models"],
+  pcb: ["pcb", "", "Full-wave PCB sandbox"],
+  radar: ["radio", "models", "EMKit Labs: models"],
+  shape: ["radio", "outline-response", "EMKit Labs: outline response"],
+  solid: ["radio", "3d-surface-response", "EMKit Labs: 3D surface response"],
+};
+export const proofs = {
+  "spin-echo": [["Echo", "refocus", "after two equal waits round a half turn every packet is back in step, whatever its phase"]],
+  slab: [["Slab", "faces", "the fields join on both faces of the slab"]],
+  metasurface: [["Metasurface", "uniform_load", "the wave for a uniform sheet solves the same equation as the elimination does"]],
+  poling: [["Poling", "midpoint_balance", "the exchange between the two colours keeps their power together"]],
+  antenna: [["Radio", "array_bound", "the pattern of an array is never above the square of all its feeds together"]],
+  pcb: [["Port", "power_balance", "reflected and accepted power add up to one"]],
+  solid: [["Radio", "facet_bounds", "a facet returns something between 0 and the square of the cosine that it is seen under"]],
+};

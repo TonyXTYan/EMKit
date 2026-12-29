@@ -436,7 +436,8 @@ function start(){
   showLab(isRadar)
 }
 window.addEventListener('hashchange',start)
-$('all').onclick=()=>$('labs').showModal()
+// On the hosted site this is a link to the front page.
+if($('all').matches('button'))$('all').onclick=()=>$('labs').showModal()
 document.querySelectorAll('a[data-lab]').forEach(link=>link.onclick=e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return
   e.preventDefault()
