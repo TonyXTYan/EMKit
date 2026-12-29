@@ -1,6 +1,7 @@
 // Run against the complete Pages build. The portable lab test suite can
 // still run without Pandoc or a dist directory.
 import test from "node:test";
+import vm from "node:vm";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -147,4 +148,18 @@ test("Old addresses of the front page lead to the lab that they meant", () => {
 
 test("The shared pages are as they were taken", () => {
   assert.deepEqual(changed(), []);
+});
+
+test("A lab opens in the style chosen last, also where that was in another kit", () => {
+  const script = read("lab/radar/index.html").match(/<head>\n<script>(\(function agree[\s\S]*?)<\/script>/)[1];
+  const opens = kept => {
+    const store = new Map(Object.entries(kept));
+    vm.runInNewContext(script, { document: { documentElement: { dataset: {} } }, addEventListener() {}, localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) } });
+    return [store.get("physics-ui-theme"), store.get("emkit-appearance")];
+  };
+  assert.deepEqual(opens({}), ["dark", "dark"]);
+  assert.deepEqual(opens({ "qmkit-theme": "light" }), ["light", "light"]);
+  assert.deepEqual(opens({ "qmkit-theme": "dark", "physics-ui-theme": "light", "emkit-appearance": "light" }), ["dark", "dark"]);
+  assert.deepEqual(opens({ "qmkit-theme": "light", "physics-ui-theme": "contrast", "emkit-appearance": "dark" }), ["contrast", "light"]);
+  assert.deepEqual(opens({ "physics-ui-theme": "light", "emkit-appearance": "light" }), ["light", "light"]);
 });

@@ -40,13 +40,17 @@ function follow({ detail }) {
 function agree() {
   try {
     const own = ["emkit-appearance", "physics-ui-theme"];
-    const front = localStorage.getItem("qmkit-theme") ?? "dark";
-    for (const key of own) if (!localStorage.getItem(key)) localStorage.setItem(key, front);
+    const front = localStorage.getItem("qmkit-theme"), plain = ["dark", "light"];
+    // The choice may have been changed in another kit since. A style of the lab's own, such as more contrast, stays.
+    for (const key of own) {
+      const has = localStorage.getItem(key);
+      if (!has || (plain.includes(has) && plain.includes(front))) localStorage.setItem(key, front ?? "dark");
+    }
     const now = () => document.documentElement.dataset.theme;
     let was;
     addEventListener("load", () => { was = now(); });
     addEventListener("pagehide", () => {
-      if (!was || now() === was || !["dark", "light"].includes(now())) return;
+      if (!was || now() === was || !plain.includes(now())) return;
       for (const key of ["qmkit-theme", ...own]) localStorage.setItem(key, now());
     });
   } catch { /* each page has its own style then */ }
