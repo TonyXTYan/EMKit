@@ -151,13 +151,13 @@ test("The shared pages are as they were taken", () => {
 });
 
 test("A lab opens in the style chosen last, also where that was in another kit", () => {
-  const script = read("lab/radar/index.html").match(/<head>\n<script>(\(function agree[\s\S]*?)<\/script>/)[1];
+  const script = read("lab/radar/index.html").match(/<head>\n<script>(\(function agree[\s\S]*?)\n\(function share/)[1];
   const opens = kept => {
     const store = new Map(Object.entries(kept));
     vm.runInNewContext(script, { document: { documentElement: { dataset: {} } }, addEventListener() {}, localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) } });
     return [store.get("physics-ui-theme"), store.get("emkit-appearance")];
   };
-  assert.deepEqual(opens({}), ["dark", "dark"]);
+  assert.deepEqual(opens({}), [undefined, undefined], "with no choice yet, the labs go by the device, as the front page does");
   assert.deepEqual(opens({ "qmkit-theme": "light" }), ["light", "light"]);
   assert.deepEqual(opens({ "qmkit-theme": "dark", "physics-ui-theme": "light", "emkit-appearance": "light" }), ["dark", "dark"]);
   assert.deepEqual(opens({ "qmkit-theme": "light", "physics-ui-theme": "contrast", "emkit-appearance": "dark" }), ["contrast", "light"]);

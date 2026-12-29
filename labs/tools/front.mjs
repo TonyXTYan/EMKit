@@ -6,8 +6,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { still } from "../index.js";
 import { labs as radio } from "../radio/web/labs.js";
-import { button, dressed, sheet } from "./look.mjs";
-import { abstract, below, belowCss, checks, css as shared, dress, finder, foot, intro, introScript, known, list, listScript, proved, reads } from "./pages/parts.mjs";
+import { button, sheet } from "./look.mjs";
+import { abstract, below, belowCss, checks, css as shared, dress, dressed, finder, foot, intro, introScript, known, list, listScript, proved, reads, share } from "./pages/parts.mjs";
+import { changes } from "./pages/dates.mjs";
 import { docs, proofs } from "./reads.mjs";
 import { waveLabs } from "./waves.mjs";
 
@@ -28,29 +29,29 @@ function forward() {
     location.replace(`lab/${name ?? "nmr"}/${location.search}`);
   }
 }
-/** The labs keep a visitor's choice of style under names of their own. */
+/** The labs keep a visitor's choice of style under names of their own. A change on the device is no choice. */
 function follow({ detail }) {
   try {
+    if (localStorage.getItem("qmkit-theme") !== detail) return;
     for (const key of ["emkit-appearance", "physics-ui-theme"]) localStorage.setItem(key, detail);
   } catch { /* it lasts for this page */ }
 }
 
-/** A lab opens in the style that the front page has, dark until a visitor chooses, and a style chosen in a lab goes back to the front page and to the other labs.
- *  Without this the labs went by the device, so that a dark front page led to a light lab. */
+/** A lab opens in the style that the front page has, which is the device's until a visitor chooses, and a style chosen in a lab goes back to the front page and to the other labs. */
 function agree() {
   try {
     const own = ["emkit-appearance", "physics-ui-theme"];
     const front = localStorage.getItem("qmkit-theme"), plain = ["dark", "light"];
-    // The choice may have been changed in another kit since. A style of the lab's own, such as more contrast, stays.
-    for (const key of own) {
+    // The choice may have been changed in another kit since. A style of the lab's own, such as more contrast, stays. With no choice yet, the labs go by the device too.
+    if (plain.includes(front)) for (const key of own) {
       const has = localStorage.getItem(key);
-      if (!has || (plain.includes(has) && plain.includes(front))) localStorage.setItem(key, front ?? "dark");
+      if (!has || plain.includes(has)) localStorage.setItem(key, front);
     }
     const now = () => document.documentElement.dataset.theme;
     let was;
     addEventListener("load", () => { was = now(); });
     addEventListener("pagehide", () => {
-      if (!was || now() === was || !plain.includes(now())) return;
+      if (!was || now() === was || !own.some((key) => localStorage.getItem(key) === now())) return; // a change on the device is no choice
       for (const key of ["qmkit-theme", ...own]) localStorage.setItem(key, now());
     });
   } catch { /* each page has its own style then */ }
@@ -82,7 +83,16 @@ export function hosted(catalogue) {
   return Object.fromEntries([...known(KIT).filter((name) => all[name]), ...Object.keys(all).filter((name) => !known(KIT).includes(name))].map((name) => [name, all[name]]));
 }
 
+/** The files that work out each lab and draw it, and nothing that all labs have. When they last changed is in dates.mjs. */
+const web = (...names) => names.map((name) => `labs/radio/web/${name}`);
+export const FILES = {
+  nmr: ["labs/detective.js", "labs/nmr.js", "js/nmr.js", "js/spectrum.js"], "spin-echo": ["labs/spin-echo.js"],
+  slab: ["labs/waves/slab.js"], metasurface: ["labs/waves/metasurface.js"], poling: ["labs/waves/poling.js"],
+  antenna: web("antenna.js"), radar: web("radar.js"), shape: web("shape.js", "target.js"), solid: web("solids.js", "solid-controls.js", "solid-view.js", "surface.js"),
+  pcb: web("pcb.js", "pcb-beams.js", "pcb-drawings.js", "pcb-projects.js", "board"),
+};
 export function writeFront(out, catalogue) {
+  const dates = changes({ root: here("../../"), files: FILES });
   const all = hosted(catalogue);
   const drawn = catalogue.map((lab) => lab.name);
   cpSync(here("../pictures/"), join(out, "pictures"), { recursive: true });
@@ -104,7 +114,7 @@ export function writeFront(out, catalogue) {
 <title>EMKit: electromagnetism labs in your browser</title>
 <meta name="description" content="${safe(abstract(KIT, names.length))}">
 <script>(${String(forward)})();</script>
-${dressed}
+${dressed()}
 <script>addEventListener("qmkit-theme", ${String(follow)});</script>
 <link rel="icon" href="radio/signal.svg">
 <link rel="stylesheet" href="radio/ui/fonts.css">
@@ -118,9 +128,9 @@ ${dressed}
 ${checks(KIT)}
 ${intro(FILM)}
 </header>
-${finder({ kit: KIT, names, links: LINKS("").slice(0, 1), look: button })}
+${finder({ kit: KIT, names, links: LINKS("").slice(0, 1), look: button, dates })}
 <main>
-${list({ kit: KIT, names, card: card("") })}
+${list({ kit: KIT, names, card: card(""), dates })}
 </main>
 ${foot({ kit: KIT, links: LINKS("") })}
 ${listScript()}
@@ -137,7 +147,7 @@ ${introScript()}
     // The dialogs are in the page's top layer, so what is added goes after them, where a reader gets to it last.
     writeFileSync(file, page
       .replace(opener, (_, words) => `<a id="all" class="all-labs" href="../../" title="All labs">${words}</a>\n${reads(reading(name, "../../"))}`)
-      .replace(/<head>/, () => `<head>\n<script>(${String(agree)})();</script>`)
+      .replace(/<head>/, () => `<head>\n<script>(${String(agree)})();\n(${String(share)})("physics-ui-layout");</script>`)
       .replace("</head>", `<link rel="stylesheet" href="../../below.css">\n</head>`)
       .replace(/(?=<script type="module"|<noscript>This lab)/, () => `${below({ kit: KIT, name, card: card("../../"), links: LINKS("../../"), read: reading(name, "../../") })}\n`));
   }
