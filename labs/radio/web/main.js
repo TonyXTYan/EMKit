@@ -568,11 +568,14 @@ document.addEventListener('keydown',e=>{
 $('snapshot').onclick=()=>saveImage(source(),$(targetMode()?'profile':'plot'),$('view-title').textContent,mode,a,r,$('measures'),theme,targetMode()?graphs.snapshot():null)
 $('data').onclick=()=>solidMode()?exportResponse(solidGraphState(),surfaceFrame.response):shapeMode()?exportResponse(r.outline):saveCSV(radar,a,r)
 $('json').onclick=()=>download(new Blob([json()],{type:'application/json'}),'scene.json')
+const setup=()=>sceneLink(location.href,lab(),json())
 $('copy').onclick=async()=>{
-  const url=sceneLink(location.href,lab(),json())
+  const url=setup()
   try{await navigator.clipboard.writeText(url);notice('Setup link copied')}
   catch{window.prompt('Copy this setup link',url)}
 }
+// On the hosted site the bar over the lab copies this link and hides the controls: labs/tools/pages/lab.js
+dispatchEvent(new CustomEvent('lab-ready',{detail:{url:setup,side:()=>$('hide').click(),keys:'sf'}}))
 if(!embedded)library({getData:sceneData,currentLab,preset,apply:data=>{before();load(data,true)},notice})
 start()
 appearance(()=>{

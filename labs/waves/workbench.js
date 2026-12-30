@@ -190,5 +190,8 @@ byId("image").onclick = () => canvas.toBlob(blob => {
   setTimeout(() => URL.revokeObjectURL(link.href),10000);
 });
 
+// On the hosted site the bar over the lab copies this link and hides the controls: labs/tools/pages/lab.js
+dispatchEvent(new CustomEvent("lab-ready", {detail:{url:() => address("lab"), side:() => byId("hide").click(), keys:"s"}}));
+
 const {mount} = await import("./"+name+".js");
 mount(ui);
