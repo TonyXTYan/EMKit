@@ -114,7 +114,17 @@ test("The front page has every lab with a picture, and each lab has one way back
   local("", front);
   for (const name of names) {
     const page = read("lab/" + name + "/index.html");
-    assert.equal(page.split('class="all-labs" href="../../"').length, 2, name);
+    assert.equal(page.split('class="all" id="all" href="../../"').length, 2, name);
+    // The bar is the one of every kit: the way back, where to read more, what only this lab has, always in one order, and then the tools.
+    const [, bar] = /<header id="lab-bar"[^>]*>([\s\S]*?)<\/header>/.exec(page);
+    assert.equal(page.split("<header").length, 2, `${name}: one bar`);
+    const own = [...bar.replace(/<div class="lab-view-panel">[\s\S]*?<\/details>/, "").matchAll(/(?:class="tool word"[^>]*|<summary[^>]*)>([^<]+)</g)].map(([, words]) => words);
+    assert.ok(own.includes("Guide"), name);
+    const order = ["Scenes", "Designs", "Import", "Simulation", "Guide", "View", "Export"];
+    assert.deepEqual(own, order.filter((it) => own.includes(it)), name);
+    const places = ['class="all"', 'class="read"', 'class="own"', 'class="tool link"', 'class="tool side"', 'class="tool full"', 'class="look"'].map((it) => bar.indexOf(it));
+    assert.ok(!places.includes(-1), name);
+    assert.deepEqual(places, [...places].sort((a, b) => a - b), name);
     assert.ok(!/<button\b[^>]*id="all(-labs)?"/.test(page), name);
     assert.equal(page.split('id="related-labs"').length, 2, name);
     const {docs, lean} = reading(name, "../../");

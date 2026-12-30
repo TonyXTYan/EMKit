@@ -41,6 +41,9 @@ function serialise(view, record, format) {
   return element.outerHTML;
 }
 
+/** The address of a lab with its settings as they stand. */
+export const link = ({ view, record }) => serialise(view, record, "link");
+
 async function apply(view, options) {
   view.pause();
   view.probe(null);
