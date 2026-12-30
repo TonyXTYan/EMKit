@@ -21,6 +21,8 @@ The [first lab](.ai/memory/results/2026-12-26-nmr.md) is NMR detective. See the 
 
 ## Changes and records
 
+- What EMKit says about itself is in [`kit.json`](kit.json), and in no other place. A new lab gets its title, area, level, tags and
+  related labs there. The [README](README.md#working-on-emkit) says how it reaches the page of all kits.
 - After initial setup, work on a topic branch such as `codex/<topic>` or `claude/<topic>-<yyyy-mm-dd>`.
   Open a pull request and leave merging to Tony. Keep changes focused and ask before hard-to-reverse choices.
 - Write in British English. Put durable user documentation in the README or `docs/`.

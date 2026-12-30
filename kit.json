@@ -1,0 +1,36 @@
+{
+ "_": "What EMKit says about itself: its own pages and https://tonyxtyan.github.io/PhysicsKits/ are made from it. What each key means is in the README of labs/tools/pages/.",
+ "name": "EMKit",
+ "line": "Fields and waves, antennas and radar, magnetic resonance, and materials that steer a wave.",
+ "can": "EMKit calculates electric and magnetic fields and the waves they make, from Gauss’s law to light in crystals, layers and patterned materials. It also simulates antennas and circuit boards, radar echoes and magnetic resonance.",
+ "use": "Try it in {labs} that run in your browser, or use the library in JavaScript.",
+ "docs": "docs/",
+ "checks": [
+  {"n": 157, "what": "theorems proved in Lean", "at": "blob/main/lean/EMKitChecks.lean"},
+  {"n": 20, "what": "antenna and radar cases worked out in SymPy", "at": "blob/main/docs/radio-verification.md"}
+ ],
+ "featured": ["slab", "radar", "antenna", "solid"],
+ "pictures": {"*": "thumbs/*"},
+ "areas": {
+  "Magnetic resonance": "Tip nuclear spins, listen to their signal, and identify a sample.",
+  "Waves and materials": "Slabs, surfaces and crystals that focus, steer and convert waves.",
+  "Antennas and radar": "Shape a beam, and measure what comes back."
+ },
+ "labs": {
+  "nmr": {"title": "NMR detective", "area": "Magnetic resonance", "level": "first course", "tags": ["game", "educational"], "related": ["spin-echo"]},
+  "spin-echo": {"title": "Spin echo", "area": "Magnetic resonance", "level": "second course", "tags": ["educational", "sandbox"], "related": ["nmr", "QMKit/bloch"]},
+  "slab": {"title": "Negative-index slab", "area": "Waves and materials", "level": "second course", "tags": ["educational", "sandbox"], "related": ["metasurface", "poling"]},
+  "metasurface": {"title": "Programmable metasurface", "area": "Waves and materials", "level": "advanced", "tags": ["sandbox", "educational"], "related": ["slab", "antenna"]},
+  "poling": {"title": "Nonlinear crystal", "area": "Waves and materials", "level": "second course", "tags": ["educational", "sandbox"], "related": ["slab", "QMKit/spdc"]},
+  "antenna": {"title": "Antenna sandbox", "area": "Antennas and radar", "level": "first course", "tags": ["sandbox", "educational"], "related": ["pcb", "radar"]},
+  "pcb": {"title": "PCB antenna sandbox", "area": "Antennas and radar", "level": "advanced", "tags": ["sandbox", "utility"], "related": ["antenna", "radar"]},
+  "radar": {"title": "Radar sandbox", "area": "Antennas and radar", "level": "first course", "tags": ["sandbox", "educational"], "related": ["shape", "solid", "SRKit/radar"]},
+  "shape": {"title": "Target shapes", "area": "Antennas and radar", "level": "second course", "tags": ["sandbox", "educational"], "related": ["radar", "solid"]},
+  "solid": {"title": "3D radar targets", "area": "Antennas and radar", "level": "advanced", "tags": ["sandbox", "educational"], "related": ["shape", "radar"]}
+ },
+ "elsewhere": {
+  "QMKit/bloch": "Bloch sphere",
+  "QMKit/spdc": "Photon pairs from a crystal",
+  "SRKit/radar": "The late radar echo"
+ }
+}
