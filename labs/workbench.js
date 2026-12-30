@@ -2,7 +2,7 @@
 // listeners when placed in the menus, including when changing labs.
 import { controls, demos, manifest } from "./index.js";
 import { saving } from "./kit/saving.js";
-import { exporter } from "./export.js";
+import { exporter, link } from "./export.js";
 
 const $ = id => document.getElementById(id);
 const records = manifest(demos);
@@ -62,7 +62,7 @@ function appearance(views) {
   });
   scheme.addEventListener("change", refresh);
   refresh();
-  return canvas;
+  return { canvas, togglePanel };
 }
 
 function install(view, record) {
@@ -123,7 +123,7 @@ export function workbench(views) {
   if (location.protocol === "https:" || location.protocol === "http:") {
     $("catalogue").querySelector("nav").append($("radio-links").content);
   }
-  const canvas = appearance(views);
+  const { canvas, togglePanel } = appearance(views);
   let current;
   const render = exporter(() => current);
   $("speed").onchange = e => {
@@ -172,5 +172,7 @@ export function workbench(views) {
     $("related").href = next.routes.standalone;
     $("related").textContent = next.title;
   }
+  // On the hosted site the bar over the lab copies a link to it and hides its side panel: labs/tools/pages/lab.js
+  dispatchEvent(new CustomEvent("lab-ready", { detail: { url: () => link(current), side: togglePanel, keys: "s" } }));
   return { canvas, show };
 }

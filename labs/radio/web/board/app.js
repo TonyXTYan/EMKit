@@ -346,7 +346,7 @@ document.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]')||e.target.matches('button,select,input,textarea')||drag)return
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){
     e.preventDefault();e.shiftKey?restore(redo,undo):restore(undo,redo)
-  }else if(e.key.toLowerCase()==='s'&&!e.ctrlKey&&!e.metaKey){$('hide').click()}
+  }else if(e.key.toLowerCase()==='s'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();$('hide').click()}
   else if(e.code==='Space'&&ui.view!=='far'){e.preventDefault();toggle()}
   else if(e.target===canvas&&ui.view==='plan'){
     const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key]
@@ -391,7 +391,7 @@ $('apply-import').onclick=()=>{
 }
 if($('all').matches('button'))$('all').onclick=()=>$('library').showModal() // a link to the front page on the hosted site
 $('guide').onclick=()=>$('guide-box').showModal()
-$('export').onclick=()=>{
+function boardLink(){
   const url=new URL(location.href)
   url.searchParams.delete('design')
   for(const key of ['z0','loss','record']){
@@ -406,7 +406,12 @@ $('export').onclick=()=>{
     url.searchParams.delete('cycles')
   }
   url.hash='board='+encodeURIComponent(encode(b))
-  $('link').value=url.href
+  return url.href
+}
+// On the hosted site the bar over the lab copies this link and hides the controls: labs/tools/pages/lab.js
+dispatchEvent(new CustomEvent('lab-ready',{detail:{url:boardLink,side:()=>$('hide').click()}}))
+$('export').onclick=()=>{
+  $('link').value=boardLink()
   $('message').textContent=''
   $('files').showModal()
 }

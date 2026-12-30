@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { still } from "../index.js";
 import { labs as radio } from "../radio/web/labs.js";
 import { sheet } from "./look.mjs";
-import { abstract, below, belowCss, checks, css as shared, dress, dressed, finder, foot, intro, introScript, known, list, listScript, look, proved, reads, share, viewScript } from "./pages/parts.mjs";
+import { abstract, below, belowCss, checks, css as shared, dress, dressed, finder, foot, intro, introScript, known, list, listScript, look, over, proved, share, viewScript } from "./pages/parts.mjs";
 import { take } from "./pages/assets.mjs";
 import { changes } from "./pages/dates.mjs";
 import { docs, proofs } from "./reads.mjs";
@@ -21,7 +21,28 @@ const LINKS = (up) => [[`${up}docs/`, "Documentation"], ["https://github.com/Ton
 const ONE = ["slab", "metasurface", "poling", "pcb"];
 
 /** These led from one lab to the next, in rows of links that differed. The related labs do that now. */
-const MOVED = ".mast .switcher, nav#related, footer.related { display: none !important; }\n";
+const MOVED = `nav#related, footer.related { display: none !important; }
+/* The bar over the lab hides the settings, in the same place in each one. */
+:root:not([data-embedded="true"]) :is(#hide, #restore) { display: none !important; }
+.bench > .figure { top: 53px; } /* under the bar */
+#lab-title { font-weight: 500; }
+#lab-title::after { content: ": "; }
+/* The two menus that open in place are words in the bar as well. */
+#lab-bar .lab-actions { display: flex; flex-wrap: nowrap; gap: 2px; margin: 0; }
+#lab-bar .lab-actions > details { margin: 0; padding: 0; border: 0; }
+#lab-bar .lab-actions > details > summary { display: flex; align-items: center; min-height: 44px; margin: 0; padding: 0 10px; color: var(--soft); background: none; border: 0; font: inherit; font-size: 15px; list-style: none; cursor: pointer; }
+#lab-bar .lab-actions > details > summary::-webkit-details-marker { display: none; }
+#lab-bar .lab-actions > details > summary:hover, #lab-bar .lab-actions > details[open] > summary { color: var(--ink); text-decoration: underline; text-underline-offset: 0.25em; }
+`;
+
+/** What a lab has in the bar besides what every lab has, in one order: what only that kind of lab has, then the guide, the view and the files. Each is a button of the lab's own page, by its id. */
+function own(page) {
+  if (/data-wave="/.test(page)) return [["guide", "Guide", "What to try, and the model"], ["view", "View", "Contrast, motion and text"], ["share", "Export", "Link, frame and picture"]];
+  if (/id="import-board"/.test(page)) return [["designs", "Designs", "Antennas to start from"], ["import-board", "Import", "Open a Gerber or KiCad board"], ["guide", "Guide", "What to try, and the model"], ["export", "Export", "Link, picture and data"]];
+  if (/id="scenes"/.test(page)) return [["scenes", "Scenes", "Setups to open, and yours"], ["guide", "Guide", "What to try, and the model"], ACTIONS.exec(page)[0]];
+  return [["simulation", "Simulation", "Speed, model and checks"], ["guide", "Guide", "What to try, and the model"], ["view", "View", "Pictures and panel"], ["export", "Export", "Link, settings and picture"]];
+}
+const ACTIONS = /<div class="lab-actions"[\s\S]*?<\/details>\s*<\/div>/;
 
 /** Old addresses of the front page, which was NMR detective until the labs had a page of their own: #nmr, #spin-echo, and a shared game. */
 function forward() {
@@ -137,15 +158,13 @@ ${introScript()}
   for (const name of names) {
     const file = join(out, "lab", name, "index.html");
     const page = readFileSync(file, "utf8");
-    const opener = /<button\b[^>]*\bid="all(?:-labs)?"[^>]*>([\s\S]*?)<\/button>/;
-    if (!opener.test(page) || !/<\/head>/.test(page)) throw new Error(`lab/${name}/ has no button for all labs`);
+    const bar = over({ page, kit: KIT, home: "../../", read: reading(name, "../../"), look: look.replace("<button ", '<button id="look" '), own: own(page) });
+    const [whole, end] = [bar.indexOf("</header>"), ACTIONS.exec(page)?.[0] ?? ""]; // the two menus have gone from the title into the bar
     // The dialogs are in the page's top layer, so what is added goes after them, where a reader gets to it last.
-    writeFileSync(file, page
-      .replace(opener, (_, words) => `<a id="all" class="all-labs" href="../../" title="All labs">${words}</a>\n${reads(reading(name, "../../"))}`)
+    writeFileSync(file, (bar.slice(0, whole) + bar.slice(whole).replace(end, ""))
+      .replace('<p><span id="model-label">', '<p><strong id="lab-title"></strong><span id="model-label">') // NMR's name was in its own bar
       .replace(/<head>/, () => `<head>\n<script>(${String(agree)})();\n(${String(share)})("physics-ui-layout");</script>`)
       .replace("</head>", () => `<link rel="stylesheet" href="../../below.css">\n${viewScript()}\n</head>`)
-      .replace(/<button\b[^>]*\bid="look"[\s\S]*?<\/button>/, () => look.replace("<button ", '<button id="look" ')) // the circle that every page has
-      .replace('  <button id="guide">', () => `  <!-- the circle -->${/id="look"/.test(page) ? "" : look}\n  <button id="guide">`)
       .replace(/(?=<script type="module"|<noscript>This lab)/, () => `${below({ kit: KIT, name, card: card("../../"), links: LINKS("../../"), read: reading(name, "../../") })}\n`));
   }
   writeFileSync(join(out, "below.css"), `${belowCss()}\n${MOVED}`);
