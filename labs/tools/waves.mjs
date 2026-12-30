@@ -32,7 +32,7 @@ export function writeWaves(out, catalogue, withDocs) {
   mkdirSync(join(out, "js"), {recursive:true});
   for (const file of ["workbench.css", "workbench.js", ...pages.map(([id]) => id + ".js")])
     cpSync(new URL(file, template), join(folder, file));
-  for (const file of ["waves", "crystals", ...Object.keys(waveLabs)])
+  for (const file of ["waves", "crystals", "doubling-amplitudes", ...Object.keys(waveLabs)])
     cpSync(new URL("../../js/" + file + ".js", import.meta.url), join(out, "js", file + ".js"));
 
   const guide = id => withDocs ? "../../docs/" + id + ".html" :
