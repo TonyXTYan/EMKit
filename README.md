@@ -104,8 +104,15 @@ git -C ../emkit-assets push origin assets-only
 git -C ../emkit-assets rev-parse HEAD > assets-only.lock
 ```
 
-Then commit the lock. A new file also needs its name in `PICTURES` in [labs/tools/front.mjs](labs/tools/front.mjs). Only ever add commits to
+Then commit the lock. A new file in `pictures/` also needs its name in `PICTURES` in [labs/tools/front.mjs](labs/tools/front.mjs). Only ever add commits to
 `assets-only`: older versions of the site still need theirs.
+
+What EMKit says about itself is in [`kit.json`](kit.json): its words, its numbers, and the title, area, level, tags and related labs of each lab.
+Its front page is made from that, and so is the [page of all kits](https://tonyxtyan.github.io/PhysicsKits/), which takes it from `main`
+once a night, or at once with **Run workflow** under Actions, Pages, in [PhysicsKits](https://github.com/TonyXTYan/PhysicsKits).
+A new lab needs its entry there, and its picture for that page in `thumbs/` on `assets-only`: `LAB.webp`, or `LAB-dark.webp` and
+`LAB-light.webp` if it looks different in the two, 8 by 5, and a clip of the same name in `.mp4` if there is one. Without a picture, the lab stands
+there with none.
 
 | Source | How to check it |
 | --- | --- |
