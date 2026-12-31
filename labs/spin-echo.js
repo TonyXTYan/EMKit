@@ -85,6 +85,7 @@ export default define({
   tell({ net, t, echo }, p) {
     const story = !net.transverse && (p.flip === 0 || p.flip === 180)
       ? "The arrow stays on the field axis. The receiver sees no sideways magnetisation."
+      : !p.echo && t === 0 ? "Start the free evolution, then fire a 180° pulse between 25 and 175 ms."
       : !p.spread ? "All packets stay in step. T₂ still makes the signal fade."
       : !p.echo ? "The packets turn at different rates. Their sideways contributions cancel. Try a spin echo with the same settings."
       : t < p.tau ? "The packets are drifting apart. Watch what happens when the second pulse flips them over."

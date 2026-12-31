@@ -88,9 +88,13 @@ change in spacing in ppm. The magnified view fits wider patterns to its box.
 ## Explore the signal
 
 Choose **All labs → Spin echo** for a separate [ensemble experiment](nmr.md).
-Drag to rotate the picture or select a time on the receiver trace. Choose
-**Free decay**, press **Play** and fire the 180° pulse between 25 and 175 ms.
-Use **Go to echo** to inspect the signal after a second equal interval.
+On a first visit without saved settings or a timed link, the experiment opens
+at the 90° excitation with the clock paused. Choose **Start free evolution**,
+then fire the 180° pulse while
+the window is open from 25 to 175 ms. The card marks the pulse and expected
+echo time. The spin packets and receiver trace share the same clock. Choose
+**Go to echo** to pause at 2τ. If the pulse window passes, restart and try
+again. Drag to rotate the picture or select a time on the receiver trace.
 **Challenges** offers three targets. Adjust the spread, offset, T₁ and T₂
 under **Simulation**. Return to NMR detective through **All labs** or the
 related link at the foot of the page. Your choices and score stay in place
