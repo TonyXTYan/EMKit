@@ -8,6 +8,7 @@ import { advanced } from "./kit/advanced.js";
 import { saving } from "./kit/saving.js";
 import { movable } from "./apart.js";
 import { detective } from "./detective.js";
+import { observeSequence, performSequenceAction } from "./parts/sequence.js";
 import { challenges } from "./parts/challenges.js";
 
 const byId = id => document.getElementById(id);
@@ -33,28 +34,54 @@ function embed() {
   byId("link").hidden = parts.link === false;
 }
 
-// A hand-timed pulse sets the same delay as the slider. Seeking after it
-// reconstructs the entire run from those settings, including the refocussing.
+// A hand-timed pulse sets the same delay as the slider. The receiver trace,
+// packet motion and sequence guide all follow this one clock.
 function pulses(view) {
+  const section = document.createElement("section");
+  section.className = "echo-sequence";
+  section.setAttribute("aria-labelledby", "echo-sequence-title");
+  section.innerHTML = `
+    <p class="echo-eyebrow">Pulse sequence</p>
+    <h2 id="echo-sequence-title">Bring the signal back</h2>
+    <ol class="echo-steps" aria-label="Pulse sequence">
+      <li><span class="echo-step-mark">90°</span><span>Tip</span></li>
+      <li><span class="echo-step-mark">τ</span><span>Drift</span></li>
+      <li><span class="echo-step-mark">180°</span><span>Refocus</span></li>
+      <li><span class="echo-step-mark">τ</span><span>Catch up</span></li>
+      <li><span class="echo-step-mark">2τ</span><span>Echo</span></li>
+    </ol>
+    <div class="echo-sequence-readout"><strong id="echo-phase">Ready</strong><output id="echo-clock" aria-live="off">0 ms</output></div>
+    <p class="echo-sequence-message" role="status" aria-live="polite" aria-atomic="true"></p>`;
+  const steps = [...section.querySelectorAll(".echo-steps li")];
+  const phase = section.querySelector("#echo-phase");
+  const clock = section.querySelector("#echo-clock");
+  const message = section.querySelector(".echo-sequence-message");
   const button = document.createElement("button");
-  view.main.row.append(button);
-  const { min, max } = lab.params.tau;
-  function refresh() {
-    const { echo, tau } = view.params;
-    button.textContent = echo ? "Go to echo" : "Fire 180°";
-    button.disabled = !echo && (view.t < min || view.t > max);
-    button.title = echo ? `Pause at ${2 * tau} ms` : `Fire between ${min} and ${max} ms`;
+  button.type = "button";
+  button.className = "echo-pulse-action";
+  section.append(button);
+  const tip = steps[0].querySelector(".echo-step-mark");
+  const write = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+  function refresh(state) {
+    write(tip, `${view.params.flip}°`);
+    write(button, state.action);
+    // Keep keyboard focus on the action while the delay elapses.
+    const waiting = String(state.waiting);
+    if (button.getAttribute("aria-disabled") !== waiting) button.setAttribute("aria-disabled", waiting);
+    write(phase, state.phase);
+    write(clock, `${view.t.toFixed(1)} ms`);
+    write(message, state.message);
+    steps.forEach((step, i) => {
+      const is = i < state.step ? "complete" : i > state.step ? "upcoming" : state.missed ? "missed" : "current";
+      if (step.dataset.state === is) return;
+      step.dataset.state = is;
+      if (i === state.step) step.setAttribute("aria-current", "step");
+      else step.removeAttribute("aria-current");
+    });
   }
-  button.addEventListener("click", () => {
-    if (view.params.echo) {
-      view.pause();
-      view.seek(2 * view.params.tau);
-    } else {
-      view.set({ echo: true, tau: view.t });
-    }
-  });
-  refresh();
-  view.on("frame", refresh);
+  button.addEventListener("click", () => performSequenceAction(view, lab.params.tau));
+  observeSequence(view, lab.params.tau, refresh);
+  return section;
 }
 
 function game(view) {
@@ -115,11 +142,19 @@ function game(view) {
 function spinEcho(options) {
   const stage = byId("echo-stage");
   const config = { buttons: true, ...options };
+  let guidedStart = false;
   if (!location.search) {
+    let saved = null;
     try {
-      config.params = JSON.parse(sessionStorage.getItem(key)) ?? {};
+      saved = JSON.parse(sessionStorage.getItem(key));
     } catch { /* Storage may be unavailable for a local file. */ }
+    if (saved) config.params = saved;
+    else {
+      config.params = { ...config.params, echo: false };
+      guidedStart = true;
+    }
   }
+  if (guidedStart) config.play = false;
   let view;
   try {
     view = mount(stage, lab.name, config);
@@ -127,13 +162,17 @@ function spinEcho(options) {
     if (location.search || !(error instanceof RangeError)) throw error;
     view = mount(stage, lab.name, { ...config, params: {} });
   }
+  if (guidedStart) {
+    view.pause();
+    view.seek(0);
+  }
 
   const side = byId("side");
   const column = panel(view, side, { heading: "h1", column: true, more: false });
   const title = column.querySelector(".title");
   movable(byId("echo-demo"), side, title);
-  title.after(byId("challenge"), byId("task"));
-  pulses(view);
+  const sequence = pulses(view);
+  title.after(byId("challenge"), sequence, byId("task"));
   game(view);
   const time = column.querySelector('[data-param="time"]');
   time.addEventListener("input", () => view.pause());
