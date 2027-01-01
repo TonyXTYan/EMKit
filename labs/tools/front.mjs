@@ -82,13 +82,13 @@ const looks = (name) => (ONE.includes(name) ? [["", ""]] : [["-dark", "when-dark
 export const PICTURES = [[FILM.film], [FILM.still], ...known(KIT).flatMap((name) => looks(name).flatMap(([end]) => ["webp", "mp4"].map((kind) => [`thumbs/${name}${end}.${kind}`, `pictures/${name}${end}.${kind}`])))];
 
 /** Runs in the page: a clip is fetched and plays only while it is on screen, over a still of itself that stays where a browser will not play it. Someone who asked
- *  their system for less motion gets the stills. The button is for everyone else, or to change that. The page of all kits has the same. */
+ *  for less motion, of their system or in the menu of the page, gets the stills. The button is for everyone else, or to change that. The page of all kits has the same. */
 function mover() {
   const button = document.querySelector(".motion");
   const clips = [...document.querySelectorAll("#labs .picture video")];
   const seen = new Set();
-  const less = matchMedia("(prefers-reduced-motion: reduce)");
-  let moving = !less.matches;
+  const less = () => document.documentElement.dataset.motion === "less"; // as the device says, or as the visitor chose in the menu
+  let moving = !less();
   const follow = (clip) => {
     if (moving && seen.has(clip)) clip.play().catch(() => {});
     else clip.pause();
@@ -110,7 +110,7 @@ function mover() {
     show();
   };
   button.addEventListener("click", turn);
-  less.addEventListener("change", () => { if (less.matches && moving) turn(); });
+  addEventListener("physics-kits-motion", () => { if (less() && moving) turn(); });
   show();
   button.hidden = false;
 }
