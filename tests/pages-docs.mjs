@@ -100,7 +100,7 @@ test("Hash destinations and board links resolve in static site checks", () => {
 test("The front page has every lab with a picture, and each lab has one way back to it", () => {
   const front = read("index.html");
   const names = [...front.matchAll(/<li data-name="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual([...names].sort(), readdirSync("dist/lab").sort());
+  assert.deepEqual([...names].sort(), readdirSync("dist/lab").filter(name => name !== "index.html").sort());
   assert.deepEqual([...known("EMKit")].sort(), [...names].sort(), "every lab has its area, level, tags and related labs, in kit.json");
   for (const [, name, title] of front.matchAll(/<li data-name="([^"]+)"[\s\S]*?<h3>([^<]+)<\/h3>/g)) assert.equal(about("EMKit", name).title, title, "a lab has the same title in kit.json as in its own code");
   const local = (route, page) => {
@@ -150,6 +150,12 @@ test("The pictures come from one commit of assets-only, which has no others, and
 test("The film beside the name is there, with its still and the lab that it is of", () => {
   const [film] = /<figure id="intro">[\s\S]*?<\/figure>/.exec(read("index.html"));
   for (const [, to] of film.matchAll(/(?:src|poster|href)="([^"]+)"/g)) assert.ok(existsSync("dist/" + to.replace(/\/$/, "/index.html")), to);
+});
+
+test("The folder of the labs leads to the list of them on the front page", () => {
+  const html = read("lab/index.html");
+  for (const way of [/<meta http-equiv="refresh" content="0;url=([^"]+)"/, /<a href="([^"]+)"/]) assert.equal(way.exec(html)[1], "../#labs");
+  assert.match(read("index.html"), / id="labs"/);
 });
 
 test("Old addresses of the front page lead to the lab that they meant", () => {
