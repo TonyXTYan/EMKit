@@ -131,7 +131,8 @@ test("The front page has every lab with a picture, and each lab has one way back
     const [file, id] = docs.to.replace("../../", "").split("#");
     assert.ok(!id || read(file).includes(`id="${id}"`), `${name} → ${docs.to}`);
     assert.ok(page.includes(`class="read" href="${docs.to}"`), `${name}: the bar leads to its documentation`);
-    assert.equal(page.includes('class="read lean"'), lean.length > 0, name);
+    assert.ok(!/class="read[^>]*\.lean/.test(bar), `${name}: no theorem in the bar`);
+    for (const {to} of lean) assert.ok(page.includes(`href="${to}"`), `${name}: what Lean has proved is under the lab`);
     local("lab/" + name + "/", page);
   }
   // The embeds are for frames on other pages, and have none of this.
