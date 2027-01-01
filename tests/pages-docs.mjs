@@ -148,8 +148,19 @@ test("The pictures come from one commit of assets-only, which has no others, and
   for (const [from, to = from] of PICTURES) assert.ok(existsSync("dist/" + to), to);
 });
 
+// A picture's address ends in a mark of what the file holds, from labs/tools/pages/lasting.mjs.
+const MARK = /\?c=([0-9a-f]{10})(?=")/g;
+
+test("Every picture on the front page has an address that changes only with it, and the site has the worker that holds them", () => {
+  const front = read("index.html"), its = [...front.matchAll(/ src="(pictures\/[^"?]+)\?c=([0-9a-f]{10})"/g)];
+  assert.ok(its.length > known("EMKit").length);
+  for (const [, file, mark] of its) assert.equal(mark, createHash("sha256").update(readFileSync("dist/" + file)).digest("hex").slice(0, 10), file);
+  for (const page of ["index.html", "lab/radar/index.html"]) assert.match(read(page), /<script data-up="[./]*">[\s\S]*serviceWorker/, page);
+  assert.ok(existsSync("dist/sw.js"));
+});
+
 test("Every lab's picture moves on the front page, over a still of it, and in the style that the page has", () => {
-  const front = read("index.html");
+  const front = read("index.html").replace(MARK, "");
   for (const name of known("EMKit")) {
     const [card] = new RegExp('<li data-name="' + name + '"[\\s\\S]*?</li>').exec(front);
     const its = kind => [...card.matchAll(new RegExp("<" + kind + '( class="[^"]+")? src="([^"]+)\\.\\w+"', "g"))].map(([, when, file]) => [when, file]);
@@ -160,7 +171,7 @@ test("Every lab's picture moves on the front page, over a still of it, and in th
 });
 
 test("The film beside the name is there, with its still and the lab that it is of", () => {
-  const [film] = /<figure id="intro">[\s\S]*?<\/figure>/.exec(read("index.html"));
+  const [film] = /<figure id="intro">[\s\S]*?<\/figure>/.exec(read("index.html").replace(MARK, ""));
   for (const [, to] of film.matchAll(/(?:src|poster|href)="([^"]+)"/g)) assert.ok(existsSync("dist/" + to.replace(/\/$/, "/index.html")), to);
 });
 
