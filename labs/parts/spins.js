@@ -131,6 +131,31 @@ function legend(c, state, { pad, small, top }) {
   if (!small && hands && !angle.flat) label(c, "Drag to rotate", w - pad, bottom, theme.soft, size, "right");
 }
 
+// A view down +z makes the static-frequency fan visible even while the
+// three-dimensional sphere is turned. Only show it where it cannot overlap.
+function phaseFan(c, state, box, ball) {
+  const { theme, frame } = state;
+  const { pad, top } = box;
+  const r = 50;
+  const x = pad + r, y = top * 0.48;
+  if (top < 330 || x + r + 32 > ball.x - ball.radius) return;
+  const [blue, orange] = theme.apart;
+  const xy = ({ x: a, y: b }) => [x + r * a, y - r * b];
+  label(c, "Phase fan · xy", x, y - r - 20, theme.ink, 13, "center");
+  disc(c, x, y, r, theme.sheer(0), theme.rule, 1);
+  polyline(c, [[x-r, y], [x+r, y]], theme.line, 1);
+  polyline(c, [[x, y-r], [x, y+r]], theme.line, 1);
+  label(c, "+x", x + r + 6, y, theme.soft, 11);
+  label(c, "+y", x, y - r - 8, theme.soft, 11, "center");
+  c.save();
+  c.globalAlpha = 0.4;
+  for (const packet of frame.trail.at(-1)) polyline(c, [[x, y], xy(packet)], blue, 1.1);
+  c.restore();
+  polyline(c, [[x, y], xy(frame.net)], orange, 2.8);
+  disc(c, ...xy(frame.net), 3, orange);
+  label(c, "View down +z", x, y + r + 13, theme.soft, 11, "center");
+}
+
 export function drawStage(c, state) {
   const box = layout(state);
   const { w, angle, theme, frame } = state;
@@ -141,13 +166,14 @@ export function drawStage(c, state) {
   sphere(c, ball, theme);
   packets(c, ball, frame, theme);
   legend(c, state, box);
+  phaseFan(c, state, box, ball);
   drawTrace(c, state, box);
 }
 
 export function drawTrace(c, state, box = layout(state, true)) {
   const { theme, frame, params: p } = state;
   const { top, bottom, left, right, small } = box;
-  const { trace, net, end, t, pulse } = frame;
+  const { trace, net, end, t, pulse, freeTrace } = frame;
   const [blue, orange] = theme.apart;
   const width = right - left;
   const height = bottom - top;
@@ -158,7 +184,8 @@ export function drawTrace(c, state, box = layout(state, true)) {
   // Move the pulse labels to a second row if either would hit the legend.
   const separate = p.echo && (x(p.tau) - left < 112 || right - x(2 * p.tau) < 120);
   const header = top + (slim ? 7 : 12);
-  const markers = header + (separate ? font + 5 : 0);
+  const compare = p.echo && freeTrace && width >= 175 && height >= 112;
+  const markers = header + (compare ? 2 * (font + 5) : separate ? font + 5 : 0);
   const y0 = markers + (slim ? 12 : 18);
   const ticks = bottom - y0 >= 43;
   const y1 = bottom - (ticks ? 21 : 4);
@@ -169,6 +196,11 @@ export function drawTrace(c, state, box = layout(state, true)) {
     const gap = 5 * font;
     polyline(c, [[right - gap - 24, header], [right - gap, header]], blue, 1.6, [5, 4]);
     label(c, "Envelope", right, header, blue, font, "right");
+  }
+  if (compare) {
+    const row = header + font + 5;
+    polyline(c, [[left, row], [left + 21, row]], theme.soft, 1.4, [2, 4]);
+    label(c, "Free decay", left + 27, row, theme.soft, font);
   }
   for (const a of [-1, 0, 1]) {
     polyline(c, [[left, y(a)], [right, y(a)]], a ? theme.line : theme.rule, 1);
@@ -188,6 +220,7 @@ export function drawTrace(c, state, box = layout(state, true)) {
     }
     return line;
   };
+  if (compare) polyline(c, freeTrace.map((v, i) => [x(i * end / (freeTrace.length - 1)), y(v)]), theme.soft, 1.4, [2, 4]);
   polyline(c, points("transverse"), blue, 1.6, [5, 4]);
   polyline(c, points(p.channel), orange, slim ? 1.8 : 2.3);
   if (p.echo) {

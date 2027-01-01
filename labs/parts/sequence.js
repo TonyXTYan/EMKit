@@ -1,5 +1,7 @@
 // The clock can run backwards and a link may start on either side of the pulse.
 // Work out what has happened from this frame alone, including a hand-timed fractional delay.
+import { sample } from "../../js/nmr.js";
+
 const ms = value => `${+value.toFixed(2)} ms`;
 
 export function sequence({ echo, tau, flip, spread }, t, playing, { min, max }) {
@@ -36,7 +38,7 @@ export function sequence({ echo, tau, flip, spread }, t, playing, { min, max }) 
     phase = playing ? "Free evolution" : "Ready to begin";
     step = t === 0 ? 0 : 1;
     action = playing ? `Pulse opens at ${ms(min)}` : "Start free evolution";
-    message = `Let the packets drift apart, then fire the 180° pulse between ${min} and ${ms(max)}.`;
+    message = `Let the packets drift, or pause at τ below, then fire the 180° pulse between ${min} and ${ms(max)}.`;
   }
   if (silent) message = `A ${flip}° tip leaves no transverse signal. Try 90° to see the packets fan out.`;
   return { step, phase, action, message, missed: !echo && t > max, waiting: !echo && playing && t < min };
@@ -65,4 +67,36 @@ export function performSequenceAction(view, { min, max }) {
   } else {
     view.set({ echo: true, tau: view.t });
   }
+}
+
+// Appearance-only links must not suppress the first guided experiment or
+// erase saved settings. Explicit experiment/view-clock links win over storage.
+export function explicitSequence(options) {
+  return Object.keys(options.params ?? {}).length > 0 ||
+    ["time", "play", "speed", "seed", "sound", "picture", "yaw", "pitch", "above"].some(key => options[key] !== undefined);
+}
+
+export function initialSequence(options, saved = null) {
+  if (explicitSequence(options)) return { config: options, guided: false };
+  if (saved) return { config: { ...options, params: saved }, guided: false };
+  return { config: { ...options, params: { ...options.params, echo: false }, play: false }, guided: true };
+}
+
+// A checkpoint is a seek, never a hidden change to the pulse settings.
+// Clear a held-time probe so the picture, chart and readouts stay together.
+export function seekCheckpoint(view, checkpoint) {
+  const time = [0, view.params.tau, 2 * view.params.tau][checkpoint];
+  if (time === undefined) throw new RangeError("Unknown pulse checkpoint");
+  view.probe(null);
+  view.pause();
+  view.seek(time);
+}
+
+// Both values use the same analytic model and the same instantaneous clock.
+// The comparison differs only in the presence of the ideal refocusing pulse.
+export function compareAt(params, time) {
+  return {
+    current: sample(params, time).transverse,
+    free: sample({ ...params, echo: false }, time).transverse,
+  };
 }
