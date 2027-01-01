@@ -91,28 +91,29 @@ required. Use the following checks when working on a specific part of the projec
 The short film at the top of the front page is a stand-in, recorded from the metasurface lab, until EMKit has a film of its own. To change it,
 replace `intro.mp4` and `intro.webp`, and the words for it in `FILM` in [labs/tools/front.mjs](labs/tools/front.mjs).
 
-That film and the pictures of the labs are in `pictures/` on the branch [`assets-only`](https://github.com/TonyXTYan/EMKit/tree/assets-only),
-which has a root of its own, so that `main` stays small. [`assets-only.lock`](assets-only.lock) holds the id of one commit there, and the build
-takes the files of that commit, fetching it once where this clone hasn't it. To change a picture:
+That film and the pictures of the labs are on the branch [`assets-only`](https://github.com/TonyXTYan/EMKit/tree/assets-only),
+which has a root of its own, so that `main` stays small: the film in `pictures/`, and the labs in `thumbs/`, each with a clip and a still of it.
+[`assets-only.lock`](assets-only.lock) holds the id of one commit there, and the build takes the files of that commit, fetching it once where this
+clone hasn't it. [labs/tools/thumbs.mjs](labs/tools/thumbs.mjs) records them from the labs' own code, without a browser, and says at its top what it
+needs. The clips of the antenna, radar and slab labs are older than it. To change a picture:
 
 ```sh
 git fetch origin assets-only
 git worktree add -B assets-only ../emkit-assets origin/assets-only
-cp radar-dark.webp ../emkit-assets/pictures/
-git -C ../emkit-assets add pictures && git -C ../emkit-assets commit -m "A new picture of the radar lab"
+node labs/tools/thumbs.mjs --with /tmp/thumbs ../emkit-assets/thumbs pcb
+git -C ../emkit-assets add thumbs && git -C ../emkit-assets commit -m "A new picture of the PCB lab"
 git -C ../emkit-assets push origin assets-only
 git -C ../emkit-assets rev-parse HEAD > assets-only.lock
 ```
 
-Then commit the lock. A new file in `pictures/` also needs its name in `PICTURES` in [labs/tools/front.mjs](labs/tools/front.mjs). Only ever add commits to
-`assets-only`: older versions of the site still need theirs.
+Then commit the lock. Only ever add commits to `assets-only`: older versions of the site still need theirs.
 
 What EMKit says about itself is in [`kit.json`](kit.json): its words, its numbers, and the title, area, level, tags and related labs of each lab.
 Its front page is made from that, and so is the [page of all kits](https://tonyxtyan.github.io/PhysicsKits/), which takes it from `main`
 once a night, or at once with **Run workflow** under Actions, Pages, in [PhysicsKits](https://github.com/TonyXTYan/PhysicsKits).
-A new lab needs its entry there, and its picture for that page in `thumbs/` on `assets-only`: `LAB.webp`, or `LAB-dark.webp` and
-`LAB-light.webp` if it looks different in the two, 8 by 5, and a clip of the same name in `.mp4` if there is one. Without a picture, the lab stands
-there with none.
+A new lab needs its entry there, and its picture for both pages in `thumbs/` on `assets-only`: `LAB.webp` and `LAB.mp4`, or `LAB-dark` and
+`LAB-light` of each if it looks different in the two, 8 by 5. A lab with one picture for both also needs its name in `ONE` in
+[labs/tools/front.mjs](labs/tools/front.mjs).
 
 | Source | How to check it |
 | --- | --- |

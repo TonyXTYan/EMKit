@@ -142,9 +142,20 @@ test("The pictures come from one commit of assets-only, which has no others, and
   const commit = readFileSync("assets-only.lock", "utf8").trim();
   assert.match(commit, /^[0-9a-f]{40}$/);
   const git = (...what) => execFileSync("git", what, { encoding: "utf8" }).split("\n").filter(Boolean).sort();
-  assert.deepEqual(git("ls-tree", "-r", "--name-only", commit, "pictures/"), [...PICTURES].sort());
+  assert.deepEqual(git("ls-tree", "-r", "--name-only", commit, "pictures/", "thumbs/"), PICTURES.map(([it]) => it).sort());
   assert.deepEqual(git("ls-files", "labs/pictures"), []);
-  for (const it of PICTURES) assert.ok(existsSync("dist/" + it), it);
+  for (const [from, to = from] of PICTURES) assert.ok(existsSync("dist/" + to), to);
+});
+
+test("Every lab's picture moves on the front page, over a still of it, and in the style that the page has", () => {
+  const front = read("index.html");
+  for (const name of known("EMKit")) {
+    const [card] = new RegExp('<li data-name="' + name + '"[\\s\\S]*?</li>').exec(front);
+    const its = kind => [...card.matchAll(new RegExp("<" + kind + '( class="[^"]+")? src="([^"]+)\\.\\w+"', "g"))].map(([, when, file]) => [when, file]);
+    assert.ok(its("video").length, name);
+    assert.deepEqual(its("video"), its("img"), name);
+  }
+  assert.ok(!read("lab/pcb/index.html").includes("<video"), "the related labs under a lab stand still");
 });
 
 test("The film beside the name is there, with its still and the lab that it is of", () => {

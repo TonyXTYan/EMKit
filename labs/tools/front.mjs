@@ -4,7 +4,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { still } from "../index.js";
 import { labs as radio } from "../radio/web/labs.js";
 import { sheet } from "./look.mjs";
 import { abstract, below, belowCss, checks, css as shared, dress, dressed, finder, foot, intro, introScript, known, list, listScript, look, over, proved, share, viewScript } from "./pages/parts.mjs";
@@ -17,8 +16,6 @@ const here = (name) => fileURLToPath(new URL(name, import.meta.url));
 const safe = (text) => String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const KIT = "EMKit";
 const LINKS = (up) => [[`${up}docs/`, "Documentation"], ["https://github.com/TonyXTYan/EMKit", "Code"]];
-/** Pictures that are the same in both styles. */
-const ONE = ["slab", "metasurface", "poling", "pcb"];
 
 /** These led from one lab to the next, in rows of links that differed. The related labs do that now. */
 const MOVED = `nav#related, footer.related { display: none !important; }
@@ -76,9 +73,47 @@ const FILM = {
   label: "A wave that is reflected from a surface of 32 tiles and drawn together to a bright spot above it, without sound. Below it is how much goes in each direction.",
 };
 
-/** What the pages take from the branch assets-only, at the commit in assets-only.lock: the film, and a picture of each lab that is not drawn here. README.md says how to change one. */
-const TWO = ["antenna", "radar", "shape", "solid"];
-export const PICTURES = [FILM.film, FILM.still, ...ONE.map((name) => `pictures/${name}.webp`), ...TWO.flatMap((name) => ["dark", "light"].map((theme) => `pictures/${name}-${theme}.webp`))];
+/** Labs whose stage is dark in both styles, so that one picture does for the two. */
+const ONE = ["slab", "metasurface", "poling", "pcb"];
+/** What the file names of a lab's pictures end in, each with the class that shows it in its own style alone. */
+const looks = (name) => (ONE.includes(name) ? [["", ""]] : [["-dark", "when-dark"], ["-light", "when-light"]]);
+/** What the pages take from the branch assets-only, at the commit in assets-only.lock: the film, and of each lab a clip and a still of it, as [there, on the site]. They
+ *  are the ones that the page of all kits has as well, and labs/tools/thumbs.mjs records them. README.md says how to change one. */
+export const PICTURES = [[FILM.film], [FILM.still], ...known(KIT).flatMap((name) => looks(name).flatMap(([end]) => ["webp", "mp4"].map((kind) => [`thumbs/${name}${end}.${kind}`, `pictures/${name}${end}.${kind}`])))];
+
+/** Runs in the page: a clip is fetched and plays only while it is on screen, over a still of itself that stays where a browser will not play it. Someone who asked
+ *  their system for less motion gets the stills. The button is for everyone else, or to change that. The page of all kits has the same. */
+function mover() {
+  const button = document.querySelector(".motion");
+  const clips = [...document.querySelectorAll("#labs .picture video")];
+  const seen = new Set();
+  const less = matchMedia("(prefers-reduced-motion: reduce)");
+  let moving = !less.matches;
+  const follow = (clip) => {
+    if (moving && seen.has(clip)) clip.play().catch(() => {});
+    else clip.pause();
+  };
+  const show = () => { button.textContent = moving ? "Pause the pictures" : "Play the pictures"; };
+  const watch = new IntersectionObserver((entries) => { // the clip for the other colours is not on the screen either
+    for (const { target, isIntersecting } of entries) {
+      seen[isIntersecting ? "add" : "delete"](target);
+      follow(target);
+    }
+  });
+  for (const clip of clips) {
+    clip.addEventListener("playing", () => clip.classList.add("on"), { once: true });
+    watch.observe(clip);
+  }
+  const turn = () => {
+    moving = !moving;
+    clips.forEach(follow);
+    show();
+  };
+  button.addEventListener("click", turn);
+  less.addEventListener("change", () => { if (less.matches && moving) turn(); });
+  show();
+  button.hidden = false;
+}
 
 /** Where to read more about a lab: the part of the documentation about it, and what Lean has proved. */
 export const reading = (name, up) => {
@@ -110,14 +145,12 @@ export const FILES = {
 export function writeFront(out, catalogue) {
   const dates = changes({ root: here("../../"), files: FILES });
   const all = hosted(catalogue);
-  const drawn = catalogue.map((lab) => lab.name);
-  mkdirSync(join(out, "pictures"), { recursive: true });
-  take({ root: here("../../"), files: PICTURES.map((it) => [it]), out });
-  for (const name of drawn) {
-    for (const theme of ["dark", "light"]) writeFileSync(join(out, "pictures", `${name}-${theme}.svg`), still(name, { width: 480, height: 300, theme, seed: 7 }));
-  }
-  const picture = (name, up) => (ONE.includes(name) ? [["", ""]] : [["-dark", "when-dark"], ["-light", "when-light"]]).map(([end, when]) =>
-    `<img${when && ` class="${when}"`} src="${up}pictures/${name}${end}.${drawn.includes(name) ? "svg" : "webp"}" width="640" height="400" alt="" loading="lazy" decoding="async">`).join("");
+  take({ root: here("../../"), files: PICTURES, out });
+  /** A lab's picture. It moves on the front page, and under a lab it stands still. */
+  const picture = (name, up) => looks(name).map(([end, when]) => {
+    const [it, file] = [when && ` class="${when}"`, `${up}pictures/${name}${end}`];
+    return `<img${it} src="${file}.webp" width="640" height="400" alt="" loading="lazy" decoding="async">${up ? "" : `<video${it} src="${file}.mp4" width="640" height="400" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>`}`;
+  }).join("");
   const card = (up) => (name) => all[name] && `<a class="card" href="${up}lab/${name}/"><span class="picture">${picture(name, up)}</span>
 <h3>${safe(all[name][0])}</h3><p>${safe(all[name][1])}</p></a>`;
   const names = Object.keys(all);
@@ -142,6 +175,7 @@ ${dressed()}
 <h1>EMKit</h1>
 <p>${safe(abstract(KIT, names.length))}</p>
 ${checks(KIT)}
+<button class="motion" type="button" hidden>Pause the pictures</button>
 ${intro(FILM)}
 </header>
 ${finder({ kit: KIT, names, links: LINKS("").slice(0, 1), look, dates })}
@@ -149,6 +183,7 @@ ${finder({ kit: KIT, names, links: LINKS("").slice(0, 1), look, dates })}
 ${list({ kit: KIT, names, card: card(""), dates })}
 </main>
 ${foot({ kit: KIT, links: LINKS("") })}
+<script>(${String(mover)})();</script>
 ${listScript()}
 ${introScript()}
 </body>

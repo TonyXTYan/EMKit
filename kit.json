@@ -9,7 +9,7 @@
   {"n": 157, "what": "theorems proved in Lean", "at": "blob/main/lean/EMKitChecks.lean"},
   {"n": 20, "what": "antenna and radar cases worked out in SymPy", "at": "blob/main/docs/radio-verification.md"}
  ],
- "featured": ["slab", "radar", "antenna", "solid"],
+ "featured": ["slab", "pcb", "antenna", "solid"],
  "pictures": {"*": "thumbs/*"},
  "areas": {
   "Magnetic resonance": "Tip nuclear spins, listen to their signal, and identify a sample.",

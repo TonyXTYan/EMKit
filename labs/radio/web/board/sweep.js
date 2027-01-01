@@ -20,7 +20,7 @@ export function sweepCSV(port){
 
 // Use a logarithmic ordinate for VSWR. Keep physical zeros, and break
 // each trace at unresolved bins so a gap cannot look like a resonance.
-function chart(canvas,metric,points,freq,hover){
+export function chart(canvas,metric,points,freq,hover){
   const w=canvas.clientWidth,h=canvas.clientHeight
   if(!w||!h)return
   const dpr=Math.min(2,devicePixelRatio||1)
