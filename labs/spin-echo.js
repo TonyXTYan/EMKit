@@ -20,6 +20,7 @@ class Experiment {
   set(params) {
     this.params = params;
     this.trace = Array.from({ length: 2 * end + 1 }, (_, i) => sample(params, i / 2));
+    this.freeTrace = params.echo ? Array.from({ length: this.trace.length }, (_, i) => sample({ ...params, echo: false }, i / 2).transverse) : null;
     this.echo = params.echo ? sample(params, 2 * params.tau).transverse : null;
     // Mᵧ changes sign instantly at the second pulse, even between trace samples.
     this.pulse = params.echo ? sample(params, params.tau) : null;
@@ -33,7 +34,7 @@ class Experiment {
     const span = Math.min(t - lastPulse, 8);
     const trail = Array.from({ length: 13 }, (_, i) => spins(p, Math.max(lastPulse, t - span * ((12 - i) / 12)), 33));
     return {
-      t, end, trace, trail, echo, pulse: this.pulse, net: sample(p, t),
+      t, end, trace, trail, echo, freeTrace: this.freeTrace, pulse: this.pulse, net: sample(p, t),
       field, frequency: larmorMHz(field),
     };
   }
@@ -74,7 +75,7 @@ export default define({
       label: "Blue proton packets precess about the field axis. The orange arrow shows the ensemble mean. Drag or use arrow keys to rotate. Home resets the viewing angle. Drag the trace to set the time.",
     }),
     chart: canvas(drawTrace, {
-      label: "Normalised receiver signal and its envelope against time in milliseconds.",
+      label: "Normalised receiver signal, its envelope and the free-decay envelope for the same parameters against time in milliseconds.",
       touch: (x, y, state) => hand.time(x, state),
     }),
   },
@@ -104,7 +105,7 @@ export default define({
   notes: [
     ["Why radio waves?", "A static field along +z makes proton magnetisation precess. In a 3 tesla field the free proton frequency is about 127.73 MHz. A radiofrequency (RF) pulse tips the magnetisation away from +z. We follow it in a frame rotating close to that frequency."],
     ["Spins and signal", "Each blue dot stands for a packet of protons with the same frequency. The orange arrow shows the mean magnetisation in units of its equilibrium value. The receiver measures its sideways component along x or y. The dashed envelope combines both components as √(Mₓ² + Mᵧ²). At the echo, the sideways magnetisation points along +x, so Mᵧ reads zero."],
-    ["How to catch an echo", "Start with a 90° flip. After a delay τ, a 180° pulse about x reverses the phase differences. Each packet keeps turning at its own rate. At 2τ they point the same way. Decay can put the signal maximum slightly earlier. Switch to free decay to see what happens without the second pulse."],
+    ["How to catch an echo", "Start with a 90° flip. After a delay τ, a 180° pulse about x reverses the phase differences. Each packet keeps turning at its own rate. At 2τ they point the same way. Decay can put the signal maximum slightly earlier. The dotted free-decay envelope shows what would happen without the second pulse, with otherwise identical settings. The checkpoints pause at 0, τ or 2τ without silently firing a pulse."],
     ["What the sliders change", "Positive offset turns clockwise as seen from +z. Spread is the standard deviation of the static offsets. T₁ sets the return of the vertical component towards one. T₂ sets how fast the sideways components fade. Shorten T₂ and look at the echo again."],
     ["What is computed", "The Bloch equations give the exact average over a Gaussian distribution of offsets for ideal, instantaneous pulses. The drawing samples 33 packets and shows up to 8 ms of their paths. At normal playback speed a second represents 40 ms. The model leaves out diffusion, coupling and noise."],
   ],

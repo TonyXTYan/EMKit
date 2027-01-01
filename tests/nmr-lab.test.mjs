@@ -1,14 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import lab from "../labs/spin-echo.js";
+import { compareAt, explicitSequence, initialSequence, seekCheckpoint, sequence, observeSequence, performSequenceAction } from "../labs/parts/sequence.js";
 import { challenges } from "../labs/parts/challenges.js";
 import { signed } from "../labs/kit/draw.js";
 import { read } from "../labs/kit/given.js";
+import { readLink } from "../labs/sharing.js";
+import { sample } from "../js/nmr.js";
 import { Run } from "../labs/kit/run.js";
 import { still } from "../labs/kit/still.js";
 
 test("the same packets, trails and signal after playback, a jump or a rewind", () => {
   const run = new Run(lab);
+  assert.equal(run.params.echo, true, "the library default keeps its existing spin echo behaviour");
   run.seek(0.1); // Rounding the oldest trail point must never put it before excitation.
   assert.equal(run.readings.time_ms, 0.1);
   run.reset();
@@ -20,6 +24,20 @@ test("the same packets, trails and signal after playback, a jump or a rewind", (
   const direct = new Run(lab);
   direct.seek(153);
   assert.deepEqual(direct.frame, played);
+});
+
+test("the first spin-echo sequence exposes the pulse window and returns at twice the delay", () => {
+  const run = new Run(lab, { echo: false });
+  assert.equal(run.params.flip, 90);
+  assert.equal(run.params.echo, false);
+  run.seek(81.375);
+  const before = run.readings;
+  run.set({ echo: true, tau: run.t });
+  assert.equal(run.params.tau, 81.375);
+  assert.equal(run.frame.pulse.y, -before.y);
+  run.seek(2 * run.params.tau);
+  assert.equal(run.readings.x, run.readings.echo);
+  assert.equal(run.readings.time_ms, 2 * run.params.tau);
 });
 
 test("every preset and both ends of every slider produce finite readings", () => {
@@ -121,7 +139,7 @@ test("Home resets the turn without changing the From above toggle", () => {
 
 test("the receiver and both pulse markers stay legible on narrow traces", () => {
   for (const tau of [25, 175]) {
-    const svg = still(lab, { width: 270, height: 110, picture: "chart", params: { tau } });
+    const svg = still(lab, { width: 270, height: 110, picture: "chart", params: { echo: true, tau } });
     assert.match(svg, />Receiver Mₓ<\/text>/);
     assert.match(svg, />Envelope<\/text>/);
     const labels = [...svg.matchAll(/<text x="([^"]+)" y="([^"]+)"[^>]*?text-anchor="([^"]+)"[^>]*>([^<]+)<\/text>/g)];
@@ -147,5 +165,109 @@ test("stage and chart have finite geometry on narrow and wide pages in both them
         }
       }
     }
+  }
+});
+
+
+test("the guide follows a scheduled or hand-timed pulse on both sides of the echo, even on a rewind", () => {
+  const at = (t, echo, change = {}) => sequence({ tau: 62.25, flip: 90, echo, spread: 5, ...change }, t, true, lab.params.tau);
+  assert.equal(at(24.99, false).waiting, true);
+  for (const t of [25, 70.5, 175]) assert.equal(at(t, false).action, "Fire 180° pulse");
+  assert.ok(at(175.01, false).missed);
+  assert.equal(at(124.5, true).phase, "Echo time");
+  assert.equal(at(125, true).phase, "After the echo");
+  assert.equal(at(62.25, true).phase, "Refocusing");
+  assert.equal(at(1, true).phase, "Before the pulse");
+  assert.match(at(1, true).message, /62[.]25 ms.+124[.]5 ms/);
+  assert.match(at(65, true, { flip: 180 }).message, /no transverse signal/);
+  assert.match(at(200, true, { spread: 0 }).message, /same frequency/);
+});
+
+
+test("guide reacts to playing changes without a new frame and clears held-time restart", () => {
+  const heard = {}, seen = [], log = [];
+  const view = { params: { echo: false, tau: 62.25, flip: 90, spread: 5 }, t: 10, playing: true,
+    on(name, f) { heard[name] = f; }, pause() { this.playing = false; log.push("pause"); heard.play?.(); },
+    play() { this.playing = true; heard.play?.(); }, probe(value) { log.push(["probe", value]); },
+    reset() { log.push("reset"); }, seek(value) { this.t = value; log.push(["seek", value]); } };
+  observeSequence(view, lab.params.tau, state => seen.push(state));
+  assert.equal(seen.at(-1).waiting, true);
+  view.pause();
+  assert.equal(seen.at(-1).waiting, false);
+  assert.equal(seen.at(-1).action, "Start free evolution");
+  performSequenceAction(view, lab.params.tau);
+  assert.equal(seen.at(-1).waiting, true);
+  view.t = 200;
+  log.length = 0;
+  performSequenceAction(view, lab.params.tau);
+  assert.deepEqual(log, [["probe", null], "pause", "reset", ["seek", 0]]);
+  assert.equal(view.t, 0);
+});
+
+test("appearance-only links keep fresh guided starts and restored experiment settings", () => {
+  for (const search of ["", "?appearance=dark", "?appearance=light&canvas=dark&panel=left&experience=academic", "?theme=light"]) {
+    const { options } = readLink(lab, search);
+    assert.equal(explicitSequence(options), false, search);
+    const first = initialSequence(options);
+    assert.equal(first.guided, true);
+    assert.equal(first.config.params.echo, false);
+    assert.equal(first.config.play, false);
+    const saved = { ...new Run(lab).params, tau: 62.25 };
+    const restored = initialSequence(options, saved);
+    assert.equal(restored.guided, false);
+    assert.deepEqual(restored.config.params, saved);
+  }
+  for (const search of ["?time=0", "?play=off", "?p.echo=true", "?spread=12", "?yaw=12"]) {
+    const { options } = readLink(lab, search);
+    assert.equal(explicitSequence(options), true, search);
+    const restored = initialSequence(options, { echo: false, tau: 125 });
+    assert.equal(restored.guided, false);
+    assert.deepEqual(restored.config, options);
+  }
+});
+
+test("0, tau and 2tau checkpoint controls pause and clear held probes without changing pulse parameters", () => {
+  const params = { ...new Run(lab).params, tau: 81.375, echo: false };
+  const log = [];
+  const view = { params, probe(t) { log.push(["probe", t]); }, pause() { log.push("pause"); },
+    seek(t) { this.t = t; log.push(["seek", t]); } };
+  for (const i of [0, 1, 2]) {
+    log.length = 0;
+    seekCheckpoint(view, i);
+    assert.deepEqual(log, [["probe", null], "pause", ["seek", i * params.tau]]);
+    assert.equal(view.params, params);
+    assert.equal(view.params.echo, false);
+  }
+});
+
+test("the comparison uses identical parameters and exact clocks, changing only the 180 degree pulse", () => {
+  for (const tau of [25, 81.375, 175]) {
+    const params = { ...new Run(lab).params, tau };
+    for (const changed of [params, { ...params, flip: 180 }, { ...params, spread: 0 }]) {
+      const run = new Run(lab, changed);
+      assert.equal(compareAt(changed, tau / 2).current, compareAt(changed, tau / 2).free);
+      const t = 2 * tau;
+      run.seek(t);
+      const compared = compareAt(changed, t);
+      assert.equal(compared.current, run.frame.net.transverse);
+      assert.equal(compared.free, sample({ ...changed, echo: false }, t).transverse);
+      assert.ok(compared.current >= compared.free);
+      if (changed.flip === 90 && changed.spread > 0) assert.ok(compared.current > compared.free);
+      for (const i of [0, 50, 400, 800]) assert.equal(run.frame.freeTrace[i], sample({ ...changed, echo: false }, i / 2).transverse);
+    }
+  }
+});
+
+test("wide spin trace has a labeled phase fan and free-decay reference; narrow trace retains receiver labels", () => {
+  for (const theme of ["light", "dark"]) {
+    const wide = still(lab, { width: 1000, height: 780, theme, params: { echo: true }, time: 200 });
+    assert.match(wide, />Phase fan · xy<\/text>/);
+    assert.match(wide, />Free decay<\/text>/);
+    assert.doesNotMatch(wide, /NaN|undefined|Infinity/);
+    const narrow = still(lab, { picture: "chart", width: 270, height: 110, theme, params: { echo: true }, time: 200 });
+    assert.match(narrow, />Receiver Mₓ<\/text>/);
+    assert.match(narrow, />Envelope<\/text>/);
+    assert.doesNotMatch(narrow, />Free decay<\/text>/);
+    assert.doesNotMatch(narrow, /NaN|undefined|Infinity/);
   }
 });
