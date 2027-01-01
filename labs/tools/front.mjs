@@ -155,6 +155,14 @@ ${introScript()}
 </html>
 `);
 
+  // The folder of the labs leads to the list of them, as in the other kits.
+  writeFileSync(join(out, "lab/index.html"), `<!doctype html>
+<html lang="en-GB">
+<head><meta charset="utf-8"><title>EMKit labs</title><link rel="canonical" href="../#labs"><meta http-equiv="refresh" content="0;url=../#labs"></head>
+<body><p>The labs are on <a href="../#labs">the front page</a>.</p></body>
+</html>
+`);
+
   for (const name of names) {
     const file = join(out, "lab", name, "index.html");
     const page = readFileSync(file, "utf8");
