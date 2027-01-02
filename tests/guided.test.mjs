@@ -145,11 +145,13 @@ function* anywhere(demo, count) {
   for (let i = 0; i < count; i++) {
     yield Object.fromEntries(Object.entries(demo.params).map(([name, p]) => {
       if (p.kind === "choice") return [name, p.options[Math.floor(random() * p.options.length)][0]];
+      if (p.kind === "several") return [name, p.options.map(([one]) => one).filter(() => random() < 0.5).join("+") || "none"];
       const u = Math.min(1, Math.max(0, random() * 1.3 - 0.15));
       return [name, p.log ? p.min * (p.max / p.min) ** u : p.min + u * (p.max - p.min)];
     }));
   }
 }
+const COSTS = { pulse: 16 }; // a whole pulse is worked out for each
 const finite = (value) => (typeof value === "number" ? Number.isFinite(value) : value === null || typeof value !== "object" || Object.values(value).every(finite));
 
 test("each lab explains every setting, says what it leaves out, and has its examples in range", () => {
@@ -169,7 +171,7 @@ test("each lab explains every setting, says what it leaves out, and has its exam
 });
 
 test("no setting breaks a lab, its picture or its words", () => {
-  for (const demo of demos) for (const params of anywhere(demo, 60)) {
+  for (const demo of demos) for (const params of anywhere(demo, COSTS[demo.name] ?? 60)) {
     const it = run(demo.name, params), what = `${demo.name} ${JSON.stringify(params)}`;
     for (const part of [0, 0.37, 1]) {
       it.seek(part * it.end);
@@ -183,7 +185,7 @@ test("no setting breaks a lab, its picture or its words", () => {
 });
 
 test("a changed setting gives the same picture as a start with it, and the wave goes on where it was", () => {
-  for (const demo of demos) for (const params of anywhere(demo, 12)) {
+  for (const demo of demos) for (const params of anywhere(demo, COSTS[demo.name] ? 3 : 12)) {
     const moved = run(demo.name), fresh = run(demo.name, params), at = 0.4 * fresh.end;
     moved.set(params);
     for (const it of [moved, fresh]) it.seek(at);
@@ -246,4 +248,24 @@ test("the spot, the core, the wavelength and the distance of the fibre can be ta
   close(it.t, it.end / 2, 1e-9);
   hand.up({}, state());
   assert.equal(hand.down({ x: 5, y: 5 }, state(), view), false);
+});
+
+test("the length and the power of the pulse and the distance can be taken hold of", async () => {
+  const { default: demo, places } = await import("../labs/guided/pulse.js");
+  const { hand } = demo.pictures.stage, it = run("pulse"), size = { w: 1000, h: 720, room: 50 }, [edge, peak] = [[300, 500], [200, 400]];
+  const keep = { edge, peak, rise: (y) => 800 - y, broad: (x) => (x - 200) / 100 };
+  const view = { demo, set: (params) => it.set(params), pause() {}, seek(t) { it.seek(t); } }, state = () => ({ frame: it.frame, params: it.params, keep, ...size });
+  hand.down({ x: 302, y: 501 }, state(), view);
+  hand.move({ x: 352, y: 540 }, state(), view);
+  close(it.params.fwhm, 1.5, 1e-9);
+  hand.up({}, state());
+  hand.down({ x: 200, y: 400 }, state(), view);
+  hand.move({ x: 210, y: 300 }, state(), view);
+  close(it.params.power, 500, 1e-9);
+  hand.up({}, state());
+  const [[x, y, w, h]] = places(size).maps;
+  hand.down({ x: x + w / 2, y: y + h / 4 }, state(), view);
+  close(it.t, it.end / 4, 1e-9);
+  hand.up({}, state());
+  assert.equal(hand.down({ x: 2, y: 700 }, state(), view), false);
 });

@@ -50,6 +50,14 @@ theorem beat (p q c s : R) (unit : c^2+s^2 = 1) :
     (p+q*c)^2 + (q*s)^2 = p^2+q^2+2*p*q*c := by
   grind
 
+/-- The soliton. With s = sech and t = tanh the second derivative of s is
+s(t² − s²). Half of it, for dispersion, and s³, for the Kerr effect, add up to
+s/2: the whole pulse turns its phase together and keeps its shape. Doubled here,
+so that no inverse is needed. -/
+theorem soliton (s t : R) (unit : s^2+t^2 = 1) :
+    s*(t^2-s^2) + 2*s^3 = s := by
+  grind
+
 section Ordered
 variable [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R]
 

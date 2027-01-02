@@ -268,7 +268,7 @@ export default define({
     "Thick core, many patterns": { ...some, radius: 10, aperture: 0.2, nm: 850, offset: 5, width: 3, long: 2 },
     "Where dispersion is zero": { ...line, nm: 1298, plot: "colours" },
   },
-  clock: { unit: "mm", step: 0.005, pace: (p, sim) => sim.end / 12, rest: 0.8 },
+  clock: { unit: "mm", along: true, step: 0.005, pace: (p, sim) => sim.end / 12, rest: 0.8 },
   still: 0.62,
   hint: "Drag the orange dot to move the spot, or the edge of the core.",
   simulate: (params) => new Fibre(params),

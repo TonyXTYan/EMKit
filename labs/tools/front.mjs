@@ -142,6 +142,7 @@ export const FILES = {
   slab: ["labs/waves/slab.js"], metasurface: ["labs/waves/metasurface.js"], poling: ["labs/waves/poling.js"],
   antenna: web("antenna.js"), radar: web("radar.js"), shape: web("shape.js", "target.js"), solid: web("solids.js", "solid-controls.js", "solid-view.js", "surface.js"),
   waveguide: ["labs/guided/waveguide.js", "js/burst.js"], fibre: ["labs/guided/fibre.js", "js/fibre.js", "js/bessel.js"],
+  pulse: ["labs/guided/pulse.js", "js/nlse.js"],
   pcb: web("pcb.js", "pcb-beams.js", "pcb-drawings.js", "pcb-projects.js", "board"),
 };
 export function writeFront(out, catalogue) {

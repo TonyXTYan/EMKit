@@ -65,6 +65,10 @@ function place(demo, section) {
   const side = box(section, "beside"), column = panel(view, side, { heading: "h1", column: true });
   demo.tools?.(view, column.querySelector(".controls"), link);
   explain(view, side);
+  if (demo.clock.along) { // what runs here is a distance
+    for (const it of side.querySelectorAll(".stay label span")) it.textContent = "Stay at";
+    side.querySelector('.stay input[type="text"], .stay input[type="number"], .stay input:not([type])')?.setAttribute("aria-label", "The distance to stay at");
+  }
   movable(section, side, column.querySelector(".title"));
   let [kept, addressed, drawn] = [view.params, given, 0];
   addEventListener("lab-linked", () => { addressed = true; });

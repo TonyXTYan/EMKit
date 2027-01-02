@@ -37,7 +37,9 @@ In [Microwave waveguide](https://tonyxtyan.github.io/EMKit/lab/waveguide/), drag
 and the frequency of a metal pipe until the wave stops getting through, or
 send a burst and watch its crests overtake it. In
 [Optical fibre](https://tonyxtyan.github.io/EMKit/lab/fibre/), move a spot of light on the
-end of a glass fibre and see it split over the patterns that fit. The
+end of a glass fibre and see it split over the patterns that fit. In
+[Pulse in a fibre](https://tonyxtyan.github.io/EMKit/lab/pulse/), send a short flash down the
+same fibre and set its power so that it holds itself together. The
 [guide](docs/guided-waves.md) has the formulas and how they were checked.
 
 ## Play NMR detective

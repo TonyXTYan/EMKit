@@ -21,3 +21,16 @@ export function paint(data, re, im, most, phase) {
     data[4 * i + 3] = 255;
   }
 }
+
+const mix = (a, b, s) => a.map((v, i) => v * (1 - s) + b[i] * s);
+const [RED, WHITE, BLUE] = [[1, 0.13, 0.06], [0.86, 0.8, 0.84], [0.1, 0.3, 1]];
+/** Linear-light colour of light that is redder or bluer than its middle, from −1 to 1. */
+export const tint = (v) => (v < 0 ? mix(WHITE, RED, Math.min(1, -v)) : mix(WHITE, BLUE, Math.min(1, v)));
+/** One pixel of a brightness from 0 to 1, in the warm colours or, with a tint from −1 to 1, in that. */
+export function dot(data, i, level, colour = null) {
+  const [r, g, b] = colour === null ? heat()[Math.round(level * (STEPS - 1))] : tint(colour), gain = colour === null ? 1 : level ** 0.85;
+  data[4 * i] = encode[Math.min(4096, Math.round(4096 * r * gain))];
+  data[4 * i + 1] = encode[Math.min(4096, Math.round(4096 * g * gain))];
+  data[4 * i + 2] = encode[Math.min(4096, Math.round(4096 * b * gain))];
+  data[4 * i + 3] = 255;
+}

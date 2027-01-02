@@ -8,6 +8,7 @@ a speed of its own. This guide belongs to the labs on guided waves.
 | --- | --- | --- |
 | [Microwave waveguide](https://tonyxtyan.github.io/EMKit/lab/waveguide/) | What gets through a metal pipe? | Drag the frequency down on the plot until the wave stops. Then send a burst and watch its crests overtake it. |
 | [Optical fibre](https://tonyxtyan.github.io/EMKit/lab/fibre/) | How many patterns fit into a thread of glass? | Drag the orange spot off the middle and watch the light swing. Then make the wavelength longer until only one pattern is left. |
+| [Pulse in a fibre](https://tonyxtyan.github.io/EMKit/lab/pulse/) | Why does a flash of light spread, and what holds it together? | Press N = 1 for a soliton and N = 2 for one that breathes. Then leave out the Kerr effect or the dispersion and see what each does alone. |
 
 ## The metal guide
 
@@ -165,3 +166,54 @@ glass that raises the index of a real core also shifts its dispersion: this
 model has its zero at 1298 nm, and the data sheet says 1304 to 1324 nm. Fibres
 that keep a polarisation are planned in
 [issue 32](https://github.com/TonyXTYan/EMKit/issues/32).
+
+## A pulse in the fibre
+
+The envelope $A(z, t)$ has $|A|^2$ in watts, and $t$ runs along with the pulse. It obeys
+
+$$\partial_z A = -\frac{\alpha}{2} A - \frac{i\beta_2}{2}\,\partial_t^2 A + \frac{\beta_3}{6}\,\partial_t^3 A + i\gamma |A|^2 A,$$
+
+with $\beta_2$, $\beta_3$ and $\gamma$ from LP₀₁ of the [glass fibre](#the-glass-fibre) at
+the same wavelength. The Raman effect and self-steepening change the last term as in
+the [pulse solver](../js/docs/nlse.md), which the lab runs. Only dispersion and the
+Kerr effect are on at first.
+
+Two lengths decide what happens: $L_D = T_0^2/|\beta_2|$ for dispersion and
+$L_N = 1/(\gamma P)$ for the Kerr effect. The soliton order is $N = \sqrt{L_D/L_N}$. For
+$\beta_2 < 0$ and $N = 1$ the pulse $\sqrt P\,\mathrm{sech}(t/T_0)$ keeps its shape. For a whole $N$
+it comes back after $\pi L_D/2$. The full width at half the power is $1.763\,T_0$ for that
+shape and $1.665\,T_0$ for a Gaussian.
+
+The lab keeps the pulse at 240 places along the fibre and blends the two nearest. It
+picks the grid and the steps from the lengths above. Where a fibre is too
+long to follow finely it shows the first part and says so.
+
+### Checks of the pulse
+
+Run `node --test tests/guided-pulse.test.mjs`.
+
+| Check | Limit |
+| --- | ---: |
+| Dispersion alone: root mean square length of a Gaussian, with chirp 0, 2 and −2, at 1550 and 1064 nm | 10⁻⁶ |
+| Kerr effect alone: root mean square width of the spectrum, $\sqrt{1/2 + 2\varphi^2/3\sqrt3}/T_0$ | 10⁻⁵ |
+| Kerr effect alone: largest shift of the frequency, $\sqrt2\,e^{-1/2}\varphi/T_0$ | 2% |
+| Soliton after 150 m, about ten dispersion lengths | 0.2% of its peak |
+| $N = 2$ after $\pi L_D/2$, and four times the peak halfway | 0.6% and 0.5% |
+| Raman shift of a soliton of 300 fs over 60 m, against Gordon's formula | 6% |
+| Energy with a loss of 10 dB | 10⁻⁹ |
+| Every example against a grid twice as fine with shorter steps | 1% |
+
+Gordon's formula takes the response of the glass as a straight line near zero, so some
+per cent are expected there. The solver is checked against
+[mpmath](../oracle/nonlinear/generate.py) as well, and its steps in Rust with SIMD
+against those in JavaScript. [Lean](../lean/EMKitChecks/Guided.lean) proves the
+balance of the soliton: dispersion and the Kerr effect add up to the same turn of the
+phase all over the pulse. On a page the steps run in Rust with SIMD, about three
+times as fast. They are short transforms one after another, and a graphics card
+would spend most of its time on handing them over.
+
+### What is left out of the pulse
+
+Polarisation, noise, other patterns than LP₀₁ and what changes across the band beyond
+$\beta_3$. So the spectrum of a pulse that breaks up is a sketch of a real one.
+The envelope holds while the spectrum is narrow against the carrier's frequency.

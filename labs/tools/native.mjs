@@ -15,6 +15,8 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const safe = (text) => String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 export const native = Object.fromEntries(demos.map((demo) => [demo.name, { title: demo.title, summary: demo.line, icon: "wave" }]));
 
+/** What a script loads beside other scripts, by its own path in the repository. */
+const loads = (file) => [...readFileSync(join(root, file), "utf8").matchAll(/new URL\("(\.\.?\/[^"]+\.wasm)", import\.meta\.url\)/g)].map(([, it]) => posix.join(posix.dirname(file), it));
 /** Every script that one needs, by its own path in the repository. */
 export function needs(entry, found = new Set()) {
   if (found.has(entry)) return found;
@@ -43,6 +45,7 @@ export function writeNative(out, { docs = false, reading, card } = {}) {
   for (const file of new Set(entries.flatMap((it) => [...needs(it)]))) {
     mkdirSync(dirname(join(out, file)), { recursive: true });
     cpSync(join(root, file), join(out, file));
+    for (const it of loads(file)) cpSync(join(root, it), join(out, it));
   }
   put("labs/guided/page.css", `${sheet(join(root, "labs/style.css")).replace('"STIX Two Text Regular",', '"STIX Two Text Regular", "STIX Two Text Variable",')}\n${shared()}\n${readFileSync(join(root, "labs/guided/style.css"), "utf8")}`);
   for (const demo of demos) {
