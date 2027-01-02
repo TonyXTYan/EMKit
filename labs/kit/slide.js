@@ -11,6 +11,7 @@ import { still } from "./still.js";
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const POINTS = 4.4; // points to the slide's millimetre: with 13-point words in a picture, about 8.5 pt on the slide
+const FELT = ["pointerdown", "pointermove", "pointerup", "pointercancel", "keydown"]; // they come here from the picture, which has dealt with them by then
 
 /** What a slide gives, sorted into the demo's settings and the rest. It has every setting, so that one which a later step brought is as it was again on the way back. */
 function sort(demo, values) {
@@ -74,6 +75,12 @@ export const component = (demo) => ({
       }
       tell();
     };
+    // A tap can be over before there is a frame, and a key never holds anything, so what a hand begins with is known from the event itself.
+    const felt = (e) => {
+      if (!was.deck) return;
+      if (view.main.busy || (e.type === "keydown" && e.defaultPrevented)) held ??= was;
+      if (held && !view.main.busy) heard();
+    };
     const tell = () => {
       if (view.gone || !held) return;
       const names = Object.keys(was.params);
@@ -87,6 +94,7 @@ export const component = (demo) => ({
     let view = start(was);
     const turnOver = () => was.deck && (view.theme = dress(was));
     globalThis.addEventListener?.("texcast:dark", turnOver);
+    for (const type of FELT) element.addEventListener(type, felt);
     return {
       update(values) {
         const now = sort(demo, values);
@@ -109,6 +117,7 @@ export const component = (demo) => ({
       },
       destroy() {
         globalThis.removeEventListener?.("texcast:dark", turnOver);
+        for (const type of FELT) element.removeEventListener(type, felt);
         view.destroy();
         element.style.filter = filter;
       },
