@@ -109,4 +109,6 @@ if (withDocs) {
   writeDocs(out);
   const {writeFront} = await import("./front.mjs");
   writeFront(out, catalogue);
+  const {lasting} = await import("./pages/lasting.mjs");
+  lasting(out, {alone: true}); // the last step: a visitor fetches each picture, clip and font once
 }
