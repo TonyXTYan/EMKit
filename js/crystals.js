@@ -4,6 +4,8 @@
 // Lengths are in micrometres, times in femtoseconds, angular frequencies in rad/fs, angles in radians and temperatures in °C.
 // In the laboratory frame light runs along z. An optic axis lies in the plane of x and z, and `angle` is between it and z.
 
+import { integrateDoubling } from "./doubling-amplitudes.js";
+
 /** The speed of light, in micrometres per femtosecond. */
 export const LIGHT = 0.299792458;
 const TWO_PI = 2 * Math.PI;
@@ -388,24 +390,7 @@ export function double(it, { fundamental, length, intensity, d = it.of.d?.[it.ty
   const strength = sqrt((8 * Math.PI ** 2 * square(d * 1e-12 * length * 1e-6) * intensity * 1e4) / (VACUUM * C * n1 * n1 * n2 * square(fundamental * 1e-6)));
   const steps = Math.ceil(60 + 12 * (strength + Math.abs(missing)));
   checkSteps(steps);
-  const h = 1 / steps;
-  // a₁' = i g a₁* a₂ e^{−iΔz}, a₂' = i g a₁² e^{iΔz}, with |a₁|² + |a₂|² = 1
-  const slope = (z, [a, b, u, v]) => {
-    const [c, s] = [cos(missing * z), sin(missing * z)];
-    const [r, i] = [u * c + v * s, v * c - u * s]; // a₂ e^{−iΔz}
-    const [x, y] = [a * a - b * b, 2 * a * b]; // a₁²
-    return [-strength * (a * i - b * r), strength * (a * r + b * i), -strength * (x * s + y * c), strength * (x * c - y * s)];
-  };
-  let a = [1, 0, 0, 0];
-  for (let j = 0; j < steps; j++) {
-    const z = j * h;
-    const add = (k, by) => a.map((v, m) => v + by * k[m]);
-    const k1 = slope(z, a);
-    const k2 = slope(z + h / 2, add(k1, h / 2));
-    const k3 = slope(z + h / 2, add(k2, h / 2));
-    const k4 = slope(z + h, add(k3, h));
-    a = a.map((v, m) => v + (h * (k1[m] + 2 * k2[m] + 2 * k3[m] + k4[m])) / 6);
-  }
+  const a = integrateDoubling(strength, missing, steps);
   return a[2] * a[2] + a[3] * a[3];
 }
 
