@@ -21,6 +21,24 @@ jobs:
           node-version: 22
       - run: npm run check
 
+  volume-webgpu:
+    name: 3D WebGPU kernels (SwiftShader)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install isolated browser-test dependencies
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+          node node_modules/playwright/cli.js install --with-deps --only-shell chromium
+      - name: Compare the actual WebGPU volume kernel with references
+        run: node tests/volume-webgpu.mjs --swiftshader
+
   radio:
     name: Reference values, Rust and Wasm SIMD
     runs-on: ubuntu-24.04

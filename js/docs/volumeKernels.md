@@ -76,7 +76,9 @@ node rust/fields/bench-volume.mjs
 For the optional browser check install Playwright with Chromium, then
 run `node tests/volume-webgpu.mjs --swiftshader`. Set `CHROMIUM_PATH` to
 use an existing Chromium executable. Omit `--swiftshader` to request
-the platform adapter.
+the platform adapter. The separate GitHub Actions `3D WebGPU kernels (SwiftShader)`
+job runs this same comparison on Chromium's software adapter without adding
+a browser dependency to `npm test`.
 
 [The reference wave](../../tests/volume-reference.mjs) has discrete
 frequency $\Omega=2\arcsin(S\sin(\pi/17))$ radians per step. In a
