@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 
 export const COMMIT = "adba4ab1d2e9a4741fa63ff2a57715703d11b267";
 // The files that make a lab part of a TeXCast slide are newer than the rest.
-export const SLIDES = "9c53cedbc24f8a9aac847036fe6e6e474c9b3ef4";
+export const SLIDES = "2dee4d2c3a982acd5d00a112dc242d351b2c1c52";
 const labs = fileURLToPath(new URL("..", import.meta.url));
 const source = "https://github.com/TonyXTYan/QMKit";
 const kit = "advanced colour controls define draw effects film given globe line mount mp4 panel pictures run saving sound still style zip";
