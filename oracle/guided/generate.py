@@ -229,6 +229,19 @@ def short(value):
     return float(mp.nstr(value, 12))
 
 
+def near(f, low, high):
+    """The root between two places where f has different signs, by halving."""
+    side = f(low)
+    for _ in range(76):
+        middle = (low + high) / 2
+        value = f(middle)
+        if value * side > 0:
+            low, side = middle, value
+        else:
+            high = middle
+    return (low + high) / 2
+
+
 def bowl(l, V):
     """What is zero where Kummer's function inside meets K outside, as a function of u²."""
     def f(square):
@@ -248,7 +261,7 @@ def held_by_bowl(l, V, count):
     while low < V * V and len(found) < count:
         high = min(low + step, V * V * (1 - mp.mpf(10) ** -12))
         if f(low) * f(high) < 0:
-            found.append(solve(f, low, high))
+            found.append(near(f, low, high))
         if high == V * V * (1 - mp.mpf(10) ** -12):
             break
         low = high
@@ -269,7 +282,7 @@ def begins(l, m):
         if f(V) * f(V + mp.mpf(1) / 4) < 0:
             seen += 1
             if seen == m:
-                return solve(f, V, V + mp.mpf(1) / 4)
+                return near(f, V, V + mp.mpf(1) / 4)
         V += mp.mpf(1) / 4
 
 
@@ -313,7 +326,8 @@ def beams():
         p = k * mp.sin(mp.mpf(str(tilt)) * mp.pi / 180) * a
         taken = []
         for l in range(40):
-            its = lp(l, V)
+            with mp.workdps(40):
+                its = lp(l, V)
             if not its:
                 break
             for m, _, u in its:
@@ -335,16 +349,10 @@ def beams():
 
 def lag_identity():
     """Group index from the pattern: with β² = k²n² + w²/a², V = kaS and d(w²)/dV = 2VΓ, as the wave equation has it, N = (nN₂ + S²Γ)/(β/k)."""
-    k, a, S, G = sp.symbols("k a S Gamma", positive=True)
-    n, square = sp.Function("n")(k), sp.Function("W")
-    V = k * a * S
-    beta = sp.sqrt(k**2 * n**2 + square(V) / a**2)
-    slope = sp.diff(beta, k).doit()
-    slope = slope.subs(sp.Subs(sp.Derivative(square(sp.Symbol("_xi_1")), sp.Symbol("_xi_1")), sp.Symbol("_xi_1"), V), 2 * V * G)
-    X = sp.Symbol("X")
-    slope = slope.replace(lambda e: isinstance(e, sp.Subs), lambda e: 2 * V * G)
-    should = (n * sp.diff(k * n, k) + S**2 * G) / (beta / k)
-    assert sp.simplify((slope - should).subs(square(V), X)) == 0
+    k, a, S, G, n, dn, W, beta = sp.symbols("k a S Gamma n dn W beta", positive=True)  # W is w²
+    square = k**2 * n**2 + W / a**2
+    slope = (sp.diff(square, k) + sp.diff(square, n) * dn + sp.diff(square, W) * 2 * (k * a * S) * G * a * S) / (2 * beta)
+    assert sp.simplify(slope - (n * (n + k * dn) + S**2 * G) / (beta / k)) == 0
 
 
 def bessel_identities():
@@ -385,7 +393,9 @@ def main():
     guide_identities()
     bessel_identities()
     lag_identity()
-    data = {"guides": guides(), "bursts": bursts(), "fibres": fibres(), "spots": spots(), "graded": graded(), "beams": beams()}
+    data = {"guides": guides(), "bursts": bursts(), "fibres": fibres(), "spots": spots()}
+    with mp.workdps(25):  # these are kept to twelve digits
+        data.update(graded=graded(), beams=beams())
     if options.check:
         same(data, json.loads(FIXTURE.read_text()))
         print(", ".join(f"{len(rows)} {name}" for name, rows in data.items()), "agree with the fixture")

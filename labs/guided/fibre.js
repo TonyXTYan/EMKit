@@ -216,7 +216,7 @@ function solid(c, state, box, small) {
   ring(front, outer * 1.03, WHITE, 1.3, [5, 4]);
   c.restore();
   Object.assign(keep, { along: [to(-half, 0, 0), to(half, 0, 0)] });
-  words(c, small ? "Drag to turn it" : "The light in the fibre. Drag to turn it", x, y - 9, theme.ink, { size: small ? 11 : 12 });
+  words(c, !state.hands ? "The light in the fibre" : small ? "Drag to turn it" : "The light in the fibre. Drag to turn it", x, y - 9, theme.ink, { size: small ? 11 : 12 });
   words(c, phase ? "hue: phase" : whole ? "to scale across, squeezed along" : "close to the core", x + w, y - 9, theme.soft, { size: small ? 11 : 12, align: "right" });
   words(c, `${three(frame.t)} of ${plain(+frame.length.toPrecision(3))} mm`, x + w, y + h + 17, theme.ink, { align: "right" });
   if (shaped && !small) words(c, "the beam comes in", x, y + h + 17, theme.soft);
