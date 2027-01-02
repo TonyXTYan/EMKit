@@ -97,7 +97,7 @@ class Guide {
     /** How far each has come since the start, as a part of the guide. */
     const race = { light: since / waves, energy: going.group === null ? null : (since * going.group) / waves, crest: going.phase === null ? null : (since * going.phase) / waves };
     return {
-      t, ...this.now, ratio, wave, length, going, race, arrival, cross, sheet, end: this.end,
+      t, ...this.now, ratio, wave, length, going, race, arrival, cross, sheet, end: this.end, loop,
       cutoff: mode.cutoff / 1e9, beta: mode.beta, above: sent?.above ?? null, through: sent ? Math.max(...arrival.map(([, , size]) => size)) : Math.exp(-going.decay * waves),
       modes: ladder(params, params.frequency), next: ladder(params, Math.max(params.frequency, mode.cutoff / 1e9) * 3),
     };

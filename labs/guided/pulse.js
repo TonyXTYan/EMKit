@@ -262,7 +262,7 @@ function profile(c, { frame, params, theme, keep, hands }, box, which, small) {
 export function draw(c, state) {
   const { small, maps, plots } = places(state);
   for (const which of [0, 1]) { way(c, state, maps[which], which, small); profile(c, state, plots[which], which, small); }
-  if (state.params.colour === "tint" && !small) words(c, "red: lower frequency, blue: higher", maps[1][0] + maps[1][2], maps[1][1] - 12, state.theme.soft, { align: "right" });
+  if (state.params.colour === "tint" && !small) words(c, maps[1][2] > 390 ? "red: lower frequency, blue: higher" : "red lower, blue higher", maps[1][0] + maps[1][2], maps[1][1] - 12, state.theme.soft, { align: "right" });
 }
 
 const hand = {

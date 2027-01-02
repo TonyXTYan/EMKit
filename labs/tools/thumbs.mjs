@@ -75,7 +75,6 @@ async function main() {
   const [out, ...names] = args;
   if (!out) throw new Error("say where the pictures go");
   const { createCanvas, GlobalFonts, Path2D } = need("@napi-rs/canvas");
-  const { Resvg } = need("@resvg/resvg-js");
   for (const [file, name] of FONTS()) GlobalFonts.registerFromPath(file, name);
 
   // --- As much of a page as the labs' drawing asks for ------------------------------------------------------------------------
@@ -239,17 +238,39 @@ async function main() {
         return on;
       } };
     },
+    /** A wave runs down a metal guide while crests, light and energy race under it. */
+    waveguide: (theme) => guided("waveguide", theme, { speed: 1.1, still: 0.55 }),
+    /** A spot off the middle of a fibre, and the light that swings from side to side. */
+    fibre: (theme) => guided("fibre", theme, { seconds: 8, still: 0.62, fade: 0.5, params: { long: 2 } }),
+    /** A soliton of order 2 breathes three times. */
+    pulse: (theme) => guided("pulse", theme, { seconds: 9, still: 0.5, fade: 0.5, params: { power: 204, long: 69.6, colour: "tint" } }),
   };
   /** Labs that look the same in both styles, since their stage is dark in each. */
   const ONE = ["pcb", "metasurface", "poling"];
 
   const svg = (text) => {
+    const { Resvg } = need("@resvg/resvg-js"); // for the one lab that is drawn as SVG
     const it = new Resvg(text, { fitTo: { mode: "width", value: WIDTH * FINE }, font: { loadSystemFonts: true, defaultFontFamily: "Inter", sansSerifFamily: "Inter", serifFamily: "STIX Two Text", fontFiles: FONTS().map(([file]) => file) } }).render();
     const to = createCanvas(it.width, it.height), g = to.getContext("2d"), image = g.createImageData(it.width, it.height);
     image.data.set(it.pixels);
     g.putImageData(image, 0, 0);
     return to;
   };
+  /** A lab on guided waves, as its page draws it: `speed` in its own unit of time for each second, or the whole run in so many seconds. */
+  async function guided(name, theme, { speed, seconds, still, fade = 0, params = {} }) {
+    const { demos, run } = await import("../guided/index.js");
+    const { themeOf } = await import("../kit/style.js");
+    const it = run(name, params), { stage } = demos.find((one) => one.name === name).pictures, [w, h] = [760, 475];
+    const scene = panel(w, h, (WIDTH / w) * FINE), live = stage.live(scene), keep = {}, end = speed ? it.frame.loop : it.end;
+    const n = Math.round((speed ? end / speed : seconds) * FPS);
+    return { n, still: Math.round(still * n), fade, frame(i) {
+      it.seek((end * i) / n);
+      const state = { frame: it.frame, params: it.params, t: it.t, w, h, theme: themeOf(theme), keep, still: false, hands: false, room: 0, head: 0, ratio: scene.ratio };
+      if (stage.home) state.angle = { ...stage.home(w / h, state), flat: 0 };
+      live.draw(state);
+      return sheet(theme, [[scene, 0, 0, WIDTH]]);
+    } };
+  }
   /** A wave lab on a stage `w` points wide, with the page's buttons and sliders left out. */
   async function wave(name, w) {
     const scene = panel(w, (w * HEIGHT) / WIDTH, (WIDTH / w) * FINE), c = scene.getContext("2d");
