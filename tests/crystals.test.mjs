@@ -6,6 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as X from "../js/crystals.js";
+import { integrateDoubling } from "../js/doubling-amplitudes.js";
 
 const kept = JSON.parse(readFileSync(new URL("./reference/crystals.json", import.meta.url), "utf8"));
 const near = (a, b, by, words = "") => assert.ok(Math.abs(a - b) <= by, `${words} got ${a}, wanted ${b} to ${by}`);
@@ -46,6 +47,19 @@ test("second-harmonic power against midpoint integration, perfect matching and t
   }
   assert.throws(() => X.double(kdp(), { fundamental: 0.83, length: 1000, intensity: 1 }));
   assert.throws(() => X.double(X.cut({ crystal: "bbo", type: "I", angle: 0.5 }), { fundamental: 0.81, length: 1000, intensity: 1 }), /d in pm/);
+});
+
+test("weak second-harmonic amplitude has the exp(i(kz − ωt)) phase", () => {
+  // With a₁≈1, a₂ = i g ∫₀¹ exp(−i Δu) du. A power-only check
+  // cannot distinguish the two signs of the mismatch.
+  const strength = 1e-4;
+  for (const missing of [-7, -2, 0, 2, 7]) {
+    const [, , real, imag] = integrateDoubling(strength, missing, Math.ceil(60 + 12 * (strength + Math.abs(missing))));
+    const expectedReal = missing === 0 ? 0 : (1 - Math.cos(missing)) / missing;
+    const expectedImag = missing === 0 ? 1 : Math.sin(missing) / missing;
+    near(real / strength, expectedReal, 2e-7, `real amplitude at ${missing}`);
+    near(imag / strength, expectedImag, 2e-7, `imaginary amplitude at ${missing}`);
+  }
 });
 
 test("walk-off from the slope of the extraordinary-wave surface", () => {

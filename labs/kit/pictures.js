@@ -3,6 +3,7 @@
 // how much of the height buttons take up at the bottom, and `ratio` how many pixels go to a point.
 
 import { Recorder, SANS, SERIF } from "./draw.js";
+import { taking } from "./words.js";
 
 /*
  * What all of them may say about themselves:
@@ -106,15 +107,15 @@ export class Turntable {
  * One of a demo's pictures as SVG text, drawn from a frame with no page and no graphics card. `width` and `height` are in points.
  * `yaw`, `pitch` and `above` turn it as they do a live one.
  */
-export function draw(demo, { frame, params, t }, { picture = "stage", width = 640, height = 360, theme, yaw = null, pitch = null, above = 0 }) {
+export function draw(demo, { frame, params, t }, { picture = "stage", width = 640, height = 360, theme, yaw = null, pitch = null, above = 0, slide = null }) {
   const p = demo.pictures[picture];
   const c = new Recorder(`${demo.name}-`);
-  const state = { frame, params, t, w: width, h: height, theme, keep: {}, still: true, room: 0, ratio: 1 };
+  const state = { frame, params, t, w: width, h: height, theme, keep: {}, still: true, slide: Boolean(slide), room: 0, ratio: 1 };
   if (p.home) {
     const table = Object.assign(new Turntable(p), { yaw, pitch, above });
     state.home = p.home(width / height, state);
     state.angle = table.angles(state.home);
   }
-  p.still(c, state);
+  taking(slide, () => p.still(c, state));
   return c.svg(width, height, { title: p.label, paper: theme.paper });
 }

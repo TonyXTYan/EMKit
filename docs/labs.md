@@ -181,6 +181,21 @@ the static site, use a relative link.
         style="width:100%;height:800px;border:0"></iframe>
 ```
 
+## Put the spin echo on a TeXCast slide
+
+[TeXCast](https://github.com/TonyXTYan/TeXCast) turns LaTeX into slides, as a PDF and as a
+page that runs in a browser. The spin echo comes with a slide for it: LaTeX sets the words,
+the steps move the clock, and the trace can be dragged to any time.
+
+```sh
+node labs/tools/slides.mjs spin-echo talk     # talk/spin-echo.tex and talk/emkit-spin-echo.js
+path/to/texcast/tools/texcast -m slides -H talk/spin-echo.tex
+```
+
+Copy the slide into a deck of your own and keep the script beside it. `E` in the browser opens
+the spread of the frequencies and T₂. QMKit's guide has
+[the settings that every slide takes](https://github.com/TonyXTYan/QMKit/blob/main/docs/demos.md#on-a-texcast-slide).
+
 ## Run without a browser
 
 The [lab entry points](../labs/index.js) follow the other physics kits.

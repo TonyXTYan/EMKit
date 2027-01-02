@@ -9,6 +9,7 @@ import { Turntable, draw as drawStill, within } from "./pictures.js";
 import { stepOf } from "./run.js";
 import { device, wake } from "./sound.js";
 import { DEFAULT, PLAIN, SERIF, themeOf } from "./style.js";
+import { taking } from "./words.js";
 
 // :where() has no weight of its own, so any rule of the page's wins over these.
 const STYLE = `
@@ -44,10 +45,10 @@ class Shown {
   #gone = new AbortController();
   #pins = [];
   #size = "";
-  constructor(view, element, name, { units = null, hands = true, notices = true, yaw = null, pitch = null, above = false }) {
+  constructor(view, element, name, { units = null, hands = true, notices = true, yaw = null, pitch = null, above = false, slide = null }) {
     const picture = view.demo.pictures[name];
     if (!picture) throw new RangeError(`lab ${view.demo.name}: its pictures are ${Object.keys(view.demo.pictures).join(", ")}, not "${name}"`);
-    Object.assign(this, { view, picture, units, hands, dirty: true, keep: {}, room: 0, head: 0 });
+    Object.assign(this, { view, picture, units, hands, slide, dirty: true, keep: {}, room: 0, head: 0 });
     this.style = make("style", "", element, STYLE);
     this.box = make("div", "qmkit-picture", element);
     this.canvas = make("canvas", "", this.box);
@@ -111,7 +112,7 @@ class Shown {
       on("click", go);
       for (const end of ["pointerup", "pointercancel"]) on(end, () => (held = false, view.hold(false)));
     }
-    if (!this.turns) return;
+    if (!this.turns || this.hands === "things") return;
     canvas.tabIndex = 0;
     canvas.style.cursor = "grab";
     let from = null;
@@ -143,7 +144,7 @@ class Shown {
     canvas.style.touchAction = hand.scroll ? "pan-y" : "none";
     const tell = (name, what) => {
       if (!hand[name] || !view.shown) return false;
-      const state = { ...view.shown, params: view.params, ...this.#points(), room: this.room, head: this.head, keep: this.keep, floor: (x, y) => this.#floor(x, y) };
+      const state = { ...view.shown, params: view.params, ...this.#points(), slide: Boolean(this.slide), room: this.room, head: this.head, keep: this.keep, floor: (x, y) => this.#floor(x, y) };
       const took = hand[name](what, state, view);
       if (took !== false) this.dirty = true;
       return took === "loose" ? took : took !== false;
@@ -217,12 +218,13 @@ class Shown {
     if (!w || !h) return; // nothing to see yet, so it stays due
     this.dirty = false;
     if (this.waits) this.waits = !(this.notice.hidden = true);
-    const state = { ...view.shown, w, h, theme: view.theme, keep: this.keep, still: false, hands: this.hands, room: this.room, head: this.head, ratio: canvas.width / w };
+    const state = { ...view.shown, w, h, theme: view.theme, keep: this.keep, still: false, hands: this.hands, slide: Boolean(this.slide), room: this.room, head: this.head, ratio: canvas.width / w };
     if (table) {
       state.home = picture.home(w / h, state);
       state.angle = table.angles(state.home);
     }
-    const pins = this.drawn.draw(state) ?? [];
+    this.slide?.begin(state);
+    const pins = taking(this.slide, () => this.drawn.draw(state)) ?? [];
     if (this.drawn.failed && this.notice.hidden) this.#say("This picture's graphics did not start in this browser.");
     const size = `${this.units ? (canvas.clientWidth / this.units).toFixed(4) : 1} ${view.theme.name}`;
     if (size !== this.#size) {

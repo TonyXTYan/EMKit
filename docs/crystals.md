@@ -99,7 +99,10 @@ uses a Gaussian with matching second moment.
   with depletion of the fundamental. Intensity is in W/cm². Only types 0 and I are supported.
   Optional `d` is the effective coefficient in pm/V including poling. Defaults are
   14.6 for KTP and 25 for MgO-doped lithium niobate, multiplied by $2/\pi$ for poling.
-  Supply `d` explicitly for BBO and KDP.
+  Supply `d` explicitly for BBO and KDP. With $\Delta k = k_2-2k_1-G$ and the
+  stated carrier convention, the internal second-harmonic source carries
+  $\exp(-i\Delta k z)$. The weak-amplitude test compares it with the integral
+  of this phase factor; the public function still returns power only.
 - `doubleBeam` uses power in W and the central $1/e^2$ intensity radius in µm. It returns
   the peak intensity `inside` in W/cm² and the undepleted estimate `weak` using
   [Boyd and Kleinman's integral][doubling] `focusing(sharp, miss)`. Here `sharp` equals $L/(2z_R)$
