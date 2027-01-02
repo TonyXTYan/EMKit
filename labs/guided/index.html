@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- One of these labs straight from the source, for work on it: serve the repository and open this page, with #fibre or #pulse for another lab. The site's own pages come from labs/tools/native.mjs. -->
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Guided waves, from the source · EMKit</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="demo"><section class="demo"></section><p class="use failed" role="alert" hidden>This lab did not load.</p></main>
+<script>
+document.body.dataset.demo = location.hash.slice(1) || "waveguide";
+addEventListener("hashchange", () => location.reload());
+</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
