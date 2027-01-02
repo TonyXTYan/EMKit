@@ -14,6 +14,8 @@ import { fileURLToPath } from "node:url";
 export const COMMIT = "adba4ab1d2e9a4741fa63ff2a57715703d11b267";
 // The files that make a lab part of a TeXCast slide are newer than the rest.
 export const SLIDES = "a4cc1b4d46429269739152a8dbad324df2b128ea";
+// How finely a picture is drawn, and what finds that by itself, are newer too.
+export const GRAPHICS = "abf597f6ad1d1bb926f4aecfbeb26648817d51ad";
 const labs = fileURLToPath(new URL("..", import.meta.url));
 const source = "https://github.com/TonyXTYan/QMKit";
 const kit = "advanced colour controls define draw effects film given globe line mount mp4 panel pictures run saving sound still style zip";
@@ -28,6 +30,9 @@ const slides = [
   ["tools/script.mjs", "tools/script.mjs"],
   ["tests/slides.mjs", "tools/play-slides.mjs"],
 ];
+const graphics = ["quality", "graphics"].map((name) => [`demos/kit/${name}.js`, `kit/${name}.js`]);
+const sets = [[COMMIT, files], [SLIDES, slides], [GRAPHICS, graphics]];
+const every = sets.flatMap(([commit, its]) => its.map(([from, to]) => [commit, from, to]));
 
 // The other files in kit/ are local adapters. Only JavaScript runs here and
 // the offline lab includes the film writer in the same script.
@@ -53,6 +58,91 @@ import { taking } from "./words.js";
     ["hands: this.hands, room: this.room,", "hands: this.hands, slide: Boolean(this.slide), room: this.room,"],
     ["    const pins = this.drawn.draw(state) ?? [];", `    this.slide?.begin(state);
     const pins = taking(this.slide, () => this.drawn.draw(state)) ?? [];`],
+    // How finely it is drawn follows the screen and the computer, as in the newer kit. It stays on medium, which is how this kit always drew, unless a page says otherwise.
+    ['import { stepOf } from "./run.js";\n', `import { CHOICES, LEVELS, Pace, START, drawn } from "./quality.js";
+import { stepOf } from "./run.js";
+`],
+    ["  tick(seconds) {\n", `  /** How this picture is drawn on a level of quality.js, on the screen that the page is on now. */
+  fineness(level) {
+    return drawn(level, { screen: devicePixelRatio || 1, dense: this.picture.dense });
+  }
+  tick(seconds) {
+`],
+    ["    const ratio = Math.min(devicePixelRatio || 1, picture.dense ?? 2);\n", "    const { pixels: ratio } = this.fineness(view.level), moves = performance.now() - view.turned < CALM;\n    if (this.rough && !moves) this.dirty = true; // once more, as finely as it goes, when a hand rests\n"],
+    ["      Object.assign(canvas, { width, height });\n      this.dirty = true;\n", "      Object.assign(canvas, { width, height });\n      this.dirty = true;\n      view.resized();\n"],
+    ["    if (this.dirty && view.shown) this.draw();\n  }\n  draw() {", "    this.drew = this.dirty && Boolean(view.shown);\n    if (this.drew) this.draw();\n  }\n  draw() {"],
+    ["    if (table) {\n      state.home =", `    // For what a picture works out itself: the level, and whether settings change just now, when it had better be quick.
+    Object.assign(state, { level: view.level, moves: (this.rough = performance.now() - view.turned < CALM) });
+    if (table) {
+      state.home =`],
+    ["const NOTES = 24;", "const CALM = 180; // milliseconds without a change after which a picture is worked out as finely as it goes\nconst NOTES = 24;"],
+    [" *   worker     false to keep heavy work", " *   quality    how finely it is drawn: a level of quality.js, or \"auto\", which goes by how fast the frames come on this computer\n *   known      what \"auto\" found here before: see `view.found`\n *   worker     false to keep heavy work"],
+    ["  #leapt = false; // whether", "  #choice; // of the levels of quality.js, or \"auto\"\n  #pace = null; // what finds the level where that is left to the computer\n  #known;\n  #idle = 0; // milliseconds since something new was drawn\n  #leapt = false; // whether"],
+    ["hint = false, ...look } = {}) {\n    this.demo = demo;\n", `hint = false, quality = START, known = { level: START }, ...look } = {}) {
+    this.demo = demo;
+    this.#choice = named(quality);
+    this.#known = LEVELS.includes(known.level) ? known : { level: START };
+    this.level = quality === "auto" ? this.#known.level : quality;
+    this.turned = -Infinity; // when a setting last changed
+`],
+    ["    this.main = this.show(element, picture, look);\n", "    this.main = this.show(element, picture, look);\n    if (quality === \"auto\") this.#follow();\n"],
+    ["    if (changed.length) this.#turned = performance.now();\n", "    if (changed.length) this.#turned = this.turned = performance.now();\n"],
+    ["  /** The numbers behind the picture, by name. */\n", `  /** How finely it is drawn, as the option of that name has it. \`level\` is the level that it has now. */
+  get quality() {
+    return this.#choice;
+  }
+  set quality(name) {
+    this.#choice = named(name);
+    this.#pace = null;
+    this.level = name === "auto" ? this.#known.level : name;
+    if (name === "auto") this.#follow();
+    this.resize();
+    this.#tell("quality");
+  }
+  /** Forgets what "auto" has found, as on another graphics card, and lets it find its level anew. A level that somebody chose stays. */
+  forget() {
+    this.#known = { level: START };
+    this.quality = this.#choice;
+  }
+  /** What "auto" has found on this computer, for the option \`known\` of another visit, or null while it hasn't yet. */
+  get found() {
+    const { settled, level, vain } = this.#pace ?? {};
+    return settled ? { level, ...(vain && { vain: Math.round(vain) }) } : null;
+  }
+  /** Why no other level would help here, or null: "tried" where coarser pictures came no faster. */
+  get settledBy() {
+    return this.#choice === "auto" && this.#pace?.settled && this.#pace.vain ? "tried" : null;
+  }
+  #follow() {
+    this.#pace = new Pace({ ...this.#known });
+  }
+  /** A picture has another size: its first frames say nothing. */
+  resized() {
+    this.#pace?.pause(300);
+  }
+  /** Lets the frames say whether the level is right, while it plays and there is something new in them. */
+  #measure(ms) {
+    if (!this.#pace) return;
+    this.#idle = this.main.drew ? 0 : this.#idle + ms;
+    if (!this.playing || this.#idle > 250 || this.main.seen) return this.#pace.pause(100);
+    const { settled, vain } = this.#pace, moved = this.#pace.frame(ms);
+    if (moved) {
+      this.level = this.#pace.level;
+      this.resize();
+    }
+    this.#known = this.found ?? this.#known;
+    if (moved || this.#pace.settled !== settled || this.#pace.vain !== vain) this.#tell("quality");
+  }
+  /** The numbers behind the picture, by name. */
+`],
+    [/on "sound" and "theme" when\n( +\* those are changed)/, 'on "sound", "theme" and "quality"\n   * when those are changed'],
+    ["(now - (last ?? now)) / 1000, 0.1));\n", "(now - (last ?? now)) / 1000, 0.1));\n      if (!element.hidden) this.#measure(now - (last ?? now));\n"],
+    ["/** The buttons a demo has, on its picture. */\n", `const named = (quality) => {
+  if (!CHOICES.includes(quality)) throw new RangeError(\`quality can be \${CHOICES.join(", ")}, not "\${quality}"\`);
+  return quality;
+};
+/** The buttons a demo has, on its picture. */
+`],
   ],
   "kit/slide.js": [
     ['import { calm } from "./style.js";\n', `
@@ -117,8 +207,8 @@ import { taking } from "./words.js";
 };
 
 export function made(checkout) {
-  return [...files, ...slides].map(([from, to], i) => {
-    let text = execFileSync("git", ["-C", checkout, "show", `${i < files.length ? COMMIT : SLIDES}:${from}`], { encoding: "utf8" });
+  return every.map(([commit, from, to]) => {
+    let text = execFileSync("git", ["-C", checkout, "show", `${commit}:${from}`], { encoding: "utf8" });
     for (const [before, after] of changes[to] ?? []) {
       let count = 0;
       const replace = () => { count++; return after; };
@@ -133,7 +223,7 @@ const hash = (text) => createHash("sha256").update(text).digest("hex");
 const read = (file) => readFileSync(join(labs, file), "utf8");
 function manifest(all) {
   return JSON.stringify({
-    source, commit: COMMIT, slides: SLIDES, licence: "MIT",
+    source, commit: COMMIT, slides: SLIDES, graphics: GRAPHICS, licence: "MIT",
     files: Object.fromEntries(all.map(({ from, to, text, changed }) => [to, { from, changed, sha256: hash(text) }])),
   }, null, 2) + "\n";
 }
@@ -145,7 +235,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const { files: entries } = JSON.parse(saved);
     const local = checkout === "--sums";
     const all = local
-      ? [...files, ...slides].map(([from, to]) => ({ from, to, text: read(to), changed: Object.hasOwn(changes, to) }))
+      ? every.map(([, from, to]) => ({ from, to, text: read(to), changed: Object.hasOwn(changes, to) }))
       : made(checkout);
     const wrong = all.filter(({ to, text }) => local ? entries[to]?.sha256 !== hash(text) : read(to) !== text).map(({ to }) => to);
     if (saved !== manifest(all)) wrong.push("qmkit.json");

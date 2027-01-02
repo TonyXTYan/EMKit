@@ -70,13 +70,17 @@ export const within = ({ x, y }, [left, top, w, h], near = 0) => x >= left - nea
 const kept = new WeakMap();
 const [UP, DOWN] = [phaseColour(0, 1), phaseColour(0, -1)];
 /** The colour of a field with a sign, from −1 to 1, as it fades into the paper at 0: yellow one way and blue the other, which the colour-blind can tell apart too. */
-export function signed(theme, v) {
+export const signed = (theme, v) => colours(theme).css[Math.round(128 + 128 * Math.min(Math.max(v, -1), 1))];
+/** The same 257 colours from −1 to 1 as red, green and blue from 0 to 255, for what is made of pixels. */
+export const shades = (theme) => colours(theme).bytes;
+function colours(theme) {
   if (!kept.has(theme)) {
-    kept.set(theme, Array.from({ length: 129 }, (_, i) => {
-      const hue = i > 64 ? UP : DOWN, s = (Math.abs(i - 64) / 64) ** (theme.light ? 0.75 : 1);
+    const all = Array.from({ length: 257 }, (_, i) => {
+      const hue = i > 128 ? UP : DOWN, s = (Math.abs(i - 128) / 128) ** (theme.light ? 0.75 : 1);
       const k = theme.light ? 0.62 : 0.95; // on white paper darker, or the yellow would be lost
       return css(hue.map((part, j) => theme.ground[j] * (1 - s) + k * part * s));
-    }));
+    });
+    kept.set(theme, { css: all, bytes: all.map((it) => it.match(/\d+/g).map(Number)) });
   }
-  return kept.get(theme)[Math.round(64 + 64 * Math.min(Math.max(v, -1), 1))];
+  return kept.get(theme);
 }

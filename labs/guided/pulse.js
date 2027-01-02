@@ -8,14 +8,13 @@ import { make } from "../kit/controls.js";
 import { STORY, choice, chosen, define, range, several } from "../kit/define.js";
 import { disc, pixels, polyline } from "../kit/draw.js";
 import { canvas } from "../kit/pictures.js";
-import { dot, tint } from "../parts/field.js";
+import { dot, mesh, tint } from "../parts/field.js";
 import { axes, plain, three, within, words } from "../parts/plot.js";
 
 const TAU = 2 * Math.PI, C = 299792458;
 const WIDE = { sech: 2 * Math.acosh(Math.SQRT2), gauss: 2 * Math.sqrt(Math.LN2) }; // full width at half maximum against T₀
 const STATIONS = 240; // places along the fibre that are kept
 const [LEAST, MOST] = [512, 8192]; // samples in time
-const MAP = [300, 200]; // columns and rows of the two maps
 
 // The same steps in Rust with SIMD, for a page that can load them. Without them, and in Node, they are done in JavaScript.
 let kernels = null;
@@ -177,23 +176,26 @@ const level = (v, most, log) => (log ? Math.max(0, 1 + (10 * Math.log10(Math.max
 
 const strength = ({ re, im, band }, i, which) => (which ? band[i] : re[i] * re[i] + im[i] * im[i]);
 /** The whole way as pixels: time or frequency across, and the distance down. */
-function over(data, { all, n, dt, step, view, hue }, which, log, coloured) {
-  const [columns, rows] = MAP, [from, to] = which ? view.shift : view.time, unit = which ? step : dt, wideOne = (to - from) / columns / unit;
+function over(data, [columns, rows], { all, n, dt, step, view, hue }, which, log, coloured) {
+  const [from, to] = which ? view.shift : view.time, unit = which ? step : dt, wideOne = (to - from) / columns / unit;
   for (let j = 0; j < rows; j++) {
-    const it = all[Math.round((j / (rows - 1)) * STATIONS)];
+    const place = (j / (rows - 1)) * STATIONS, before = Math.min(STATIONS - 1, Math.floor(place)), past = place - before, [one, two] = [all[before], all[before + 1]], it = past < 0.5 ? one : two;
+    const strong = (s) => strength(one, s, which) * (1 - past) + strength(two, s, which) * past;
     for (let i = 0; i < columns; i++) {
       const at = n / 2 + (from + ((to - from) * (i + 0.5)) / columns) / unit, low = Math.floor(at), part = at - low;
       let v = 0, k = Math.round(at);
-      if (wideOne < 1) v = low < 0 || low > n - 2 ? 0 : strength(it, low, which) * (1 - part) + strength(it, low + 1, which) * part;
-      else for (let s = Math.max(0, Math.round(at - wideOne / 2)), last = Math.min(n, Math.round(at + wideOne / 2) + 1); s < last; s++) { const u = strength(it, s, which); if (u > v) { v = u; k = s; } }
+      if (wideOne < 1) v = low < 0 || low > n - 2 ? 0 : strong(low) * (1 - part) + strong(low + 1) * part;
+      else for (let s = Math.max(0, Math.round(at - wideOne / 2)), last = Math.min(n, Math.round(at + wideOne / 2) + 1); s < last; s++) { const u = strong(s); if (u > v) { v = u; k = s; } }
       dot(data, j * columns + i, level(v, which ? view.bright : view.power, log) ** (log ? 1.25 : 0.8), coloured ? Math.max(-1, Math.min(1, (which ? (k - n / 2) * step : slope(it, k, n, dt)) / hue)) : null);
     }
   }
 }
 
-function way(c, { frame, params, theme, keep }, box, which, small) {
+function way(c, state, box, which, small) {
+  const { frame, params, theme, keep } = state;
   const [x, y, w, h] = box, { key, t, end, length } = frame, log = params.scale === "dB", coloured = params.colour === "tint";
-  pixels(c, { width: MAP[0], height: MAP[1], at: box, keep: (keep[which ? "right" : "left"] ??= {}), key: `${key}${params.scale}${params.colour}`, fill: (data) => over(data, frame, which, log, coloured) });
+  const size = mesh(state, w, h, 6);
+  pixels(c, { width: size[0], height: size[1], at: box, keep: (keep[which ? "right" : "left"] ??= {}), key: `${key}${params.scale}${params.colour}`, fill: (data) => over(data, size, frame, which, log, coloured) });
   const line = y + (h * t) / end;
   c.fillStyle = "#000000";
   c.globalAlpha = 0.62;
@@ -202,11 +204,11 @@ function way(c, { frame, params, theme, keep }, box, which, small) {
   polyline(c, [[x, line], [x + w, line]], "#ffffff", 1.5);
   words(c, which ? (small ? "Its spectrum" : "Its spectrum along the way") : small ? "The pulse" : "The pulse along the way", x, y - 12, theme.ink, { size: small ? 11 : 12 });
   if (which) return;
-  const [size, unit] = metres(length);
+  const [far, unit] = metres(length);
   words(c, "0", x - 7, y + 9, theme.soft, { align: "right" });
-  words(c, plain(+(length / size).toPrecision(3)), x - 7, y + h - 12, theme.soft, { align: "right" });
+  words(c, plain(+(length / far).toPrecision(3)), x - 7, y + h - 12, theme.soft, { align: "right" });
   words(c, unit, x - 7, y + h + 1, theme.soft, { align: "right" });
-  if (line > y + 22 && line < y + h - 30) words(c, three(t / size), x - 7, line + 4, theme.ink, { align: "right" });
+  if (line > y + 22 && line < y + h - 30) words(c, three(t / far), x - 7, line + 4, theme.ink, { align: "right" });
 }
 
 /** Power against time, or energy against frequency, as it is now, with what went in dashed. */

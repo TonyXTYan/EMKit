@@ -8,6 +8,17 @@ let wheel = null, warm = null;
 const hues = () => (wheel ??= Array.from({ length: STEPS }, (_, i) => { const a = (2 * Math.PI * i) / STEPS; return phaseColour(Math.cos(a), Math.sin(a)); }));
 const heat = () => (warm ??= Array.from({ length: STEPS }, (_, i) => { const v = i / (STEPS - 1); return [v ** 0.9 * 1.05, v ** 1.55 * 0.8, v ** 3.2 * 0.62]; }));
 
+const WORK = { lowest: 0.4, low: 1.2, medium: 4, high: 12 }; // millions of steps that a picture may take to work out on each level
+/**
+ * Columns and rows of a field for a box of so many points: one for each pixel that the screen has there, or fewer where that would take too long. `work` is the steps that one of them
+ * takes. It follows the level of the kit's quality.js, and while settings change under a hand it is quicker still. A still, which has no level, is the same everywhere.
+ */
+export function mesh({ level = null, moves = false, ratio = 2 }, w, h, work = 1) {
+  const most = (level ? WORK[level] / (moves ? 4 : 1) : 1) * 1e6, full = level ? ratio * (moves ? 0.6 : 1) : 1.5;
+  const by = Math.min(full, Math.sqrt(most / Math.max(1, w * h * work)));
+  return [w, h].map((v) => Math.max(16, 4 * Math.round((v * by) / 4)));
+}
+
 /** Fills RGBA bytes from two arrays of the same order. `most` is the size that is drawn brightest. */
 export function paint(data, re, im, most, phase) {
   const [ring, glow] = [hues(), heat()], turn = STEPS / (2 * Math.PI);

@@ -3,6 +3,7 @@
 import { movable } from "../apart.js";
 import { usual } from "../kit/define.js";
 import { read } from "../kit/given.js";
+import { keep, remembered } from "../kit/graphics.js";
 import { mount } from "../kit/mount.js";
 import { panel } from "../kit/panel.js";
 import { explain } from "./help.js";
@@ -48,7 +49,7 @@ function place(demo, section) {
   let before = {};
   try { before = JSON.parse(store.get(key) ?? "{}"); } catch { /* of another version of the page */ }
   const given = Object.keys(params).length + Object.keys(linked).length > 0;
-  const options = { theme: theme(), buttons: true, watch: section, ...(root.dataset.motion === "less" && { play: false }), ...linked };
+  const options = { theme: theme(), buttons: true, watch: section, ...remembered("emkit", demo), ...(root.dataset.motion === "less" && { play: false }), ...linked };
   let view;
   try {
     view = mount(stage, demo, { ...options, params: given ? params : before });
@@ -56,6 +57,7 @@ function place(demo, section) {
     stage.replaceChildren();
     view = mount(stage, demo, options);
   }
+  keep("emkit", view); // how finely it is drawn, for the row Graphics in the menu View
   addEventListener("qmkit-theme", () => { view.theme = theme(); });
   let rests = false; // whether the choice of less motion stopped it
   addEventListener("physics-kits-motion", ({ detail }) => {
