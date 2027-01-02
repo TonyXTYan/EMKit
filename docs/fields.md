@@ -102,7 +102,7 @@ less than 4.83e−12 V error against 2 + xy − x² − 2y² (limit 2e−11 V).
 For u = kΔz/2 ≤ 1/2, the exact-arithmetic modal error bound after n steps
 is 4nu³ for the sum of the two absolute amplitude errors. At fixed positive
 S and fixed time, nu stays bounded. The [algorithm checks](../lean/EMKitChecks/Fields.lean)
-track signs and arithmetic. The companion library proves the energy and
-consistency estimates. These conclusions concern one resolved vacuum mode.
+track signs and arithmetic. The [convergence proof](../lean/convergence/EMKitConvergence.lean)
+derives the energy and consistency estimates and this bound. These conclusions concern one resolved vacuum mode.
 They exclude general initial data, material interfaces, absorbing layers
 and floating-point error.
