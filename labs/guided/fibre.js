@@ -129,10 +129,10 @@ class Fibre {
 /** Where its parts stand: the fibre from its side, what meets its end, what is in it at the line, and a plot. */
 export function places({ w, h, room = 0, params = {} }) {
   const foot = h - room - (room ? 8 : 4), small = w < 620, left = small ? 14 : 24, solid = params.view !== "cut";
-  const top = solid ? 30 : 34, tall = Math.round(foot * (small ? (solid ? 0.34 : 0.24) : solid ? 0.46 : 0.34)), low = top + tall + (small ? 52 : 58);
+  const top = solid ? 30 : 34, tall = Math.round(foot * (small ? (solid ? 0.27 : 0.2) : solid ? 0.46 : 0.34)), low = top + tall + (small ? 48 : 58);
   if (small) {
-    const side = Math.round(Math.min((w - 3 * left) / 2, (foot - low - 90) * 0.52)), gap = w - 2 * left - 2 * side, under = low + side + 50;
-    return { small, solid, map: [left, top, w - 2 * left, tall], face: [left, low, side], here: [left + side + gap, low, side], plot: [left + 34, under, w - 2 * left - 38, Math.max(50, foot - under - 34)] };
+    const side = Math.round(Math.min((w - 3 * left) / 2, (foot - low - 90) * 0.66)), under = low + side + 46;
+    return { small, solid, map: [left, top, w - 2 * left, tall], face: [Math.round(w / 4 - side / 2), low, side], here: [Math.round((3 * w) / 4 - side / 2), low, side], plot: [left + 34, under, w - 2 * left - 38, Math.max(50, foot - under - 34)] };
   }
   const side = Math.round(Math.min(w * 0.23, foot - low - 24, 280)), next = left + side + 22;
   return { small, solid, map: [left, top, w - 2 * left, tall], face: [left, low, side], here: [next, low, side], plot: [next + side + 66, low, w - next - side - left - 70, Math.max(60, foot - low - 34)] };
@@ -324,7 +324,7 @@ function here(c, state, [x, y, s], small) {
   const r = small ? 13 : 17, corner = [x + s - r - 7, y + s - r - 7];
   disc(c, ...corner, r + 3, "rgb(0 0 0 / 0.65)", "rgb(255 255 255 / 0.3)", 1);
   ellipse(c, corner, frame.now, r - 2, theme.apart[0], 2);
-  words(c, small ? "In it, at the ring" : places(state).solid ? "In the fibre, at the ring" : "In the fibre, at the line", x, y - 9, theme.ink, { size: small ? 11 : 12 });
+  words(c, small ? (places(state).solid ? "In it, at the ring" : "In it, at the line") : places(state).solid ? "In the fibre, at the ring" : "In the fibre, at the line", x, y - 9, theme.ink, { size: small ? 11 : 12 });
   words(c, "corner: polarisation", x + s / 2, y + s + 17, theme.soft, { align: "center" });
 }
 
@@ -579,7 +579,7 @@ export default define({
     arrival_spread_ps_per_m: (Math.max(...facts.late) - Math.min(...facts.late)) * 1e12, slow_axis: (1 + now[0]) / 2, ellipticity_deg: Math.asin(Math.max(-1, Math.min(1, now[2]))) / 2 / RIGHT, beat_mm: beat,
   }),
   tell({ V, shares: all, held: caught, passed, splits, facts, chosen, length, now, beat, graded, state }, p) {
-    const alone = all.length === 1, longest = (TAU * p.radius * 1e3 * p.aperture) / ONE[graded], name = `LP${sub(p.mode.slice(2))}`, shaped = p.light === "spot", lost = 1 - passed, spread_ = (Math.max(...facts.late) - Math.min(...facts.late)) * 1e12;
+    const alone = all.length === 1, longest = (TAU * p.radius * 1e3 * p.aperture) / ONE[graded], name = `LP${sub(p.mode.slice(2))}`, shaped = p.light === "spot", lost = Math.max(0, 1 - passed), spread_ = (Math.max(...facts.late) - Math.min(...facts.late)) * 1e12;
     const most = Math.min(...Array.from({ length: state.length / 3 }, (_, i) => (1 + state[3 * i] * state[0] + state[3 * i + 1] * state[1] + state[3 * i + 2] * state[2]) / 2)), lean = Math.hypot(p.side, p.up), wide = Math.asin(p.aperture) / RIGHT;
     const light = !shaped ? (!chosen ? `${name} doesn't fit into this fibre. Thinner light or a thicker core would let it in.` : `${name} alone keeps its shape all the way. ${percent(chosen.inCore)} of its power is in the core, and the rest travels in the glass beside it.`)
       : lost > 0.03 ? `Dust stops ${percent(lost)} of the beam, and ${percent(caught)} gets into the fibre. ${alone ? "What gets in has its usual shape." : "What gets past it also feeds other patterns."}`
@@ -600,7 +600,7 @@ export default define({
         ["V number", three(V)],
         ["Patterns that fit", String(all.length)],
         ["Only one fits beyond", `${Math.round(longest)} nm`],
-        ["Stopped by dust", shaped && p.dirt !== "none" ? percent(lost) : null],
+        ["Stopped by dust", shaped && p.dirt.includes("d") ? percent(lost) : null],
         [`Index of ${name}`, chosen ? chosen.index.toFixed(5) : null],
         ["Width of LP₀₁", V > 1 ? `${three(facts.field * 1e6)} μm` : "wider than the picture"],
         ["Dispersion of LP₀₁", `${three(facts.dispersion.D * 1e6)} ps/(nm km)`],
