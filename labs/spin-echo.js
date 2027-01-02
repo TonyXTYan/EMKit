@@ -117,7 +117,7 @@ export default define({
     },
     at: { echo: true, tau: 100, offset: 24, yaw: 148 },
     steps: [
-      { spread: 5, time: 20, say: "A radio pulse has tipped the spins over, and they turn together." },
+      { spread: 5, time: 5, say: "A radio pulse has tipped the spins over, and they turn together." },
       { time: 99, seconds: 4, say: "Each packet turns at its own rate. They drift apart, and the signal fades." },
       { time: 200, seconds: 4, say: "A $180^\\circ$ pulse at 100\\,ms puts the fast ones behind. At 200\\,ms all are in step again." },
     ],

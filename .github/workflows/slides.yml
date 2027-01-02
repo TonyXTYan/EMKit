@@ -38,10 +38,11 @@ jobs:
             texlive-luatex texlive-pictures texlive-fonts-recommended latexmk poppler-utils librsvg2-bin python3-pypdf > /dev/null
       - name: Build the slides
         run: |
+          mv texcast "$RUNNER_TEMP/texcast" # or Node would take its scripts for modules, by package.json here
           node labs/tools/slides.mjs all "$RUNNER_TEMP/slides"
           cd "$RUNNER_TEMP/slides"
           for deck in *.tex; do
-            "$GITHUB_WORKSPACE/texcast/tools/texcast" -S -m slides -H -P "$deck" > "$deck.log" 2>&1 || { tail -n 40 "$deck.log"; exit 1; }
+            "$RUNNER_TEMP/texcast/tools/texcast" -S -m slides -H -P "$deck" > "$deck.log" 2>&1 || { tail -n 40 "$deck.log"; exit 1; }
           done
       - name: Get the browsers
         run: |
