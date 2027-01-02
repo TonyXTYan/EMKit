@@ -4,8 +4,10 @@
 import { renamed, settle } from "./define.js";
 import { themes } from "./style.js";
 
+/** What only a slide gives: see slide.js. */
+const SLIDE = ["points", "look", "paper", "ink"];
 /** What every demo can be given besides its own settings. */
-export const OWN = ["time", "play", "seed", "theme", "picture", "points", "yaw", "pitch", "above", "sound"];
+export const OWN = ["time", "play", "seed", "theme", "picture", "yaw", "pitch", "above", "sound", ...SLIDE];
 /** What else a page made for a frame can be told: whether each of these shows, and whether the picture stays at its `time`. */
 export const PARTS = ["buttons", "caption", "controls", "advanced", "link", "stay"];
 export const yes = (v) => !["off", "false", "no", "0"].includes(String(v));
@@ -39,7 +41,7 @@ export function split(demo, values, names = OWN) {
  */
 export function read(demo, search) {
   const given = Object.fromEntries(new URLSearchParams(String(search).replaceAll(";", "&")));
-  const { params, own, number, angles } = split(demo, given, [...OWN.filter((name) => name !== "points"), ...PARTS]); // points are for a slide's millimetres
+  const { params, own, number, angles } = split(demo, given, [...OWN.filter((name) => !SLIDE.includes(name)), ...PARTS]);
   const wrong = [];
   const allowed = (name, ok, what) => {
     if (own[name] === undefined) return undefined;

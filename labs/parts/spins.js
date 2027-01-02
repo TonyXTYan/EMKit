@@ -1,13 +1,15 @@
 // The sphere and receiver share one clock, including when scrubbing or exporting.
 import { SANS, SERIF, disc, polyline } from "../kit/draw.js";
 import { Globe } from "../kit/globe.js";
+import { sizeOf, word } from "../kit/words.js";
 
-function label(c, text, x, y, ink, size, align = "left", face = SANS) {
+// On a slide LaTeX can write a word that has a name.
+function label(c, text, x, y, ink, size, align = "left", face = SANS, name = text) {
   c.textBaseline = "middle";
   c.textAlign = align;
   c.fillStyle = ink;
   c.font = `${size}px ${face}`;
-  c.fillText(text, x, y);
+  word(c, name, text, x, y);
 }
 
 function layout({ w, h, room = 0 }, chart = false) {
@@ -52,7 +54,7 @@ function sphere(c, ball, theme) {
     if (distance < 0.15 * r) continue;
     polyline(c, [ball.put(at(axis, -1.06)), ball.put(at(axis, 1.09))], theme.veil(0.45), 1.2, [5, 5]);
     const [tx, ty] = ball.put(at(axis, 1.09 + 11 / distance));
-    label(c, name, tx, ty, theme.ink, r < 120 ? 13 : 18, "center", SERIF);
+    label(c, name, tx, ty, theme.ink, r < 120 ? 13 : 18, "center", SERIF, axis[2] ? "B0" : name);
   }
 }
 
@@ -113,22 +115,23 @@ function packets(c, ball, { trail, net }, theme) {
 }
 
 function legend(c, state, { pad, small, top }) {
-  const { theme, frame, w, angle, hands } = state;
-  const tiny = top < 250;
+  const { theme, frame, w, angle, hands, slide } = state;
+  const tiny = top < (slide ? 150 : 250);
   const size = small ? 11 : 14;
   const y = small ? 16 : 30;
   const [blue, orange] = theme.apart;
-  label(c, small ? "¹H · 3 T" : "¹H  ·  3 T  ·  Rotating frame", pad, y, theme.ink, size);
+  label(c, small ? "¹H · 3 T" : "¹H  ·  3 T  ·  Rotating frame", pad, y, theme.ink, size, "left", SANS, "sample");
   if (!small) label(c, `${frame.frequency.toFixed(2)} MHz`, pad, y + 23, theme.soft, size);
-  label(c, `${Math.round(frame.t)} ms`, w - pad, y, theme.ink, small ? 17 : 26, "right", SERIF);
+  // The steps of a slide say the time.
+  if (!slide) label(c, `${Math.round(frame.t)} ms`, w - pad, y, theme.ink, small ? 17 : 26, "right", SERIF);
   if (tiny) return;
-  const line = small ? 17 : 24;
-  const bottom = top - (small ? 10 : 25);
+  const line = small ? 6 + sizeOf("packets", 11) : 24;
+  const bottom = top - (slide ? 16 : small ? 10 : 25);
   disc(c, pad + 5, bottom - line, 4, blue);
-  label(c, small ? "Packets" : "Spin packets", pad + 20, bottom - line, theme.text, size);
+  label(c, small ? "Packets" : "Spin packets", pad + 20, bottom - line, theme.text, size, "left", SANS, "packets");
   polyline(c, [[pad, bottom], [pad + 11, bottom]], orange, 3);
-  label(c, small ? "Mean" : "Net magnetisation", pad + 20, bottom, theme.text, size);
-  if (!small && hands && !angle.flat) label(c, "Drag to rotate", w - pad, bottom, theme.soft, size, "right");
+  label(c, small ? "Mean" : "Net magnetisation", pad + 20, bottom, theme.text, size, "left", SANS, "mean");
+  if (!small && hands && !slide && !angle.flat) label(c, "Drag to rotate", w - pad, bottom, theme.soft, size, "right");
 }
 
 export function drawStage(c, state) {
@@ -153,7 +156,7 @@ export function drawTrace(c, state, box = layout(state, true)) {
   const height = bottom - top;
   if (width < 65 || height < 54) return;
   const slim = height < 135;
-  const font = small || slim ? 11 : 13;
+  const font = sizeOf("echo", small || slim ? 11 : 13);
   const x = ms => left + width * ms / end;
   // Move the pulse labels to a second row if either would hit the legend.
   const separate = p.echo && (x(p.tau) - left < 112 || right - x(2 * p.tau) < 120);
@@ -164,20 +167,20 @@ export function drawTrace(c, state, box = layout(state, true)) {
   const y1 = bottom - (ticks ? 21 : 4);
   const y = v => (y0 + y1) / 2 - v * (y1 - y0) / 2;
   const channel = p.channel === "x" ? "Mₓ" : "Mᵧ";
-  label(c, width < 180 ? channel : `Receiver ${channel}`, left, header, orange, font);
+  label(c, width < 180 ? channel : `Receiver ${channel}`, left, header, orange, font, "left", SANS, `M${p.channel}`);
   if (width >= 100) {
     const gap = 5 * font;
     polyline(c, [[right - gap - 24, header], [right - gap, header]], blue, 1.6, [5, 4]);
-    label(c, "Envelope", right, header, blue, font, "right");
+    label(c, "Envelope", right, header, blue, font, "right", SANS, "envelope");
   }
   for (const a of [-1, 0, 1]) {
     polyline(c, [[left, y(a)], [right, y(a)]], a ? theme.line : theme.rule, 1);
-    if (a || y1 - y0 > 27) label(c, a === -1 ? "−1" : String(a), left - 9, y(a), theme.soft, font, "right");
+    if (a || y1 - y0 > 27) label(c, a === -1 ? "−1" : String(a), left - 9, y(a), theme.soft, font, "right", SANS, `v${a}`);
   }
   const step = width > 490 ? 50 : width > 225 ? 100 : width > 115 ? 200 : 400;
   for (let ms = 0; ms <= end; ms += step) {
     polyline(c, [[x(ms), y0], [x(ms), y1]], theme.line, 0.7);
-    if (ticks) label(c, ms === end ? `${end} ms` : String(ms), x(ms), y1 + 14, theme.soft, font, ms === end ? "right" : "center");
+    if (ticks) label(c, ms === end ? `${end} ms` : String(ms), x(ms), y1 + 14, theme.soft, font, ms === end ? "right" : "center", SANS, `t${ms}`);
   }
   const points = key => {
     const dt = end / (trace.length - 1);
@@ -195,8 +198,8 @@ export function drawTrace(c, state, box = layout(state, true)) {
       polyline(c, [[x(ms), y0], [x(ms), y1]], theme.soft, 1.1, [3, 4]);
     }
     const close = x(2 * p.tau) - x(p.tau) < 3 * font;
-    label(c, "180°", x(p.tau), markers, theme.ink, font, close ? "right" : "center");
-    label(c, "Echo", x(2 * p.tau), markers, theme.ink, font, close ? "left" : "center");
+    label(c, "180°", x(p.tau), markers, theme.ink, font, close ? "right" : "center", SANS, "pulse");
+    label(c, "Echo", x(2 * p.tau), markers, theme.ink, font, close ? "left" : "center", SANS, "echo");
   }
   polyline(c, [[x(t), y0 - 2], [x(t), y1 + 2]], theme.ink, 1.3);
   disc(c, x(t), y(net[p.channel]), 4.2, orange, theme.paper, 1.5);
