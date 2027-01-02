@@ -16,7 +16,7 @@ export function explain(view, panel) {
     const row = target.closest?.(".slide, .choice, .pick, .numbers dl > div");
     if (!row || !panel.contains(row)) return null;
     const name = row.querySelector("[data-param]")?.dataset.param;
-    const text = name ? demo.params[name]?.help : Object.entries(demo.explains ?? {}).find(([start]) => row.querySelector("dt")?.textContent.startsWith(start))?.[1];
+    const text = row.dataset.help ?? (name ? demo.params[name]?.help : Object.entries(demo.explains ?? {}).find(([start]) => row.querySelector("dt")?.textContent.startsWith(start))?.[1]);
     return text ? { row, text } : null;
   };
   const show = ({ row, text }) => {

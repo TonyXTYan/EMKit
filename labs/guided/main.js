@@ -7,6 +7,7 @@ import { keep, remembered } from "../kit/graphics.js";
 import { mount } from "../kit/mount.js";
 import { panel } from "../kit/panel.js";
 import { explain } from "./help.js";
+import { resolution } from "./resolution.js";
 
 const root = document.documentElement;
 const { demo: name } = document.body.dataset;
@@ -66,6 +67,7 @@ function place(demo, section) {
   hint(demo, stage);
   const side = box(section, "beside"), column = panel(view, side, { heading: "h1", column: true });
   demo.tools?.(view, column.querySelector(".controls"), link);
+  resolution(column.querySelector(".controls"));
   explain(view, side);
   if (demo.clock.along) { // what runs here is a distance
     for (const it of side.querySelectorAll(".stay label span")) it.textContent = "Stay at";

@@ -1,6 +1,6 @@
 // Plots inside a picture: round ticks, axes with their names, curves, and a strip of colour for a field with a sign.
 // They draw on a canvas and on the Recorder of kit/draw.js alike, and take every colour from the style that the picture has.
-import { css, phaseColour } from "../kit/colour.js";
+import { phaseColour } from "../kit/colour.js";
 import { SANS, polyline } from "../kit/draw.js";
 
 /** Round steps of 1, 2 or 5 that cut a range into about `count` parts. */
@@ -69,18 +69,19 @@ export const within = ({ x, y }, [left, top, w, h], near = 0) => x >= left - nea
 
 const kept = new WeakMap();
 const [UP, DOWN] = [phaseColour(0, 1), phaseColour(0, -1)];
-/** The colour of a field with a sign, from −1 to 1, as it fades into the paper at 0: yellow one way and blue the other, which the colour-blind can tell apart too. */
-export const signed = (theme, v) => colours(theme).css[Math.round(128 + 128 * Math.min(Math.max(v, -1), 1))];
-/** The same 257 colours from −1 to 1 as red, green and blue from 0 to 255, for what is made of pixels. */
-export const shades = (theme) => colours(theme).bytes;
-function colours(theme) {
+const encoded = (v) => 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.min(v, 1) ** (1 / 2.4) - 0.055);
+export const SHADES = 2049;
+/**
+ * The colours of a field with a sign as it fades into the paper at 0: yellow one way and blue the other, which the colour-blind can tell apart too. Red, green and blue from 0 to 255 for
+ * each of SHADES values from −1 to 1, one after another and not rounded, so that no step shows where the field is weak.
+ */
+export function shades(theme) {
   if (!kept.has(theme)) {
-    const all = Array.from({ length: 257 }, (_, i) => {
-      const hue = i > 128 ? UP : DOWN, s = (Math.abs(i - 128) / 128) ** (theme.light ? 0.75 : 1);
-      const k = theme.light ? 0.62 : 0.95; // on white paper darker, or the yellow would be lost
-      return css(hue.map((part, j) => theme.ground[j] * (1 - s) + k * part * s));
-    });
-    kept.set(theme, { css: all, bytes: all.map((it) => it.match(/\d+/g).map(Number)) });
+    const k = theme.light ? 0.62 : 0.95, middle = (SHADES - 1) / 2; // on white paper darker, or the yellow would be lost
+    kept.set(theme, Float32Array.from({ length: 3 * SHADES }, (_, at) => {
+      const i = Math.floor(at / 3), j = at % 3, s = (Math.abs(i - middle) / middle) ** (theme.light ? 0.75 : 1);
+      return encoded(theme.ground[j] * (1 - s) + k * (i > middle ? UP : DOWN)[j] * s);
+    }));
   }
   return kept.get(theme);
 }

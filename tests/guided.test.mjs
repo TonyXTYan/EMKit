@@ -290,3 +290,25 @@ test("the length and the power of the pulse and the distance can be taken hold o
   hand.up({}, state());
   assert.equal(hand.down({ x: 2, y: 700 }, state(), view), false);
 });
+
+test("a sheet of triangles has no seams, keeps its colour, and lets what lies behind show through", async () => {
+  const { lay } = await import("../labs/parts/sheet.js");
+  const shade = Float32Array.from({ length: 3 * 101 }, (_, i) => [2 * Math.floor(i / 3), 40, 90][i % 3]), [w, h] = [40, 30], rgba = new Uint8ClampedArray(4 * w * h);
+  const at = (x, y, v, own = 1) => [x, y, v, 1, own], read = (x, y) => [...rgba.subarray(4 * (y * w + x), 4 * (y * w + x) + 4)];
+  // Two triangles that share a slanted edge, with the value rising from left to right.
+  lay(rgba, w, h, Float32Array.from([at(5, 5, -1), at(35, 5, 1), at(35, 25, 1), at(5, 25, -1)].flat()), [0, 1, 2, 0, 2, 3], shade);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) assert.equal(read(x, y)[3], x >= 5 && x < 35 && y >= 5 && y < 25 ? 255 : 0, `${x}, ${y}`);
+  for (let x = 5; x < 35; x++) near(read(x, 12)[0], (200 * (x + 0.5 - 5)) / 30, 1.5);
+  // A half clear one in front of a full one.
+  lay(rgba, w, h, Float32Array.from([at(0, 0, 1), at(80, 0, 1), at(0, 80, 1), at(0, 0, -1, 0.5), at(80, 0, -1, 0.5), at(0, 80, -1, 0.5)].flat()), [0, 1, 2, 3, 4, 5], shade);
+  assert.deepEqual(read(10, 10), [100, 40, 90, 255]);
+});
+
+test("the guide has at least 24 points to a wave, so that its sheet and its curves are smooth", async () => {
+  const { default: demo } = await import("../labs/guided/waveguide.js");
+  for (const [name, preset] of Object.entries(demo.presets)) {
+    const all = { ...Object.fromEntries(Object.entries(demo.params).map(([key, { value }]) => [key, value])), ...preset }, its = demo.simulate(all).frame();
+    const waves = its.length / its.wave / (all.drive === "burst" ? 1 : its.going.wavelength ?? Infinity);
+    assert.ok((its.field.length - 1) / Math.max(waves, 1) >= 24, `${name}: ${its.field.length} points for ${waves} waves`);
+  }
+});

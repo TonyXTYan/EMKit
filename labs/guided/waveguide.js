@@ -5,16 +5,17 @@ import { STORY, choice, define, range } from "../kit/define.js";
 import { disc, pixels, polyline } from "../kit/draw.js";
 import { canvas } from "../kit/pictures.js";
 import { mesh } from "../parts/field.js";
-import { axes, plain, shades, signed, three, ticks, within, words } from "../parts/plot.js";
+import { lay } from "../parts/sheet.js";
+import { SHADES, axes, plain, shades, three, ticks, within, words } from "../parts/plot.js";
 
 const C = 299792458;
 const TAU = 2 * Math.PI;
 const MODES = [["TE10", "TE₁₀"], ["TE20", "TE₂₀"], ["TE01", "TE₀₁"], ["TE11", "TE₁₁"], ["TM11", "TM₁₁"], ["TM21", "TM₂₁"]];
 const named = Object.fromEntries(MODES);
-/** Points along the guide for a number of waves there, one more than a multiple of four so that a slow computer can skip some. */
-const points = (waves) => 4 * Math.round(Math.min(Math.max(10 * waves, 36), 72)) + 1;
-/** How the sheet is cut up on each level of the kit's quality.js: points across it, and how many along it are left out between two. */
-const SHEET = { lowest: [9, 4], low: [13, 2], medium: [17, 2], high: [25, 1] };
+/** Points along the guide for a number of waves there: 32 to a wave, and one more than a multiple of four so that a slow computer can skip some. */
+const points = (waves) => 4 * Math.round(Math.min(Math.max(8 * waves, 24), 192)) + 1;
+/** How the sheet is cut up on each level of the kit's quality.js: points across half a wave of it, and how many along it are left out between two. */
+const SHEET = { lowest: [9, 4], low: [13, 2], medium: [21, 1], high: [33, 1] };
 const LONGEST = 24; // wavelengths of the carrier that are drawn at most, or its crests could not be told apart
 
 const parts = (mode) => ({ polarisation: mode.slice(0, 2), m: +mode[2], n: +mode[3] });
@@ -67,9 +68,9 @@ class Guide {
       const start = 1.9 * params.cycles;
       this.end = Math.min(2 * start + crossing + params.cycles, 260);
       this.burst = burst({ ratio, cycles: params.cycles, span: this.end, start });
-      this.count = points(LONGEST);
+      this.count = points(waves);
       this.sent = this.burst.along(waves, this.count);
-      const times = Array.from({ length: 1201 }, (_, i) => (this.end * i) / 1200);
+      const steps = Math.ceil(Math.max(1200, 16 * this.end)), times = Array.from({ length: steps + 1 }, (_, i) => (this.end * i) / steps);
       const [far, near] = [this.burst.at(waves, times), this.burst.at(0, times)];
       this.arrival = times.map((t, i) => [t, far[i][0], Math.hypot(...far[i]), Math.hypot(...near[i])]);
       this.loop = this.end;
@@ -121,9 +122,39 @@ function section([x, y, w, h], { width, height }) {
   return [x + (w - k * width) / 2, y + (h - k * height) / 2, k * width, k * height];
 }
 
-function scene(c, { frame, params, theme, angle, level }, [x0, y0, w, tall], small) {
-  const [ACROSS, skip] = SHEET[level] ?? SHEET.medium, thin = (all) => (skip > 1 ? all.filter((_, i) => i % skip === 0) : all);
-  const { sheet, race, going, length } = frame, [field, size] = [thin(frame.field), thin(frame.size)], last = field.length - 1;
+/** The field as a smooth sheet. `point(i, j)` is where its points stand in the picture, `most` how far it rises in the box, and `back` says from which ends it is drawn. */
+function surface(c, state, { area: [x0, y0, w, tall], field, across, point, most, size: [length, width], back }) {
+  const { theme, level, keep } = state;
+  const last = field.length - 1, ACROSS = across.length;
+  // Light from above and a little to the side shows its shape. The slopes are those of the sheet in the box, along it and across it.
+  const light = [-0.42, 0.3, 0.86], [run, over] = [(2 * length) / last, (2 * width) / (ACROSS - 1)];
+  const corners = Array.from({ length: (last + 1) * ACROSS }, (_, k) => point(Math.floor(k / ACROSS), k % ACROSS));
+  const [left, top] = [0, 1].map((d) => Math.max(d ? y0 : x0, corners.reduce((v, p) => Math.min(v, p[d]), Infinity) - 1)), [right, foot] = [0, 1].map((d) => Math.min(d ? y0 + tall : x0 + w, corners.reduce((v, p) => Math.max(v, p[d]), -Infinity) + 1));
+  const [wide, deep] = [right - left, foot - top];
+  // On a screen with few pixels it is worked out on twice as many, so that its edges are smooth.
+  const size = mesh({ ...state, ratio: Math.max(state.ratio ?? 1, level === "medium" || level === "high" ? 2 : 1) }, wide, deep, 4), [kx, ky] = [size[0] / wide, size[1] / deep];
+  const sheets = new Float32Array(5 * corners.length);
+  for (let i = 0, k = 0; i <= last; i++) {
+    const slope = (field[Math.min(last, i + 1)] - field[Math.max(0, i - 1)]) * most / run * (i && i < last ? 1 : 2);
+    for (let j = 0; j < ACROSS; j++, k++) {
+      const v = field[i] * across[j], tilt = [-slope * across[j], -field[i] * (across[Math.min(ACROSS - 1, j + 1)] - across[Math.max(0, j - 1)]) * most / over * (j && j < ACROSS - 1 ? 1 : 2)];
+      const falls = (tilt[0] * light[0] + tilt[1] * light[1] + light[2]) / Math.hypot(...tilt, 1);
+      sheets.set([(corners[k][0] - left) * kx, (corners[k][1] - top) * ky, v, 0.8 + 0.25 * falls, Math.abs(v) < 0.004 ? 0 : 0.3 + 0.65 * Math.min(1, Math.abs(v) * 3)], 5 * k);
+    }
+  }
+  const order = (n, back) => Array.from({ length: n }, (_, i) => (back ? n - 1 - i : i));
+  const rows = order(ACROSS - 1, back[1]), columns = order(last, back[0]).reverse();
+  const faces = [];
+  for (const i of columns) for (const j of rows) {
+    const p = i * ACROSS + j;
+    if (Math.max(Math.abs(sheets[5 * p + 2]), Math.abs(sheets[5 * p + 7]), Math.abs(sheets[5 * (p + ACROSS) + 2]), Math.abs(sheets[5 * (p + ACROSS) + 7])) >= 0.004) faces.push(p, p + ACROSS, p + ACROSS + 1, p, p + ACROSS + 1, p + 1);
+  }
+  if (faces.length) pixels(c, { width: size[0], height: size[1], at: [left, top, wide, deep], keep: (keep.sheet ??= {}), fill: (data) => lay(data, ...size, sheets, faces, shades(theme)) });
+}
+
+function scene(c, state, [x0, y0, w, tall], small) {
+  const { frame, params, theme, angle, level } = state, [half, skip] = SHEET[level] ?? SHEET.medium, ACROSS = (half - 1) * frame.sheet.lobes + 1, thin = (all) => (skip > 1 ? all.filter((_, i) => i % skip === 0) : all);
+  const { sheet, race, going, length } = frame, [field, envelope] = [thin(frame.field), thin(frame.size)], last = field.length - 1;
   const aspect = params.height / params.width;
   const box = { long: 5.6, wide: 1.5, high: Math.min(Math.max(1.5 * aspect, 0.35), 1.9) };
   const [cy, sy, cp, sp] = [Math.cos(angle.yaw), Math.sin(angle.yaw), Math.cos(angle.pitch), Math.sin(angle.pitch)];
@@ -158,32 +189,12 @@ function scene(c, { frame, params, theme, angle, level }, [x0, y0, w, tall], sma
     const v = field[i] * across[j], s = j / (ACROSS - 1) - H;
     return hold ? at(i / last, high * v, s) : at(i / last, s, high * v);
   };
-  const order = (n, back) => Array.from({ length: n }, (_, i) => (back ? n - 1 - i : i));
-  const rows = order(ACROSS - 1, hold ? false : cy < 0), columns = order(last, sy < 0).reverse();
-  c.lineWidth = 0.8;
-  for (const i of columns) {
-    for (const j of rows) {
-      const v = (field[i] + field[i + 1]) * (across[j] + across[j + 1]) * 0.25;
-      if (Math.abs(v) < 0.004) continue;
-      const [p, q, r, s] = [point(i, j), point(i + 1, j), point(i + 1, j + 1), point(i, j + 1)];
-      c.beginPath();
-      c.moveTo(...p);
-      c.lineTo(...q);
-      c.lineTo(...r);
-      c.lineTo(...s);
-      c.closePath();
-      c.fillStyle = c.strokeStyle = signed(theme, v);
-      c.globalAlpha = 0.25 + 0.7 * Math.min(1, Math.abs(v) * 3);
-      c.fill();
-      c.stroke();
-    }
-  }
-  c.globalAlpha = 1;
+  surface(c, state, { area: [x0, y0, w, tall], field, across, point, most: high * (hold ? box.wide : box.high), size: [box.long, hold ? box.high : box.wide], back: [sy < 0, !hold && cy < 0] });
   const middle = Math.round((ACROSS - 1) / (2 * sheet.lobes));
   const fine = frame.field, ridge = across[middle], along = (i, v) => at(i / (fine.length - 1), ...(hold ? [v, middle / (ACROSS - 1) - H] : [middle / (ACROSS - 1) - H, v]));
   polyline(c, Array.from(fine, (v, i) => along(i, high * v * ridge)), theme.strong, 1.3);
   if (params.drive === "burst") {
-    for (const sign of [1, -1]) polyline(c, Array.from(size, (v, i) => { const s = middle / (ACROSS - 1) - H, it = sign * high * v * across[middle]; return hold ? at(i / last, it, s) : at(i / last, s, it); }), theme.veil(0.5), 1, [4, 4]);
+    for (const sign of [1, -1]) polyline(c, Array.from(envelope, (v, i) => { const s = middle / (ACROSS - 1) - H, it = sign * high * v * across[middle]; return hold ? at(i / last, it, s) : at(i / last, s, it); }), theme.veil(0.5), 1, [4, 4]);
   }
   for (const y of [-H, H]) edge([0, nearX, y], [1, nearX, y], theme.rule, 1.4);
   // Where the cross-section beside the plot is taken.
@@ -230,11 +241,11 @@ function across(c, state, box, small) {
     for (let v = 0; v < q; v++) for (let u = 0, k = 4 * v * p; u < p; u++, k += 4) {
       const [j, f] = ups[q - 1 - v], [i, g] = sides[u];
       const it = now * ((cell(i, j) * (1 - g) + cell(i + 1, j) * g) * (1 - f) + (cell(i, j + 1) * (1 - g) + cell(i + 1, j + 1) * g) * f);
-      const [r, s, t] = shade[Math.round(128 + 128 * Math.min(Math.max(it, -1), 1))];
-      data[k] = r; data[k + 1] = s; data[k + 2] = t; data[k + 3] = 255;
+      const s = 3 * Math.round(((SHADES - 1) / 2) * (1 + Math.min(Math.max(it, -1), 1)));
+      data[k] = shade[s]; data[k + 1] = shade[s + 1]; data[k + 2] = shade[s + 2]; data[k + 3] = 255;
     }
   } });
-  const step = small ? 8 : 6, most = Math.min(step * dx, step * dy) * 0.48;
+  const step = small ? 8 : state.level === "lowest" || state.level === "low" ? 6 : 4, most = Math.min(step * dx, step * dy) * 0.48;
   for (let j = Math.floor(step / 2); j < rows; j += step) for (let i = Math.floor(step / 2); i < columns; i += step) {
     const [a, b] = arrows[j * columns + i].map((v) => v * now), size = Math.hypot(a, b);
     if (size < 0.05) continue;
