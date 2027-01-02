@@ -108,10 +108,13 @@ binary64 and binary32 kernels.
 ## Reproduce the checks
 
 Use Lean 4.36.0 and Node 22 or later. The EMKit checks need only the Lean
-standard library and run without a sibling checkout.
+standard library and run without a sibling checkout. The [Yee convergence
+proof](../lean/convergence/EMKitConvergence.lean) uses sines and square roots of
+real numbers, so it is a project of its own that downloads Mathlib.
 
 ```sh
 (cd lean && lake build && lake env lean CheckAxioms.lean)
+(cd lean/convergence && lake exe cache get && lake build && lake env lean CheckAxioms.lean)
 npm run check
 ```
 

@@ -121,7 +121,7 @@ A new lab needs its entry there, and its picture for both pages in `thumbs/` on 
 | [Experiments](labs/) | `npm run labs` builds `dist/`. Open `dist/index.html` offline for NMR or serve `dist/` over HTTP for all labs. |
 | [Guides](docs/) and [solver notes](js/docs/) | `npm run check:pages` builds the full site with Pandoc 3 and checks links, equations and embeds. Serve `dist/` and open `/docs/`. |
 | [Rust crates](rust/) | [Set up Rust 1.85.1](docs/wasm.md#rebuild-and-check), then run `node rust/build.mjs --check` to reproduce both binaries. See [3D acceleration](js/docs/volumeKernels.md) for WebGPU. |
-| [Algorithm proofs](lean/EMKitChecks.lean) | In `lean/` run `lake build` and `lake env lean CheckAxioms.lean`. Reusable physics proofs live in [physlib_Electromagnetism](https://github.com/TonyXTYan/physlib_Electromagnetism). |
+| [Algorithm proofs](lean/EMKitChecks.lean) | In `lean/` run `lake build` and `lake env lean CheckAxioms.lean`. The [Yee convergence proof](lean/convergence/EMKitConvergence.lean) needs Mathlib and is built on its own in `lean/convergence/`. Reusable physics proofs live in [physlib_Electromagnetism](https://github.com/TonyXTYan/physlib_Electromagnetism). |
 | [Independent references](oracle/) | See the [radio checks](docs/radio-verification.md) and [sibling comparisons](docs/provenance.md#reproduction) for optional tools and pinned revisions. |
 
 ## Background

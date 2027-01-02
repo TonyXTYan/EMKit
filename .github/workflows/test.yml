@@ -64,3 +64,22 @@ jobs:
       - name: Audit EMKit imports and axioms
         working-directory: lean
         run: lake env lean CheckAxioms.lean
+
+  convergence:
+    name: Lean convergence proof
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
+        with:
+          lake-package-directory: lean/convergence
+          build: true
+          test: false
+          lint: false
+          use-mathlib-cache: true
+          use-github-cache: false
+      - name: Audit axioms
+        working-directory: lean/convergence
+        run: lake env lean CheckAxioms.lean
