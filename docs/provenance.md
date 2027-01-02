@@ -9,9 +9,9 @@ kits. The adapted code, tests and data retain Tony Yan's 2026 copyright under th
 
 The [labs](labs.md) use QMKit's palettes, controls, canvas and SVG
 drawing, playback and export tools. The game, molecular diagrams, signals and
-physics are local to EMKit. The [manifest](../labs/qmkit.json) lists 23 files
-from QMKit, including nine with code adaptations and one with a trailing blank
-line removed. The [import script](../labs/tools/from_qmkit.mjs)
+physics are local to EMKit. The [manifest](../labs/qmkit.json) lists 28 files
+from QMKit. Five of them, which make a lab part of a TeXCast slide, come from a later
+revision that the manifest names as `slides`. The [import script](../labs/tools/from_qmkit.mjs)
 records the changes. These keep the JavaScript lab usable offline and remove
 dependencies on the quantum library, workers and volume rendering. The
 [offline bundler](../labs/tools/bundle.mjs) separately adapts QMKit's

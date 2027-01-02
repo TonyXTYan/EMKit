@@ -108,4 +108,20 @@ export default define({
     ["What the sliders change", "Positive offset turns clockwise as seen from +z. Spread is the standard deviation of the static offsets. T₁ sets the return of the vertical component towards one. T₂ sets how fast the sideways components fade. Shorten T₂ and look at the echo again."],
     ["What is computed", "The Bloch equations give the exact average over a Gaussian distribution of offsets for ideal, instantaneous pulses. The drawing samples 33 packets and shows up to 8 ms of their paths. At normal playback speed a second represents 40 ms. The model leaves out diffusion, coupling and noise."],
   ],
+  slide: {
+    height: 64,
+    words: {
+      x: "$x$", y: "$y$", B0: "$B_0$", sample: "$^1$H at 3\\,T", packets: "spin packets", mean: "their mean",
+      Mx: "receiver, $M_x$", envelope: "envelope", "v-1": "$-1$", v0: "0", v1: "1",
+      t0: "0", t100: "100", t200: "200", t300: "300", t400: "400\\,ms", pulse: "$180^\\circ$", echo: "echo",
+    },
+    at: { echo: true, tau: 100, offset: 24, yaw: 148 },
+    steps: [
+      { spread: 5, time: 20, say: "A radio pulse has tipped the spins over, and they turn together." },
+      { time: 99, seconds: 4, say: "Each packet turns at its own rate. They drift apart, and the signal fades." },
+      { time: 200, seconds: 4, say: "A $180^\\circ$ pulse at 100\\,ms puts the fast ones behind. At 200\\,ms all are in step again." },
+    ],
+    controls: { spread: { panel: true }, t2: { panel: true } },
+    notes: "Drag the trace to go to any time, and the sphere to turn it. E has the spread of the frequencies and the decay.",
+  },
 });

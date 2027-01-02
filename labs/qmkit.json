@@ -1,6 +1,7 @@
 {
   "source": "https://github.com/TonyXTYan/QMKit",
   "commit": "adba4ab1d2e9a4741fa63ff2a57715703d11b267",
+  "slides": "9c53cedbc24f8a9aac847036fe6e6e474c9b3ef4",
   "licence": "MIT",
   "files": {
     "kit/advanced.js": {
@@ -40,8 +41,8 @@
     },
     "kit/given.js": {
       "from": "demos/kit/given.js",
-      "changed": false,
-      "sha256": "76ba3c5c1b22b8e78ba78db20246b8a94c7be06308b29eb84645770009201321"
+      "changed": true,
+      "sha256": "8fac28606fa62c197f6ea403c1d41cf48563a7daad1c37657275edde1f8bf8ff"
     },
     "kit/globe.js": {
       "from": "demos/kit/globe.js",
@@ -55,8 +56,8 @@
     },
     "kit/mount.js": {
       "from": "demos/kit/mount.js",
-      "changed": false,
-      "sha256": "6ce66655228c476fe957b4c13a512a5ba91ab889e5b8eb64550a7bea0e83870b"
+      "changed": true,
+      "sha256": "9e9e759a5faa4c2e58757c2b9905970001c24e7f74de777de3c76983ba5a7aa2"
     },
     "kit/mp4.js": {
       "from": "demos/kit/mp4.js",
@@ -71,7 +72,7 @@
     "kit/pictures.js": {
       "from": "demos/kit/pictures.js",
       "changed": true,
-      "sha256": "5e321984e02c5dd4e6c378a980e9f3a01f8dab55e1560a4828a1d41f2f26f954"
+      "sha256": "9826ba4ffa025dc310326c1ab0d4d6548658818e72f13b54339288d53035c107"
     },
     "kit/run.js": {
       "from": "demos/kit/run.js",
@@ -117,6 +118,31 @@
       "from": "tools/look.mjs",
       "changed": true,
       "sha256": "012ea232441495b4816fc4ebe037b8c33db3f87692b6e310343158be417ca14b"
+    },
+    "kit/deck.js": {
+      "from": "demos/kit/deck.js",
+      "changed": false,
+      "sha256": "b90097d6757e094414d15b48eb651d5ea1a0a5ee3642b3336958655f9d6c87bd"
+    },
+    "kit/slide.js": {
+      "from": "demos/kit/slide.js",
+      "changed": true,
+      "sha256": "1b14f8c766b06933026188b6fbc65039306314942f11e6ae882cf9ad6f0418c8"
+    },
+    "kit/words.js": {
+      "from": "demos/kit/words.js",
+      "changed": false,
+      "sha256": "f429b77cbcfa942563d68241c2ad9bf2c9f210e8e62979dde01512772f0120c2"
+    },
+    "tools/script.mjs": {
+      "from": "tools/script.mjs",
+      "changed": false,
+      "sha256": "0c62ac6039fd6113f8b1a1c5561b37b3764700e87d90369e6d63ea562cb09358"
+    },
+    "tools/play-slides.mjs": {
+      "from": "tests/slides.mjs",
+      "changed": true,
+      "sha256": "97fb9e38f2893e89e937b894b1c2a2db6ba52888529e2ed38b9a68db315ee32d"
     }
   }
 }
