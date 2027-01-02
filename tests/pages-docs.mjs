@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { PICTURES, reading } from "../labs/tools/front.mjs";
+import { native } from "../labs/tools/native.mjs";
 import { held } from "../labs/tools/pages/kept.mjs";
 import { about, known } from "../labs/tools/pages/parts.mjs";
 import { changed } from "../labs/tools/pages/take.mjs";
@@ -115,6 +116,22 @@ test("The front page has every lab with a picture, and each lab has one way back
   local("", front);
   for (const name of names) {
     const page = read("lab/" + name + "/index.html");
+    if (Object.hasOwn(native, name)) { // made with the bar of all kits from the start, and with a page that explains it
+      const {docs, lean} = reading(name, "../../"), [file, id] = docs.to.replace("../../", "").split("#");
+      assert.equal(page.split('<div class="head labbar">').length, 2, name);
+      const [, bar] = /<div class="head labbar">([\s\S]*?)<\/div>/.exec(page);
+      const places = ['class="all" href="../../"', 'class="read" href="explained/"', 'class="tool link"', 'class="tool side"', 'class="tool full"', 'class="look"'].map((it) => bar.indexOf(it));
+      assert.ok(!places.includes(-1), name);
+      assert.deepEqual(places, [...places].sort((a, b) => a - b), name);
+      assert.equal(page.split('id="related-labs"').length, 2, name);
+      assert.ok(read(file).includes(`id="${id}"`), `${name} → ${docs.to}`);
+      const words = read("lab/" + name + "/explained/index.html");
+      assert.ok(page.includes(`href="${docs.to}"`) && words.includes(`href="../${docs.to}"`), `${name}: both of its pages lead to its documentation`);
+      for (const {to} of lean) assert.ok(page.includes(`href="${to}"`), `${name}: what Lean has proved is under the lab`);
+      local("lab/" + name + "/", page);
+      local("lab/" + name + "/explained/", words);
+      continue;
+    }
     assert.equal(page.split('class="all" id="all" href="../../"').length, 2, name);
     // The bar is the one of every kit: the way back, where to read more, what only this lab has, always in one order, and then the tools.
     const [, bar] = /<header id="lab-bar"[^>]*>([\s\S]*?)<\/header>/.exec(page);
