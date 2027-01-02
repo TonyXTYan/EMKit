@@ -1,7 +1,7 @@
 {
   "source": "https://github.com/TonyXTYan/QMKit",
   "commit": "adba4ab1d2e9a4741fa63ff2a57715703d11b267",
-  "slides": "f0a9b86d20ddf8893c87075d671841c508e4af03",
+  "slides": "46e80df4a8501f0002306b4e34bc2fe0c91fec0f",
   "licence": "MIT",
   "files": {
     "kit/advanced.js": {
@@ -127,7 +127,7 @@
     "kit/slide.js": {
       "from": "demos/kit/slide.js",
       "changed": true,
-      "sha256": "5ed779ddce573c0b32c27a7dd504c5bc271ffc94f3c15a9b38d7d75c125979c4"
+      "sha256": "05f8550e5aeade0ef6a27c1467b6efb16e170876c62322a7b74cf798431cd3cf"
     },
     "kit/words.js": {
       "from": "demos/kit/words.js",
