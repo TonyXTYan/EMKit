@@ -10,6 +10,7 @@ import { abstract, below, belowCss, checks, css as shared, dress, dressed, finde
 import { take } from "./pages/assets.mjs";
 import { changes } from "./pages/dates.mjs";
 import { docs, proofs } from "./reads.mjs";
+import { native, writeNative } from "./native.mjs";
 import { waveLabs } from "./waves.mjs";
 
 const here = (name) => fileURLToPath(new URL(name, import.meta.url));
@@ -128,7 +129,7 @@ export const reading = (name, up) => {
 export function hosted(catalogue) {
   const all = {
     ...Object.fromEntries(catalogue.map((lab) => [lab.name, [lab.title, lab.purpose]])),
-    ...Object.fromEntries(Object.entries({ ...waveLabs, ...radio }).map(([name, lab]) => [name, [lab.title, lab.summary]])),
+    ...Object.fromEntries(Object.entries({ ...waveLabs, ...native, ...radio }).map(([name, lab]) => [name, [lab.title, lab.summary]])),
     pcb: ["PCB antenna sandbox", "Edit copper and vias, then compare near fields, radiation and S₁₁."],
   };
   return Object.fromEntries([...known(KIT).filter((name) => all[name]), ...Object.keys(all).filter((name) => !known(KIT).includes(name))].map((name) => [name, all[name]]));
@@ -140,6 +141,8 @@ export const FILES = {
   nmr: ["labs/detective.js", "labs/nmr.js", "js/nmr.js", "js/spectrum.js"], "spin-echo": ["labs/spin-echo.js"],
   slab: ["labs/waves/slab.js"], metasurface: ["labs/waves/metasurface.js"], poling: ["labs/waves/poling.js"],
   antenna: web("antenna.js"), radar: web("radar.js"), shape: web("shape.js", "target.js"), solid: web("solids.js", "solid-controls.js", "solid-view.js", "surface.js"),
+  waveguide: ["labs/guided/waveguide.js", "js/burst.js"], fibre: ["labs/guided/fibre.js", "labs/guided/fibre-view.js", "js/fibre.js", "js/beam.js", "js/bessel.js"],
+  pulse: ["labs/guided/pulse.js", "js/nlse.js"],
   pcb: web("pcb.js", "pcb-beams.js", "pcb-drawings.js", "pcb-projects.js", "board"),
 };
 export function writeFront(out, catalogue) {
@@ -198,7 +201,9 @@ ${introScript()}
 </html>
 `);
 
+  writeNative(out, { docs: true, reading, card });
   for (const name of names) {
+    if (Object.hasOwn(native, name)) continue; // its page is made with the bar and all that is under it
     const file = join(out, "lab", name, "index.html");
     const page = readFileSync(file, "utf8");
     const bar = over({ page, kit: KIT, home: "../../", read: reading(name, "../../"), look: look.replace("<button ", '<button id="look" '), own: own(page) });

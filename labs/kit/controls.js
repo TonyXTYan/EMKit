@@ -44,7 +44,7 @@ export function controls(view, parent, { advanced = false } = {}) {
   form.addEventListener("submit", (e) => e.preventDefault());
   const pages = demo.groups && !advanced ? tabs(demo, form, id) : null;
   const close = Boolean(pages) || Boolean(demo.compact);
-  const rows = Object.entries(demo.params).filter(([name, p]) => !(demo.compact && name === demo.modes) && (p.group ? Boolean(pages) : Boolean(p.advanced) === advanced)).map(([name, p]) => {
+  const rows = Object.entries(demo.params).filter(([name, p]) => p.kind !== "text" && !(demo.compact && name === demo.modes) && (p.group ? Boolean(pages) : Boolean(p.advanced) === advanced)).map(([name, p]) => {
     const place = p.group ? pages[p.group] : form;
     const label = () => (typeof p.label === "function" ? p.label(view.params) : p.label);
     const off = () => Boolean(p.off?.(view.params));

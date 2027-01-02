@@ -14,6 +14,7 @@ import EMKitChecks.Waves
 
 -- Field solvers
 import EMKitChecks.FDTD
+import EMKitChecks.Guided
 import EMKitChecks.Magnetostatics
 import EMKitChecks.Materials
 import EMKitChecks.Modes

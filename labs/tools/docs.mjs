@@ -22,6 +22,7 @@ const groups = [
     "board-stack": "Copper layers and vias", "board-port": "Port and frequency sweep" }],
   ["Wave experiments", { waves: "Complex waves and checks", slab: "Negative-index slab",
     metasurface: "Programmable metasurface", poling: "Crystal poling" }],
+  ["Guided waves", { "guided-waves": "Waveguides and fibres" }],
   ["Fields and optics", { fields: "Electrostatics and induction", "optical-bench": "Optical bench", maxwell: "Maxwell stress", polarisation: "Polarisation", crystals: "Nonlinear crystals" }],
   ["Magnetic resonance", { labs: "NMR detective", nmr: "Spin echo", samples: "Sample identification", spectrum: "Proton spectra" }],
   ["API reference", { "field-api": "Field and wave calculations" }],
@@ -58,6 +59,7 @@ function sourcePath(id) {
 const sources = new Map(Object.keys(pages).map(id => [sourcePath(id), id + ".html"]));
 const experiments = {
   ...Object.fromEntries(Object.entries(waveLabs).map(([id, lab]) => [id, [lab.title, id + "/"]])),
+  "guided-waves": ["Microwave waveguide", "waveguide/"],
   pcb: ["Four patches", "pcb/?view=work&design=patch"],
   "board-port": ["Port sweep", "pcb/?view=work&design=patch&record=2304"],
   "board-far-checks": ["Radiation pattern", "pcb/?view=far&design=patch&cycles=40"],
@@ -99,6 +101,7 @@ function overview() {
     ["Antenna arrays", "Steer a beam by changing the phase and spacing of individual elements.", "radio.html#experiment", "antenna/"],
     ["Radar targets", "Rotate a 3D target or sketch an outline and examine its echoes from different angles.", "radio.html#models", "solid/"],
     ...Object.entries(waveLabs).map(([id, lab]) => [lab.title, lab.summary, id + ".html", id + "/"]),
+    ["Guided waves", "Send microwaves down a metal pipe and find the frequency below which nothing gets through.", "guided-waves.html", "waveguide/"],
     ["Magnetic resonance", "Identify unknown molecules from proton spectra and investigate the spin echo.", "labs.html", "nmr/?seed=42"]
   ];
   return `<h1>EMKit documentation</h1>

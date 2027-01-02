@@ -11,6 +11,9 @@
     "./metasurface": "./js/metasurface.js",
     "./poling": "./js/poling.js",
     "./crystals": "./js/crystals.js",
+    "./beam": "./js/beam.js",
+    "./burst": "./js/burst.js",
+    "./fibre": "./js/fibre.js",
     "./cavity": "./js/cavity.js",
     "./interferometer": "./js/interferometer.js",
     "./laser": "./js/laser.js",
@@ -50,7 +53,8 @@
     "./volumeKernels": "./js/volumeKernels.js",
     "./kernels": "./js/kernels.js",
     "./fields-simd.wasm": "./js/fields-simd.wasm",
-    "./labs": "./labs/index.js"
+    "./labs": "./labs/index.js",
+    "./labs/guided": "./labs/guided/index.js"
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs labs/radio/tests/*.mjs",

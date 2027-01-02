@@ -56,6 +56,52 @@ in the order ẑ × ∇ₜ, then multiplying by iωμ/κ² in TE or −iωε/κ�
 TM, with absolute SI constants. The amplitudes are independent of source
 coupling. The module omits wall losses, loaded Q and mode competition.
 
+[`burst.js`](../burst.js) sends a Gaussian burst down such a guide.
+`burst({ratio,cycles,span})` takes the cutoff over the carrier, the full
+width at half maximum of the power in periods, and the longest time that
+will be asked for. Time is in periods and distance in wavelengths of the
+carrier without walls. `at(z,times)` gives the analytic signal at one place and
+`along(length,count)` a function of time for evenly spaced places. `guided(ratio)`
+gives the velocities, the guide wavelength and the decay. See
+[how it is integrated](../../docs/guided-waves.md#the-burst).
+
+## Patterns of a glass fibre
+
+```js
+import { dispersion, fibre, first, kerr, launch, patterns, spot, travel }
+  from "@tonyxtyan/emkit/fibre";
+
+const its = {radius: 4.1e-6, aperture: 0.12, wavelength: 1550e-9};
+const glass = fibre(its), all = patterns(glass.V);
+all[0].name; // "LP01"
+travel(all[0], glass).index;
+spot(all[0], glass).field; // mode field diameter in m
+dispersion(its).beta2; // s²/m
+launch(all, glass, {width: 5.2e-6, offset: 1e-6}); // amplitudes, for a spot of power 1
+```
+
+[`fibre.js`](../fibre.js) has the LP patterns of a step in the index, with
+fused silica for the cladding. `fundamental(glass)` is the exact vector wave HE₁₁,
+to see what weak guidance leaves out. `aperture` is √(n₁² − n₂²), the same at
+every wavelength. `spot` and `dispersion` are for LP₀₁. See
+[the glass fibre](../../docs/guided-waves.md#the-glass-fibre).
+
+With `graded: true` in `its` the index squared falls as a parabola to the edge. Then
+give `true` to `patterns(V, true)`, `lone` and `first` as well. `groupIndex(all[3], glass)` tells how late a
+pulse in any pattern is.
+
+[`beam.js`](../beam.js) sends in a beam of another shape, with dirt in its way:
+
+```js
+import { beam, tabulate, take, veil } from "@tonyxtyan/emkit/beam";
+
+const at = [0, 1e-6], light = beam({shape: "round", waist: [5e-6, 4e-6], at,
+  tilt: [0.02, 0], focus: 30e-6, wavelength: its.wavelength});
+const dirt = veil([{kind: "dust", x: 2e-6, y: 0, r: 1e-6}], its.wavelength);
+const {passed, amounts} = take(tabulate(all, {reach: 6}), glass, light, {at, dirt});
+amounts[0].c; // [re, im] in LP01
+```
+
 ## Dielectric cavity between parallel plates
 
 `layeredModes` solves −E″ = (ω/c)² εᵣ E for a tangential electric field,

@@ -81,3 +81,7 @@ fn batch<const K: usize>(
     }
     valid(out)
 }
+
+// A check on the numbers of the JavaScript, left out of the Wasm module. It comes last, since the module holds line numbers of this file.
+#[cfg(not(target_arch = "wasm32"))]
+pub mod guided;
