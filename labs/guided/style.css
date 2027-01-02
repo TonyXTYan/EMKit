@@ -1,0 +1,8 @@
+/* On top of ../style.css and the shared pages: the box that explains a setting, and the first hint on a picture. */
+.tip { position: fixed; z-index: 5; max-width: min(320px, calc(100vw - 16px)); padding: 9px 12px; font-size: 14px; line-height: 1.4; color: var(--paper); background: var(--ink); border-radius: var(--corner); pointer-events: none; }
+.tip[hidden] { display: none; }
+.qmkit-hint.first { top: 12px; bottom: auto; }
+.numbers .slide { margin-top: 10px; }
+@media (min-width: 1000px) { .beside { border-left: 1px solid var(--line); } }
+.qmkit-buttons .qmkit-play { min-width: 80px; color: var(--paper); background: var(--ink); }
+.go-on { margin: 0; font-size: 14px; }

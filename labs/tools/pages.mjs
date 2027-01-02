@@ -8,6 +8,7 @@ import { parseArgs } from "node:util";
 import { asked, sheet } from "./look.mjs";
 import { radioCards, writeRadio } from "./radio.mjs";
 import { bundle } from "./bundle.mjs";
+import { writeNative } from "./native.mjs";
 import { demos, manifest, still } from "../index.js";
 
 const labs = fileURLToPath(new URL("..", import.meta.url));
@@ -104,11 +105,12 @@ write("embed/spin-echo", echo, `
 </main>
 <footer id="link"><a href="../../lab/spin-echo/" target="_blank" rel="noopener">EMKit · Spin echo</a></footer>`, "embed");
 writeRadio(out, catalogue, withDocs);
+if (!withDocs) writeNative(out);
 if (withDocs) {
   const {writeDocs} = await import("./docs.mjs");
   writeDocs(out);
   const {writeFront} = await import("./front.mjs");
-  writeFront(out, catalogue);
+  writeFront(out, catalogue); // the labs of native.mjs too, with their cards and their documentation
   const {lasting} = await import("./pages/lasting.mjs");
   lasting(out, {alone: true}); // the last step: a visitor fetches each picture, clip and font once
 }

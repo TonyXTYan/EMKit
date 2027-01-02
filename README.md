@@ -11,7 +11,7 @@ third-party packages.
 
 | Goal | Start here |
 | --- | --- |
-| Run an experiment | [Complex waves](#explore-complex-waves) · [NMR and spin echo](#play-nmr-detective) · [Antennas, PCBs and radar](#design-antennas-and-explore-radar) |
+| Run an experiment | [Complex waves](#explore-complex-waves) · [Guided waves](#send-waves-down-a-guide) · [NMR and spin echo](#play-nmr-detective) · [Antennas, PCBs and radar](#design-antennas-and-explore-radar) |
 | Use the library | [Run a calculation](#try-the-calculations) · [Worked examples](docs/worked-examples.md) · [Field and wave API](js/README.md) |
 | Pick a solver | [Model guide](#choose-a-calculation) · [Units, phases and assumptions](docs/conventions.md) |
 | Check a result | [Physics proofs and numerical checks](docs/physics-checks.md) · [Reference data](tests/reference/) |
@@ -30,6 +30,13 @@ check the numerical models against exact solutions and Lean proofs.
 | [Negative-index slab](docs/slab.md) | [`lab/slab/`](https://tonyxtyan.github.io/EMKit/lab/slab/) | Move a source through the focal range of a flat lens. Compare how loss changes transmitted power and resolution. |
 | [Programmable metasurface](docs/metasurface.md) | [`lab/metasurface/`](https://tonyxtyan.github.io/EMKit/lab/metasurface/) | Paint tile phases, drag a focus and switch from a phase mask to a coupled impedance boundary. |
 | [Nonlinear crystal](docs/poling.md) | [`lab/poling/`](https://tonyxtyan.github.io/EMKit/lab/poling/) | Reverse domains in a poled crystal and track both colours as they exchange energy and separate in time. |
+
+## Send waves down a guide
+
+In [Microwave waveguide](https://tonyxtyan.github.io/EMKit/lab/waveguide/), drag the walls
+and the frequency of a metal pipe until the wave stops getting through, or
+send a burst and watch its crests overtake it. The [guide](docs/guided-waves.md)
+has the formulas and how they were checked.
 
 ## Play NMR detective
 

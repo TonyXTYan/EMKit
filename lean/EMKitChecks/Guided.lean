@@ -1,0 +1,48 @@
+import Std
+
+/-!
+# Guided waves
+
+Checks for js/modes.js, js/burst.js and the labs on guided waves.
+A mode of a uniform guide obeys ω² = v²(β² + κ²), with v the speed of light
+in the filling and κ fixed by the cross-section. Inverses are given by what
+they multiply to, so that the statements hold in any commutative ring.
+-/
+
+open Std Lean.Grind Lean.Grind.OrderedRing
+namespace EMKit.Guided
+variable {R : Type} [CommRing R]
+
+/-- The phase velocity ω/β times the group velocity v²β/ω is v². -/
+theorem speeds (v β ω iβ iω : R) (hβ : β*iβ = 1) (hω : ω*iω = 1) :
+    (ω*iβ) * (v^2*β*iω) = v^2 := by
+  grind
+
+/-- Between any two points of one dispersion curve the chord obeys the same
+rule with the sums in place of ω and β. Where the two points meet it is the
+slope, so v²β/ω is the group velocity. -/
+theorem chord (v κ β₁ β₂ ω₁ ω₂ : R)
+    (h₁ : ω₁^2 = v^2*(β₁^2+κ^2)) (h₂ : ω₂^2 = v^2*(β₂^2+κ^2)) :
+    (ω₂-ω₁)*(ω₂+ω₁) = v^2*((β₂-β₁)*(β₂+β₁)) := by
+  grind
+
+/-- The nodes of the integral over frequencies near a cutoff r stand at
+r + u². The square root of f² − r² is then u times that of 2r + u². -/
+theorem root (r u : R) : (r+u^2)^2 - r^2 = u^2*(2*r+u^2) := by
+  grind
+
+section Ordered
+variable [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R]
+
+/-- Below the cutoff frequency no real β solves the dispersion relation. -/
+theorem cutoff (v β ω ωc : R) (positive : 0 ≤ ω) (below : ω < ωc) :
+    v^2*β^2 ≠ ω^2 - ωc^2 := by
+  intro h
+  have a : 0 < ωc - ω := by grind
+  have b : 0 < ωc + ω := by grind
+  have p := mul_pos a b
+  have q : 0 ≤ (v*β)^2 := sq_nonneg
+  grind
+
+end Ordered
+end EMKit.Guided

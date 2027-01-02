@@ -1,0 +1,176 @@
+{
+ "guides": [
+  {
+   "width": 22.86,
+   "height": 10.16,
+   "fill": 1,
+   "mode": "TE10",
+   "frequency": 10,
+   "cutoff": 6.557140376202975,
+   "travels": true,
+   "beta": 158.23825631301972,
+   "wavelength": 39.70711921111211,
+   "phase": 1.324486929257977,
+   "group": 0.7550093382652211
+  },
+  {
+   "width": 22.86,
+   "height": 10.16,
+   "fill": 1,
+   "mode": "TE10",
+   "frequency": 6.6,
+   "cutoff": 6.557140376202975,
+   "travels": true,
+   "beta": 15.738527488210716,
+   "wavelength": 399.2232000030589,
+   "phase": 8.78899068241466,
+   "group": 0.11377870749150265
+  },
+  {
+   "width": 22.86,
+   "height": 10.16,
+   "fill": 1,
+   "mode": "TE20",
+   "frequency": 16,
+   "cutoff": 13.11428075240595,
+   "travels": true,
+   "beta": 192.1052511436603,
+   "wavelength": 32.706994055466446,
+   "phase": 1.7455806206020805,
+   "group": 0.5728752875676879
+  },
+  {
+   "width": 22.86,
+   "height": 10.16,
+   "fill": 2.1,
+   "mode": "TE11",
+   "frequency": 15,
+   "cutoff": 11.141167654864221,
+   "travels": true,
+   "beta": 305.04173265955075,
+   "wavelength": 20.597789202148572,
+   "phase": 1.4934848200897421,
+   "group": 0.6695749341060667
+  },
+  {
+   "width": 22.86,
+   "height": 10.16,
+   "fill": 1,
+   "mode": "TM11",
+   "frequency": 20,
+   "cutoff": 16.14508578790973,
+   "travels": true,
+   "beta": 247.3951345169371,
+   "wavelength": 25.397368139224373,
+   "phase": 1.6943300247549504,
+   "group": 0.59020378874808
+  },
+  {
+   "width": 109.22,
+   "height": 54.61,
+   "fill": 1,
+   "mode": "TE10",
+   "frequency": 2.45,
+   "cutoff": 1.3724247299029482,
+   "travels": true,
+   "beta": 42.535588366486024,
+   "wavelength": 147.71596088065718,
+   "phase": 1.20718215051831,
+   "group": 0.828375402643789
+  },
+  {
+   "width": 7.112,
+   "height": 3.556,
+   "fill": 1,
+   "mode": "TE01",
+   "frequency": 60,
+   "cutoff": 42.15304527559055,
+   "travels": true,
+   "beta": 894.884292791144,
+   "wavelength": 7.021226495754364,
+   "phase": 1.4052174379425577,
+   "group": 0.7116336397477
+  },
+  {
+   "width": 15.799,
+   "height": 7.899,
+   "fill": 4,
+   "mode": "TM21",
+   "frequency": 19,
+   "cutoff": 13.418063760412709,
+   "travels": true,
+   "beta": 563.8649932075319,
+   "wavelength": 11.143066838460468,
+   "phase": 1.4124322629273676,
+   "group": 0.7079985541589287
+  },
+  {
+   "width": 22.86,
+   "height": 10.16,
+   "fill": 1,
+   "mode": "TE10",
+   "frequency": 5.5,
+   "cutoff": 6.557140376202975,
+   "travels": false,
+   "beta": 74.82516002249245,
+   "wavelength": null,
+   "phase": null,
+   "group": null
+  },
+  {
+   "width": 22.86,
+   "height": 10.16,
+   "fill": 1,
+   "mode": "TM11",
+   "frequency": 9,
+   "cutoff": 16.14508578790973,
+   "travels": false,
+   "beta": 280.9243922748811,
+   "wavelength": null,
+   "phase": null,
+   "group": null
+  }
+ ],
+ "bursts": [
+  {
+   "ratio": 0.656,
+   "cycles": 8,
+   "z": 12,
+   "t": 31.3,
+   "re": 0.9497158619999244,
+   "im": 0.3053738049200463
+  },
+  {
+   "ratio": 0.9,
+   "cycles": 12,
+   "z": 6,
+   "t": 36.2,
+   "re": 0.3005424307194568,
+   "im": -0.9397678686322259
+  },
+  {
+   "ratio": 0,
+   "cycles": 6,
+   "z": 10,
+   "t": 21.4,
+   "re": 1.0,
+   "im": 0.0
+  },
+  {
+   "ratio": 1.1,
+   "cycles": 5,
+   "z": 2,
+   "t": 9.5,
+   "re": 0.004047754607367078,
+   "im": -0.010988311153620364
+  },
+  {
+   "ratio": 0.97,
+   "cycles": 4,
+   "z": 3,
+   "t": 14.25,
+   "re": 0.2743698721601033,
+   "im": -0.4014051353532994
+  }
+ ]
+}

@@ -6,6 +6,7 @@ mod complex;
 mod constitutive;
 mod fields;
 mod floquet;
+pub mod guided;
 mod metamaterials;
 mod mixing;
 mod modal;

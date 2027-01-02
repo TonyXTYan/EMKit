@@ -1,0 +1,161 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { burst, guided } from "@tonyxtyan/emkit/burst";
+import { waveguideMode } from "@tonyxtyan/emkit/modes";
+import { demos, run, still } from "@tonyxtyan/emkit/labs/guided";
+import { ladder } from "../labs/guided/waveguide.js";
+import { read } from "../labs/kit/given.js";
+import { needs } from "../labs/tools/native.mjs";
+import { bounded, part } from "../labs/tools/pages/explained.mjs";
+
+const reference = JSON.parse(readFileSync(new URL("reference/guided.json", import.meta.url), "utf8"));
+const close = (a, b, limit, what = "") => assert.ok(Math.abs(a - b) <= limit * Math.max(Math.abs(b), 1e-300), `${what} ${a} and ${b}`);
+const near = (a, b, limit, what = "") => assert.ok(Math.abs(a - b) <= limit, `${what} ${a} and ${b}`);
+
+test("rectangular guides agree with SymPy in cutoff, wavenumber, wavelength and both velocities", () => {
+  for (const { width, height, fill, mode: name, frequency, ...its } of reference.guides) {
+    const mode = waveguideMode({ width: width / 1e3, height: height / 1e3, eps: fill, polarisation: name.slice(0, 2), m: +name[2], n: +name[3], frequency: frequency * 1e9 });
+    const at = `${name} ${frequency} GHz`, going = guided(mode.cutoff / (frequency * 1e9));
+    close(mode.cutoff / 1e9, its.cutoff, 1e-14, at);
+    assert.equal(mode.regime === "propagating", its.travels, at);
+    close(Math.abs(mode.beta[its.travels ? 0 : 1]), its.beta, 2e-14, at);
+    if (!its.travels) {
+      assert.deepEqual([going.phase, going.group, going.wavelength], [null, null, null], at);
+      close(going.decay / ((mode.speed / (frequency * 1e9))), its.beta, 2e-14, at);
+      continue;
+    }
+    close(mode.groupVelocity / mode.speed, its.group, 2e-14, at);
+    close(going.group, its.group, 2e-14, at);
+    close(going.phase, its.phase, 2e-14, at);
+    close(going.wavelength * (mode.speed / (frequency * 1e9)) * 1e3, its.wavelength, 2e-14, at);
+    close(going.group * going.phase, 1, 4e-16, at);
+  }
+});
+
+test("published cutoffs of standard guides", () => {
+  // EIA WR numbers: the inside width in hundredths of an inch. Cutoffs as the makers' tables round them, in GHz.
+  for (const [width, height, cutoff] of [[22.86, 10.16, 6.557], [109.22, 54.61, 1.372], [72.136, 34.036, 2.078], [7.112, 3.556, 21.077], [15.799, 7.899, 9.488]])
+    near(ladder({ width, height, fill: 1 }, 60)[0].cutoff, cutoff, 6e-4, `${width} mm`);
+});
+
+test("a burst agrees with the integral over its frequencies, above, at and below cutoff", () => {
+  for (const { ratio, cycles, z, t, re, im } of reference.bursts) {
+    const [[a, b]] = burst({ ratio, cycles, span: 60 }).at(z, [t]);
+    near(a, re, 1e-11, `ratio ${ratio}`);
+    near(b, im, 1e-11, `ratio ${ratio}`);
+  }
+});
+
+test("a long burst keeps to the group velocity while its crests go at the phase velocity", () => {
+  const ratio = 0.8, { group, phase } = guided(ratio), it = burst({ ratio, cycles: 40, span: 260 });
+  const times = Array.from({ length: 4001 }, (_, i) => 70 + i / 20), peak = (z) => {
+    const size = it.at(z, times).map((v) => Math.hypot(...v)), i = size.indexOf(Math.max(...size));
+    const [a, b, c] = [size[i - 1], size[i], size[i + 1]];
+    return times[i] + ((a - c) / (2 * (a - 2 * b + c))) / 20;
+  };
+  close(20 / (peak(30) - peak(10)), group, 2e-3); // what is left is the burst's own width in frequency
+  // The phase of the field at the burst's middle, over a hundredth of a wavelength.
+  const [[a, b]] = it.at(20, [it.start + 20 / group]), [[c, d]] = it.at(20.01, [it.start + 20 / group]);
+  close((2 * Math.PI * 0.01) / (Math.atan2(b, a) - Math.atan2(d, c)), phase, 2e-3);
+});
+
+test("a burst goes in as it was asked for, and nothing else is accepted", () => {
+  const it = burst({ ratio: 0.5, cycles: 8, span: 40 });
+  for (const t of [3, 15.2, 22.7]) {
+    const [[a, b]] = it.at(0, [t]), u = t - it.start, size = Math.exp((-u * u) / (2 * it.s ** 2));
+    near(a, size * Math.cos(2 * Math.PI * u), 1e-11);
+    near(b, size * Math.sin(2 * Math.PI * u), 1e-11);
+  }
+  near(it.at(0, [it.start + 4])[0][0] ** 2 + it.at(0, [it.start + 4])[0][1] ** 2, 0.5, 1e-11, "half the power at half the width");
+  const along = it.along(6, 7)(20);
+  it.at(3, [20]).forEach(([a, b]) => { near(along.re[3], a, 1e-14); near(along.im[3], b, 1e-14); });
+  assert.ok(burst({ ratio: 1.3, cycles: 10, span: 40 }).above < 1e-6);
+  near(burst({ ratio: 1, cycles: 10, span: 40 }).above, 0.5, 1e-9);
+  for (const wrong of [{ ratio: -1, cycles: 8, span: 9 }, { ratio: 0.5, cycles: 1, span: 9 }, { ratio: 0.5, cycles: 8, span: 0 }, { ratio: NaN, cycles: 8, span: 9 }]) assert.throws(() => burst(wrong), RangeError);
+});
+
+// --- the labs ---------------------------------------------------------------------------------------------------------------
+/** Settings at the ends of their ranges and between them, the same ones each time. */
+function* anywhere(demo, count) {
+  let seed = 7;
+  const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  for (let i = 0; i < count; i++) {
+    yield Object.fromEntries(Object.entries(demo.params).map(([name, p]) => {
+      if (p.kind === "choice") return [name, p.options[Math.floor(random() * p.options.length)][0]];
+      const u = Math.min(1, Math.max(0, random() * 1.3 - 0.15));
+      return [name, p.log ? p.min * (p.max / p.min) ** u : p.min + u * (p.max - p.min)];
+    }));
+  }
+}
+const finite = (value) => (typeof value === "number" ? Number.isFinite(value) : value === null || typeof value !== "object" || Object.values(value).every(finite));
+
+test("each lab explains every setting, says what it leaves out, and has its examples in range", () => {
+  for (const demo of demos) {
+    for (const [name, p] of Object.entries(demo.params)) assert.ok(p.help?.length > 20, `${demo.name}: ${name} has no help`);
+    assert.ok(bounded(demo), demo.name);
+    assert.ok(demo.notes.some(([title]) => part(title) === "method"), demo.name);
+    assert.ok(demo.hint.length <= 80, demo.name);
+    for (const [title, params] of Object.entries(demo.presets)) {
+      const { params: its } = run(demo.name, params);
+      for (const [name, value] of Object.entries(params)) assert.equal(its[name], value, `${title}: ${name}`);
+      for (const [name, p] of Object.entries(demo.params)) if (!(name in params)) assert.ok(p.when || name === "backend", `${title} leaves ${name} as it was`);
+    }
+    const rows = new Set(Object.values(demo.presets).flatMap((params) => run(demo.name, params)).flatMap((it) => demo.tell(it.frame, it.params).rows).map(([name]) => name));
+    for (const name of rows) assert.ok(name === "Time" || Object.keys(demo.explains).some((start) => name.startsWith(start)), `${demo.name}: ${name} is not explained`);
+  }
+});
+
+test("no setting breaks a lab, its picture or its words", () => {
+  for (const demo of demos) for (const params of anywhere(demo, 60)) {
+    const it = run(demo.name, params), what = `${demo.name} ${JSON.stringify(params)}`;
+    for (const part of [0, 0.37, 1]) {
+      it.seek(part * it.end);
+      assert.ok(finite(it.readings), what);
+      const { story, figure, rows } = demo.tell(it.frame, it.params);
+      assert.doesNotMatch([story, ...figure, ...rows.flat()].join(" "), /NaN|undefined|Infinity/, what);
+    }
+    const svg = still(demo.name, { params, width: 700, height: 440 });
+    assert.doesNotMatch(svg, /NaN|undefined|Infinity/, what);
+  }
+});
+
+test("a changed setting gives the same picture as a start with it, and the wave goes on where it was", () => {
+  for (const demo of demos) for (const params of anywhere(demo, 12)) {
+    const moved = run(demo.name), fresh = run(demo.name, params), at = 0.4 * fresh.end;
+    moved.set(params);
+    for (const it of [moved, fresh]) it.seek(at);
+    assert.deepEqual(moved.frame, fresh.frame, demo.name);
+  }
+  const it = run("waveguide");
+  it.seek(7.3);
+  it.set({ frequency: 11 });
+  assert.equal(it.t, 7.3);
+});
+
+test("a link keeps what it says, and the scripts of a page are all there", () => {
+  for (const demo of demos) {
+    const { options, wrong } = read(demo, "?time=3&yaw=30&nonsense=1");
+    assert.equal(options.time, 3);
+    assert.equal(wrong.length, 1);
+    assert.ok(needs(`labs/guided/${demo.name}.js`).has("labs/kit/define.js"));
+  }
+});
+
+test("the walls and the frequency of the waveguide can be taken hold of, and the rest turns it", async () => {
+  const { default: demo, places } = await import("../labs/guided/waveguide.js");
+  const { hand } = demo.pictures.stage, it = run("waveguide"), size = { w: 1000, h: 720, room: 50 };
+  const view = { demo, set: (params) => it.set(params), pause() {}, seek(t) { it.seek(t); } };
+  const state = () => ({ frame: it.frame, params: it.params, keep, ...size });
+  const keep = { frequency: (x, y) => 20 - y / 50 };
+  const { cross: [x, y, w, h], plot, scene } = places(size);
+  const k = Math.min(w / it.params.width, h / it.params.height), right = x + (w + k * it.params.width) / 2, middle = y + h / 2;
+  assert.notEqual(hand.down({ x: right, y: middle }, state(), view), false);
+  hand.move({ x: right - 20, y: middle }, state(), view);
+  close(it.params.width, 22.86 - 40 / k, 5e-3);
+  hand.up({}, state());
+  assert.notEqual(hand.down({ x: plot[0] + 50, y: plot[1] + 60 }, state(), view), false);
+  close(it.params.frequency, 20 - (plot[1] + 60) / 50, 5e-3);
+  hand.up({}, state());
+  assert.equal(hand.down({ x: scene[2] / 2, y: scene[3] / 2 }, state(), view), false);
+});

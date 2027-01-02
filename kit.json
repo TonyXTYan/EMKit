@@ -14,6 +14,7 @@
  "areas": {
   "Magnetic resonance": "Tip nuclear spins, listen to their signal, and identify a sample.",
   "Waves and materials": "Slabs, surfaces and crystals that focus, steer and convert waves.",
+  "Guided waves": "Send microwaves down a metal pipe, and light down a thread of glass.",
   "Antennas and radar": "Shape a beam, and measure what comes back."
  },
  "labs": {
@@ -22,6 +23,7 @@
   "slab": {"title": "Negative-index slab", "area": "Waves and materials", "level": "second course", "tags": ["educational", "sandbox"], "related": ["metasurface", "poling"]},
   "metasurface": {"title": "Programmable metasurface", "area": "Waves and materials", "level": "advanced", "tags": ["sandbox", "educational"], "related": ["slab", "antenna"]},
   "poling": {"title": "Nonlinear crystal", "area": "Waves and materials", "level": "second course", "tags": ["educational", "sandbox"], "related": ["slab", "QMKit/spdc"]},
+  "waveguide": {"title": "Microwave waveguide", "area": "Guided waves", "level": "second course", "tags": ["educational", "sandbox"], "related": ["antenna", "slab"]},
   "antenna": {"title": "Antenna sandbox", "area": "Antennas and radar", "level": "first course", "tags": ["sandbox", "educational"], "related": ["pcb", "radar"]},
   "pcb": {"title": "PCB antenna sandbox", "area": "Antennas and radar", "level": "advanced", "tags": ["sandbox", "utility"], "related": ["antenna", "radar"]},
   "radar": {"title": "Radar sandbox", "area": "Antennas and radar", "level": "first course", "tags": ["sandbox", "educational"], "related": ["shape", "solid", "SRKit/radar"]},

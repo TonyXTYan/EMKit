@@ -56,6 +56,15 @@ in the order ẑ × ∇ₜ, then multiplying by iωμ/κ² in TE or −iωε/κ�
 TM, with absolute SI constants. The amplitudes are independent of source
 coupling. The module omits wall losses, loaded Q and mode competition.
 
+[`burst.js`](../burst.js) sends a Gaussian burst down such a guide.
+`burst({ratio,cycles,span})` takes the cutoff over the carrier, the full
+width at half maximum of the power in periods, and the longest time that
+will be asked for. Time is in periods and distance in wavelengths of the
+carrier without walls. `at(z,times)` gives the analytic signal at one place and
+`along(length,count)` a function of time for evenly spaced places. `guided(ratio)`
+gives the velocities, the guide wavelength and the decay. See
+[how it is integrated](../../docs/guided-waves.md#the-burst).
+
 ## Dielectric cavity between parallel plates
 
 `layeredModes` solves −E″ = (ω/c)² εᵣ E for a tangential electric field,

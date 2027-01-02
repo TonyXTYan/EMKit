@@ -1,0 +1,58 @@
+//! The same reference values as tests/guided.test.mjs, from oracle/guided/generate.py.
+use emkit_fields::guided::hollow;
+
+const REFERENCE: &str = include_str!("../../../tests/reference/guided.json");
+
+/// The rows of one list of the fixture, each as its text. The fixture is flat enough for this.
+fn rows(list: &str) -> Vec<&'static str> {
+    let from = REFERENCE
+        .find(&format!("\"{list}\": ["))
+        .expect("a list of that name");
+    let text = &REFERENCE[from..];
+    let to = text.find("\n ]").expect("the end of the list");
+    text[..to].split("{").skip(1).collect()
+}
+fn field<'a>(row: &'a str, name: &str) -> &'a str {
+    let from = row.find(&format!("\"{name}\": ")).expect(name) + name.len() + 4;
+    row[from..]
+        .split(['\n', '}'])
+        .next()
+        .unwrap()
+        .trim()
+        .trim_end_matches(',')
+        .trim_matches('"')
+}
+fn number(row: &str, name: &str) -> f64 {
+    field(row, name).parse().expect(name)
+}
+fn close(a: f64, b: f64, limit: f64, what: &str) {
+    assert!((a / b - 1.).abs() < limit, "{what}: {a} and {b}");
+}
+
+#[test]
+fn hollow_guides_by_the_bounce_angle() {
+    let all = rows("guides");
+    assert_eq!(all.len(), 10);
+    for row in all {
+        let mode = field(row, "mode");
+        let digit = |i: usize| mode[i..=i].parse::<u32>().unwrap();
+        let it = hollow(
+            number(row, "width") / 1e3,
+            number(row, "height") / 1e3,
+            number(row, "fill"),
+            digit(2),
+            digit(3),
+            number(row, "frequency") * 1e9,
+        )
+        .unwrap();
+        close(it.cutoff / 1e9, number(row, "cutoff"), 1e-14, "cutoff");
+        close(it.wavenumber, number(row, "beta"), 2e-13, "beta"); // the angle loses digits near cutoff
+        assert_eq!(it.travels.to_string(), field(row, "travels"));
+        if it.travels {
+            close(it.group, number(row, "group"), 2e-13, "group");
+            close(1. / it.group, number(row, "phase"), 2e-13, "phase");
+        }
+    }
+    assert!(hollow(0.02, 0.01, 1., 0, 0, 1e10).is_err());
+    assert!(hollow(-0.02, 0.01, 1., 1, 0, 1e10).is_err());
+}

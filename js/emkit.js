@@ -18,6 +18,7 @@ export * as induction from "./induction.js";
 export * as fdtd from "./fdtd.js";
 export * as relativity from "./relativity.js";
 export * as modes from "./modes.js";
+export * as burst from "./burst.js";
 
 // Nonlinear models
 export * as threeWave from "./threeWave.js";
