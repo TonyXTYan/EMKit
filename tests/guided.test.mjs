@@ -145,6 +145,7 @@ function* anywhere(demo, count) {
   for (let i = 0; i < count; i++) {
     yield Object.fromEntries(Object.entries(demo.params).map(([name, p]) => {
       if (p.kind === "choice") return [name, p.options[Math.floor(random() * p.options.length)][0]];
+      if (p.kind === "text") return [name, [p.value, "d12_-34_9~g0_0_80", "d0_0_400"][Math.floor(random() * 3)]];
       if (p.kind === "several") return [name, p.options.map(([one]) => one).filter(() => random() < 0.5).join("+") || "none"];
       const u = Math.min(1, Math.max(0, random() * 1.3 - 0.15));
       return [name, p.log ? p.min * (p.max / p.min) ** u : p.min + u * (p.max - p.min)];
@@ -224,20 +225,26 @@ test("the walls and the frequency of the waveguide can be taken hold of, and the
   assert.equal(hand.down({ x: scene[2] / 2, y: scene[3] / 2 }, state(), view), false);
 });
 
-test("the spot, the core, the wavelength and the distance of the fibre can be taken hold of", async () => {
-  const { default: demo, places } = await import("../labs/guided/fibre.js");
-  const { hand } = demo.pictures.stage, it = run("fibre"), size = { w: 1000, h: 720, room: 50 }, keep = { pick: (x) => 2 * x };
+test("the beam, its width, the core, the wavelength and the distance of the fibre can be taken hold of, and dirt dabbed on and wiped off", async () => {
+  const { default: demo, places, specksOf } = await import("../labs/guided/fibre.js");
+  const { hand } = demo.pictures.stage, it = run("fibre", { view: "cut" }), size = { w: 1000, h: 720, room: 50 }, keep = { pick: (x) => 2 * x };
   let paused = false;
   const view = { demo, set: (params) => it.set(params), pause() { paused = true; }, seek(t) { it.seek(t); } };
   const state = () => ({ frame: it.frame, params: it.params, keep, ...size });
-  const { map, face: [x, y, s], plot } = places(size), k = s / 2 / 2.4, middle = [x + s / 2, y + s / 2];
-  hand.down({ x: middle[0], y: middle[1] - k }, state(), view);
-  close(it.params.offset, it.params.radius, 5e-3);
+  const { map, face: [x, y, s], plot } = places(state()), k = s / 2 / 2.4, middle = [x + s / 2, y + s / 2], a = it.params.radius;
+  hand.down({ x: middle[0] - k, y: middle[1] - k / 2 }, state(), view);
+  close(it.params.across, -a, 5e-3);
+  close(it.params.offset, a / 2, 5e-3);
   hand.move({ x: middle[0], y: middle[1] + 1 }, state(), view);
-  assert.equal(it.params.offset, 0);
+  assert.deepEqual([it.params.across, it.params.offset], [0, 0]);
   hand.up({}, state());
-  hand.down({ x: middle[0] + k, y: middle[1] }, state(), view);
-  hand.move({ x: middle[0] + 1.5 * k, y: middle[1] }, state(), view);
+  const edge = (k * it.params.width) / a; // the radius of the beam there, before the light comes to its focus it is the one that is set
+  hand.down({ x: middle[0] + edge, y: middle[1] }, state(), view);
+  hand.move({ x: middle[0] + 1.5 * edge, y: middle[1] }, state(), view);
+  close(it.params.width, 5.25, 5e-3);
+  hand.up({}, state());
+  hand.down({ x: middle[0] + k * Math.SQRT1_2, y: middle[1] + k * Math.SQRT1_2 }, state(), view);
+  hand.move({ x: middle[0] + 1.5 * k * Math.SQRT1_2, y: middle[1] + 1.5 * k * Math.SQRT1_2 }, state(), view);
   close(it.params.radius, 6.15, 5e-3);
   hand.up({}, state());
   hand.down({ x: plot[0] + 100, y: plot[1] + 50 }, state(), view);
@@ -248,6 +255,20 @@ test("the spot, the core, the wavelength and the distance of the fibre can be ta
   close(it.t, it.end / 2, 1e-9);
   hand.up({}, state());
   assert.equal(hand.down({ x: 5, y: 5 }, state(), view), false);
+  it.set({ view: "solid" });
+  assert.equal(hand.down({ x: map[0] + map[2] / 2, y: map[1] + 20 }, state(), view), false); // in 3D a drag there turns it
+  const { face: [left, high, side] } = places(state()), u = left + side / 2, v = high + side / 2;
+  it.set({ tool: "dust" });
+  const before = it.readings.past_dirt;
+  hand.down({ x: u, y: v }, state(), view);
+  for (let i = 1; i < 30; i++) hand.move({ x: u + i, y: v }, state(), view);
+  hand.up({}, state());
+  assert.ok(specksOf(it.params.dirt).length > 2);
+  assert.ok(it.readings.past_dirt < before - 0.01);
+  it.set({ tool: "wipe" });
+  hand.down({ x: u, y: v }, state(), view);
+  for (let i = 1; i < 30; i++) hand.move({ x: u + i, y: v }, state(), view);
+  assert.equal(it.params.dirt, "none");
 });
 
 test("the length and the power of the pulse and the distance can be taken hold of", async () => {

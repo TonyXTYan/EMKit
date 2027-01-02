@@ -155,7 +155,19 @@ const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
     ["as tests/browsers.mjs does: ", ""],
     ['  bell: { from: [0.131, 0.096], to: [0.21, 0.2], sets: ["a"] },\n', '  "spin-echo": { from: [0.3, 0.8], to: [0.6, 0.8], sets: ["time"] },\n'],
   ],
-  "kit/controls.js": [[/\n\n$/, "\n"]],
+  // A setting that is a word of a fixed form, such as what a hand has put on a picture. It has no control of its own.
+  "kit/define.js": [
+    ["/** Two advanced settings of a wave", `/** A setting that is a word which \`fits\`, a regular expression, lets through: what a hand has put on a picture, say. No control shows it, so the lab has to. */
+export const spelled = (label, fits, value, more = {}) => ({ kind: "text", label, fits, value, text: String, ...more });
+
+/** Two advanced settings of a wave`],
+    ['  if (p.kind === "several") { // in the order', `  if (p.kind === "text") {
+    if (!p.fits.test(given)) throw wrong("has another form");
+    return String(given);
+  }
+  if (p.kind === "several") { // in the order`],
+  ],
+  "kit/controls.js": [[/\n\n$/, "\n"], ["!(demo.compact && name === demo.modes) &&", 'p.kind !== "text" && !(demo.compact && name === demo.modes) &&']],
   "kit/pictures.js": [
     ['import { Recorder, SANS, SERIF, pixels } from "./draw.js";\n', `import { Recorder, SANS, SERIF, pixels } from "./draw.js";
 import { taking } from "./words.js";

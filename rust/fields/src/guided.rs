@@ -124,3 +124,61 @@ pub fn linear(l: i32, m: u32, v: f64) -> Result<(f64, f64)> {
     }
     Err(Error::Domain)
 }
+
+/// The same for a core whose index squared falls as 1 − R² towards its edge, by steps of Runge and Kutta through the wave
+/// equation in ln R from near the middle to the edge, where js/fibre.js has Kummer's function.
+pub fn graded(l: i32, m: u32, v: f64) -> Result<(f64, f64)> {
+    if l < 0 || m == 0 || !(v.is_finite() && v > 0. && v <= 20.) {
+        return Err(Error::Domain);
+    }
+    let order = f64::from(l);
+    // With x = ln R: ψ″ = (l² − R²(u² − V²R²))ψ, since V²(1 − R²) − w² = u² − V²R².
+    let join = |square: f64| {
+        let (from, steps) = (-7.0_f64, 2800);
+        let h = -from / f64::from(steps);
+        let pull = |x: f64| {
+            let r2 = (2. * x).exp();
+            order * order - r2 * (square - v * v * r2)
+        };
+        // So near the middle ψ = Rˡ(1 − u²R²/(4(l+1))).
+        let bend = square * (2. * from).exp() / (2. * (order + 1.));
+        let (mut psi, mut slope) = (1e-3_f64, 1e-3 * (order - bend));
+        for i in 0..steps {
+            let x = from + h * f64::from(i);
+            let (a, b, c) = (pull(x), pull(x + h / 2.), pull(x + h));
+            let (k1, q1) = (slope, a * psi);
+            let (k2, q2) = (slope + h / 2. * q1, b * (psi + h / 2. * k1));
+            let (k3, q3) = (slope + h / 2. * q2, b * (psi + h / 2. * k2));
+            let (k4, q4) = (slope + h * q3, c * (psi + h * k3));
+            psi += h / 6. * (k1 + 2. * k2 + 2. * k3 + k4);
+            slope += h / 6. * (q1 + 2. * q2 + 2. * q3 + q4);
+        }
+        let w = (v * v - square).sqrt();
+        slope * bessel_k(l, w) + w * (bessel_k(l - 1, w) + bessel_k(l + 1, w)) / 2. * psi
+    };
+    let (mut low, step, top) = (2. * v * order + v / 4., v / 2., v * v * (1. - 1e-12));
+    let (mut left, mut found) = (join(low), 0);
+    while low < top {
+        let high = (low + step).min(top);
+        let right = join(high);
+        if left * right < 0. {
+            found += 1;
+            if found == m {
+                let (mut a, mut b, mut side) = (low, high, left);
+                while b - a > 1e-14 * b {
+                    let c = (a + b) / 2.;
+                    let value = join(c);
+                    if value * side > 0. {
+                        (a, side) = (c, value);
+                    } else {
+                        b = c;
+                    }
+                }
+                let square = (a + b) / 2.;
+                return Ok((square.sqrt(), 1. - square / (v * v)));
+            }
+        }
+        (low, left) = (high, right);
+    }
+    Err(Error::Domain)
+}

@@ -33,6 +33,9 @@ export const several = (label, options, value, more = {}) => ({
 });
 export const chosen = (text) => (text === "none" ? [] : String(text).split("+"));
 
+/** A setting that is a word which `fits`, a regular expression, lets through: what a hand has put on a picture, say. No control shows it, so the lab has to. */
+export const spelled = (label, fits, value, more = {}) => ({ kind: "text", label, fits, value, text: String, ...more });
+
 /** Two advanced settings of a wave on a grid: how fine the grid is, and how long the steps in time are. `work` is what twice as fine costs. */
 export const onGrid = (work) => ({
   grid: choice("Grid", [["auto", "Automatic"], ["coarse", "Coarse"], ["usual", "Usual"], ["fine", "Fine"], ["finest", "Finest"]], "auto", {
@@ -99,6 +102,10 @@ function settleOne(demo, name, given) {
     const v = Number(given);
     if (given === "" || !Number.isFinite(v)) throw wrong(`must be a number, not "${given}"`);
     return Math.min(Math.max(p.whole ? Math.round(v) : v, p.min), p.max);
+  }
+  if (p.kind === "text") {
+    if (!p.fits.test(given)) throw wrong("has another form");
+    return String(given);
   }
   if (p.kind === "several") { // in the order of the options, whatever order they were given in; a + in an address can arrive as a space
     const all = String(given).split(/[+\s]+/).filter((o) => o && o !== "none");

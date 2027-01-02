@@ -18,12 +18,12 @@
     "kit/controls.js": {
       "from": "demos/kit/controls.js",
       "changed": true,
-      "sha256": "25a72fc7381ffa2abdf02d2fbc498dad7f12d812426962466040801a9ee91b23"
+      "sha256": "d1e55b0c3154cb096b43fd79dc5881e026c6c83b149d8c05043974f64184e947"
     },
     "kit/define.js": {
       "from": "demos/kit/define.js",
-      "changed": false,
-      "sha256": "c8543de59b0bc50d074708ee8fee6c414fa38ec443d51eae77032a4e70214b3e"
+      "changed": true,
+      "sha256": "333f1ba8a7932e764758ff8ad87980a13f3f4edfa3229de7a39e856a7f71cbd2"
     },
     "kit/draw.js": {
       "from": "demos/kit/draw.js",

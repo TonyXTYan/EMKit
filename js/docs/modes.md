@@ -86,6 +86,22 @@ to see what weak guidance leaves out. `aperture` is √(n₁² − n₂²), the 
 every wavelength. `spot` and `dispersion` are for LP₀₁. See
 [the glass fibre](../../docs/guided-waves.md#the-glass-fibre).
 
+With `graded: true` in `its` the index squared falls as a parabola to the edge. Then
+give `true` to `patterns(V, true)`, `lone` and `first` as well. `groupIndex(all[3], glass)` tells how late a
+pulse in any pattern is.
+
+[`beam.js`](../beam.js) sends in a beam of another shape, with dirt in its way:
+
+```js
+import { beam, tabulate, take, veil } from "@tonyxtyan/emkit/beam";
+
+const at = [0, 1e-6], light = beam({shape: "round", waist: [5e-6, 4e-6], at,
+  tilt: [0.02, 0], focus: 30e-6, wavelength: its.wavelength});
+const dirt = veil([{kind: "dust", x: 2e-6, y: 0, r: 1e-6}], its.wavelength);
+const {passed, amounts} = take(tabulate(all, {reach: 6}), glass, light, {at, dirt});
+amounts[0].c; // [re, im] in LP01
+```
+
 ## Dielectric cavity between parallel plates
 
 `layeredModes` solves −E″ = (ω/c)² εᵣ E for a tangential electric field,

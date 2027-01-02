@@ -218,6 +218,135 @@ def spots():
     return rows
 
 
+# core radius in μm, numerical aperture in the middle, wavelength in nm, with the index squared falling as a parabola to the edge
+GRADED = [[5, 0.14, 1550], [6, 0.2, 850], [25, 0.2, 850]]
+# a fibre with a step, and a round beam on its middle: waist in μm, tilt in degrees, and how far behind the end its focus lies in μm
+BEAMS = [[4.1, 0.12, 1550, 5.2, 2, 0], [4.1, 0.12, 1550, 4, 0, 60], [4.1, 0.12, 850, 3.5, 3, -40], [5, 0.15, 633, 2.5, 6, 15]]
+
+
+def short(value):
+    """Twelve digits, which is more than the lab claims here."""
+    return float(mp.nstr(value, 12))
+
+
+def bowl(l, V):
+    """What is zero where Kummer's function inside meets K outside, as a function of u²."""
+    def f(square):
+        a = mp.mpf(l + 1) / 2 - square / (4 * V)
+        inner, more = mp.hyp1f1(a, l + 1, V), mp.hyp1f1(a + 1, l + 2, V)
+        w = mp.sqrt(abs(V * V - square))
+        outer = l - w * mp.besselk(l + 1, w) / mp.besselk(l, w) if w > mp.mpf(10) ** -15 else mp.mpf(-l)
+        return (l - V) * inner + 2 * V * a / (l + 1) * more - outer * inner
+
+    return f
+
+
+def held_by_bowl(l, V, count):
+    """u² of the first patterns with l lines, from below. They lie about 4V apart."""
+    f, step, found = bowl(l, V), V / 2, []
+    low = mp.mpf(2) * V * l + V / 4
+    while low < V * V and len(found) < count:
+        high = min(low + step, V * V * (1 - mp.mpf(10) ** -12))
+        if f(low) * f(high) < 0:
+            found.append(solve(f, low, high))
+        if high == V * V * (1 - mp.mpf(10) ** -12):
+            break
+        low = high
+    return found
+
+
+def begins(l, m):
+    """The V at which the mth graded pattern with l lines starts."""
+    if l == 0 and m == 1:
+        return mp.mpf(0)
+
+    def f(V):
+        a = mp.mpf(l + 1) / 2 - V / 4
+        return (2 * l - V) * mp.hyp1f1(a, l + 1, V) + 2 * V * a / (l + 1) * mp.hyp1f1(a + 1, l + 2, V)
+
+    seen, V = 1 if l == 0 else 0, mp.mpf(max(1, 2 * l))
+    while True:
+        if f(V) * f(V + mp.mpf(1) / 4) < 0:
+            seen += 1
+            if seen == m:
+                return solve(f, V, V + mp.mpf(1) / 4)
+        V += mp.mpf(1) / 4
+
+
+def graded():
+    """Patterns of a graded core, with the group index from the slope of the wavenumber, where the lab has an integral over the pattern."""
+    rows = []
+    for radius, aperture, nm in GRADED:
+        a, na, wavelength = parts(radius, aperture, nm)
+        omega = 2 * mp.pi * C / wavelength
+
+        def normal(omega, a=a, na=na):
+            return omega / C * a * na
+
+        def beta(omega, l, m, a=a, na=na):
+            k, V = omega / C, normal(omega)
+            square = held_by_bowl(l, V, m)[m - 1]
+            return mp.sqrt((k * silica(2 * mp.pi / k)) ** 2 + (V * V - square) / a**2)
+
+        V, h, taken = normal(omega), omega * mp.mpf(10) ** -5, []
+        for l, m in ((0, 1), (1, 1), (2, 1), (0, 2), (1, 2)):
+            start = begins(l, m)
+            if start >= V:
+                continue
+            square = held_by_bowl(l, V, m)[m - 1]
+            slope = (beta(omega - 2 * h, l, m) - 8 * beta(omega - h, l, m) + 8 * beta(omega + h, l, m) - beta(omega + 2 * h, l, m)) / (12 * h)
+            taken.append({"name": f"LP{l}{m}", "start": short(start), "u": short(mp.sqrt(square)), "b": short(1 - square / V**2), "group": short(C * slope)})
+        rows.append({"radius": radius, "aperture": aperture, "wavelength": nm, "V": float(V), "patterns": taken})
+    return rows
+
+
+def beams():
+    """Share of a tilted beam out of focus that each pattern takes up. About the axis it is a Bessel function of the tilt, so one integral over the radius is left."""
+    rows = []
+    for radius, aperture, nm, width, tilt, focus in BEAMS:
+        a, na, wavelength = parts(radius, aperture, nm)
+        k = 2 * mp.pi / wavelength
+        V, waist, z = k * a * na, mp.mpf(str(width)) / 10**6, -mp.mpf(str(focus)) / 10**6
+        reach = mp.pi * waist**2 / wavelength
+        w0 = waist * mp.sqrt(1 + (z / reach) ** 2)
+        bend = mp.mpc(1 / w0**2, k * z / (2 * (z**2 + reach**2))) * a**2
+        p = k * mp.sin(mp.mpf(str(tilt)) * mp.pi / 180) * a
+        taken = []
+        for l in range(40):
+            its = lp(l, V)
+            if not its:
+                break
+            for m, _, u in its:
+                w = mp.sqrt(V * V - u * u)
+
+                def psi(r, l=l, u=u, w=w):
+                    return mp.besselj(l, u * r) / mp.besselj(l, u) if r <= 1 else mp.besselk(l, w * r) / mp.besselk(l, w)
+
+                def both(r, l=l, psi=psi, bend=bend, p=p):
+                    return psi(r) * mp.exp(-bend * r * r) * mp.besselj(l, p * r) * r
+
+                overlap = 2 * mp.pi * (mp.quad(both, [0, 0.5, 1]) + mp.quad(both, [1, 2, 3, 4, 6, 8, 12]))
+                norm = mp.quad(lambda r: psi(r) ** 2 * r, [0, 1]) + mp.quad(lambda r: psi(r) ** 2 * r, [1, 2, 4, 8, 16, 32])
+                power = abs(overlap) ** 2 / (mp.pi * (w0 / a) ** 2 / 2 * norm * (mp.pi if l else 2 * mp.pi))
+                taken.append({"name": f"LP{l}{m}", "power": short(power)})
+        rows.append({"radius": radius, "aperture": aperture, "wavelength": nm, "width": width, "tilt": tilt, "focus": focus, "taken": taken})
+    return rows
+
+
+def lag_identity():
+    """Group index from the pattern: with β² = k²n² + w²/a², V = kaS and d(w²)/dV = 2VΓ, as the wave equation has it, N = (nN₂ + S²Γ)/(β/k)."""
+    k, a, S, G = sp.symbols("k a S Gamma", positive=True)
+    n, square = sp.Function("n")(k), sp.Function("W")
+    V = k * a * S
+    beta = sp.sqrt(k**2 * n**2 + square(V) / a**2)
+    slope = sp.diff(beta, k).doit()
+    slope = slope.subs(sp.Subs(sp.Derivative(square(sp.Symbol("_xi_1")), sp.Symbol("_xi_1")), sp.Symbol("_xi_1"), V), 2 * V * G)
+    X = sp.Symbol("X")
+    slope = slope.replace(lambda e: isinstance(e, sp.Subs), lambda e: 2 * V * G)
+    should = (n * sp.diff(k * n, k) + S**2 * G) / (beta / k)
+    assert sp.simplify((slope - should).subs(square(V), X)) == 0
+
+
 def bessel_identities():
     """The closed forms of the norms in js/fibre.js, and the field equation that LP patterns obey."""
     r, u, w = sp.symbols("r u w", positive=True)
@@ -255,7 +384,8 @@ def main():
     options = parser.parse_args()
     guide_identities()
     bessel_identities()
-    data = {"guides": guides(), "bursts": bursts(), "fibres": fibres(), "spots": spots()}
+    lag_identity()
+    data = {"guides": guides(), "bursts": bursts(), "fibres": fibres(), "spots": spots(), "graded": graded(), "beams": beams()}
     if options.check:
         same(data, json.loads(FIXTURE.read_text()))
         print(", ".join(f"{len(rows)} {name}" for name, rows in data.items()), "agree with the fixture")

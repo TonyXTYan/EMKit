@@ -1,5 +1,5 @@
 //! The same reference values as tests/guided.test.mjs, from oracle/guided/generate.py.
-use emkit_fields::guided::{hollow, linear};
+use emkit_fields::guided::{graded, hollow, linear};
 
 const REFERENCE: &str = include_str!("../../../tests/reference/guided.json");
 
@@ -79,4 +79,30 @@ fn fibre_patterns_by_the_join_at_the_edge() {
     assert!(linear(1, 1, 2.4).is_err());
     assert!(linear(1, 1, 2.41).is_ok());
     assert!(linear(0, 0, 2.).is_err());
+}
+
+#[test]
+fn graded_patterns_by_steps_through_the_wave_equation() {
+    let text = &REFERENCE[REFERENCE.find("\"graded\": [").expect("the graded fibres")..];
+    let text = &text[..text.find("\"beams\"").expect("their end")];
+    let mut v = 0.;
+    let mut count = 0;
+    for row in text.split('{').skip(1) {
+        if row.contains("\"V\"") {
+            v = number(row, "V");
+            continue;
+        }
+        if v > 20. {
+            continue; // too many turns of the field for steps this long
+        }
+        let name = field(row, "name");
+        let digit = |i: usize| name[i..=i].parse::<u32>().unwrap();
+        let (u, b) = graded(digit(2) as i32, digit(3), v).unwrap();
+        close(u, number(row, "u"), 1e-8, name);
+        close(b, number(row, "b"), 1e-7, name);
+        count += 1;
+    }
+    assert_eq!(count, 6);
+    assert!(graded(1, 1, 3.5).is_err());
+    assert!(graded(1, 1, 3.53).is_ok());
 }

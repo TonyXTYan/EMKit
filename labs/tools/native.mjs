@@ -85,7 +85,7 @@ ${styles("../../../")}
 <body>
 <a class="skip" href="#explained">Skip to the words</a>
 ${explainedBar({ title, read: read("../../../"), look })}
-${explained({ demo, start: defaults(demo), line: safe(demo.line), html: safe, read: read("../../../") })}
+${explained({ demo: { ...demo, params: Object.fromEntries(Object.entries(demo.params).filter(([, { kind }]) => kind !== "text")) }, start: defaults(demo), line: safe(demo.line), html: safe, read: read("../../../") })}
 ${foot({ kit: "EMKit", links: LINKS("../../../") })}
 </body>
 </html>

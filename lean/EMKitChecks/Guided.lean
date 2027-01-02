@@ -58,6 +58,20 @@ theorem soliton (s t : R) (unit : s^2+t^2 = 1) :
     s*(t^2-s^2) + 2*s^3 = s := by
   grind
 
+/-- Light at an angle to the two axes of a fibre that keeps polarisation, with c
+and s its cosine and sine, and p and q those of the phase between the axes. The
+part that still has the polarisation that went in is 1 − 2c²s²(1 − p), which is
+all of it again after each beat, and all the time along an axis. -/
+theorem polarised (c s p q : R) (unit : c^2+s^2 = 1) (turn : p^2+q^2 = 1) :
+    (c^2+s^2*p)^2 + (s^2*q)^2 = 1 - 2*c^2*s^2*(1-p) := by
+  grind
+
+/-- Two fields of one polarisation that arrive together through a film of grease
+keep their power, whatever phase it gives them. -/
+theorem grease (a b p q : R) (turn : p^2+q^2 = 1) :
+    (a*p-b*q)^2 + (a*q+b*p)^2 = a^2+b^2 := by
+  grind
+
 section Ordered
 variable [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R]
 

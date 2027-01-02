@@ -7,7 +7,7 @@ a speed of its own. This guide belongs to the labs on guided waves.
 | Lab | The question | Try this |
 | --- | --- | --- |
 | [Microwave waveguide](https://tonyxtyan.github.io/EMKit/lab/waveguide/) | What gets through a metal pipe? | Drag the frequency down on the plot until the wave stops. Then send a burst and watch its crests overtake it. |
-| [Optical fibre](https://tonyxtyan.github.io/EMKit/lab/fibre/) | How many patterns fit into a thread of glass? | Drag the orange spot off the middle and watch the light swing. Then make the wavelength longer until only one pattern is left. |
+| [Optical fibre](https://tonyxtyan.github.io/EMKit/lab/fibre/) | How many patterns fit into a thread of glass? | Drag the orange dot off the middle and watch the light swing. Then tilt the beam, try a graded core, or press a fingerprint on its end. |
 | [Pulse in a fibre](https://tonyxtyan.github.io/EMKit/lab/pulse/) | Why does a flash of light spread, and what holds it together? | Press N = 1 for a soliton and N = 2 for one that breathes. Then leave out the Kerr effect or the dispersion and see what each does alone. |
 
 ## The metal guide
@@ -117,12 +117,45 @@ $m$th zero of $J_{l-1}$. LP₀₁ starts at $V = 0$ and LP₁₁ at 2.405, so be
 that only one pattern is left. The number $b = (w/V)^2$ tells where its index lies:
 $n^2 = n_2^2 + b(n_1^2 - n_2^2)$.
 
+### A graded core
+
+In a graded core $n^2$ falls from the middle to the edge as $n_2^2 + \mathrm{NA}^2(1 - R^2)$,
+with $R = r/a$. Inside, the field is then
+
+$$\psi = R^l e^{-VR^2/2} M\!\left(\tfrac{l+1}{2} - \tfrac{u^2}{4V},\, l+1,\, VR^2\right)$$
+
+with Kummer's function $M$, and it joins $K_l$ at the edge as before. About half as many
+patterns fit as in a plain core of the same $V$, and LP₁₁ starts at 3.518.
+
+A pulse in a pattern has the group index
+
+$$N = \frac{n_2 N_2 + \mathrm{NA}^2\,\Gamma}{n}, \qquad \Gamma = \frac{\int g\psi^2 dA}{\int\psi^2 dA},$$
+
+where $N_2$ is that of the cladding glass and $g$ is the profile, 1 in the middle and 0
+outside. It follows from the wave equation with no derivative of $\beta$. In a plain core of 50 μm
+with NA = 0.2 the patterns arrive within 42 ps after a metre, and in a graded one within
+5 ps, nearly all of it from the few that hardly hold to the core.
+
 ### What goes in
 
-A round spot $\exp(-|\mathbf r - \mathbf r_0|^2/w_0^2)$ with a flat phase
-enters each pattern with an amplitude that is the overlap of the two. The squares of
-the amplitudes add up to the share that the fibre catches. Each pattern
-then runs at its own index, and the picture is their sum at each distance.
+The beam is a Gaussian, two lobes (HG₁₀), a ring whose phase turns once (LG₀₁) or a flat top
+$\exp(-(r/w)^{10})$. It can be off the middle, oval, tilted in air, and have its focus before or behind
+the end. [`beam.js`](../js/beam.js) lays it on a square grid, multiplies it by what the
+dirt does, and takes the overlap with each pattern in both of its directions. The
+squares of the amplitudes add up to the share that the fibre catches. Each
+pattern then runs at its own index, and the picture is their sum at each distance.
+
+A speck of dust stops what falls on it. Grease only delays: a smear of up to 1.5 μm
+with an index of 1.47 and an uneven height.
+
+### Polarisation
+
+The fibre with rods has a birefringence of $3.9\times10^{-4}$, a beat of 4 mm at 1550 nm, with its
+slow axis through both rods. Pressed between two plates with a force $f$ on each
+metre, a fibre of radius $r$ gets $4Cf/(\pi r)$ more, with $C = 3.36\times10^{-12}$ Pa⁻¹ for silica
+([Xu and others, 2020](https://wrap.warwick.ac.uk/146842/1/WRAP-analytical-estimation-stress-induced-birefringence-panda-type-polarization-maintaining-fibers-Xu-2020.pdf)).
+That is $6.8\times10^{-5}$ for 1 N/mm. The lab lets the force and its direction change over
+centimetres, and sends the light through some hundred thin plates.
 
 ### Dispersion and the Kerr effect
 
@@ -144,28 +177,41 @@ $\gamma = 2\pi n_2/(\lambda A)$ with $n_2 = 2.6\times10^{-20}$ m²/W.
 | Exact HE₁₁, power in the core and width of LP₀₁ | 5 × 10⁻¹⁶ | 10⁻¹⁴ |
 | Area of LP₀₁ | 6 × 10⁻¹² | 10⁻¹⁰ |
 | $\beta_2$ and $\beta_3$ | 2 × 10⁻⁸ and 4 × 10⁻⁷ | 10⁻⁷ and 10⁻⁶ |
-| Share of a spot in each pattern, three spots | 4 × 10⁻¹⁶ | 10⁻¹³ |
+| Share of a spot in each pattern, three spots, by rings | 4 × 10⁻¹⁶ | 10⁻¹³ |
+| The same spots on the grid of the lab, amplitudes | 10⁻⁴ | 2 × 10⁻⁴ |
+| Share of a tilted beam out of focus, four beams and 13 patterns, as the lab has it | 1.1 × 10⁻⁴ | |
+| A Gaussian pattern with a beam off, tilted, oval and out of focus, against its closed form | 10⁻⁵ | 2 × 10⁻⁵ |
+| $u$ of 11 graded patterns in three fibres against mpmath, relative | | 10⁻¹⁰ |
+| The same in Rust, by steps through the wave equation, for $V$ below 20 | | 10⁻⁸ |
+| Group index of graded patterns against the slope of $\beta$ | | 10⁻⁹ |
 
 With $a$ = 4.1 μm and NA = 0.12 the widths are 8.97 μm at 1310 nm and 10.20 μm at 1550 nm,
 $D$ is 17.1 ps/(nm km) at 1550 nm, and the group index is 1.4672 and 1.4679. The data sheet of a standard single-mode
 fibre ([Corning SMF-28 Ultra](https://csmedia.corning.com/media/worldwide/coc/documents/Fiber/product-information-sheets/PI-1424-AEN.pdf))
 has 9.2 ± 0.4 μm, 10.4 ± 0.5 μm, at most 18, and 1.4676 and 1.4682.
 
+The lab's fibre for red light and the one that keeps polarisation have the cutoff, the width and the
+beat length that [Corning's data sheet](https://www.corning.com/microsites/coc/oem/documents/specialty-fiber/PANDA-PM.pdf)
+gives for PM 630 and PM 1550.
+
 [Lean](../lean/EMKitChecks/Guided.lean) proves that $u^2 + w^2$ is $V^2$ whatever $\beta$
 is, that $b$ gives the index as above, that the index then lies between those of the
-two glasses, and that two patterns together come back whenever their phases do.
-The whole lab takes a few milliseconds for each new setting, so it has no kernel for
-a graphics card or for SIMD.
+two glasses, that two patterns together come back whenever their phases do, and that
+light between two axes comes back after each beat.
+A new setting takes some ten milliseconds, so the sums have no kernel for
+a graphics card or for SIMD. The picture in 3D is drawn on a graphics card
+where there is one, and by the same sum in JavaScript where there is none.
 
 ### What is left out of the fibre
 
 Weak guidance shifts the index of LP₀₁ by 5 × 10⁻⁶ in the fibre above, and by less than
 10⁻⁴ anywhere in the lab. Loss, bends and the end of the cladding are left out. So is the
-light that isn't caught, which really leaves over the first millimetres. The
+light that isn't caught, which really leaves over the first millimetres, and so are the 4% or so that a bare end reflects.
+The rods are drawn at a typical size and change nothing but the two indices. Real graded fibres bring their patterns in even closer
+together, since their profile is trimmed for that. The
 glass that raises the index of a real core also shifts its dispersion: this
 model has its zero at 1298 nm, and the data sheet says 1304 to 1324 nm. Fibres
-that keep a polarisation are planned in
-[issue 32](https://github.com/TonyXTYan/EMKit/issues/32).
+with holes along them, or with many cores, are not here.
 
 ## A pulse in the fibre
 

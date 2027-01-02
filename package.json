@@ -11,6 +11,7 @@
     "./metasurface": "./js/metasurface.js",
     "./poling": "./js/poling.js",
     "./crystals": "./js/crystals.js",
+    "./beam": "./js/beam.js",
     "./burst": "./js/burst.js",
     "./fibre": "./js/fibre.js",
     "./cavity": "./js/cavity.js",
