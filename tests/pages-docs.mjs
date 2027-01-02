@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { PICTURES, reading } from "../labs/tools/front.mjs";
+import { held } from "../labs/tools/pages/kept.mjs";
 import { about, known } from "../labs/tools/pages/parts.mjs";
 import { changed } from "../labs/tools/pages/take.mjs";
 
@@ -151,12 +152,15 @@ test("The pictures come from one commit of assets-only, which has no others, and
 // A picture's address ends in a mark of what the file holds, from labs/tools/pages/lasting.mjs.
 const MARK = /\?c=([0-9a-f]{10})(?=")/g;
 
-test("Every picture on the front page has an address that changes only with it, and the site has the worker that holds them", () => {
+test("Every picture on the front page has an address that changes only with it, and the site has the worker that holds them", async () => {
   const front = read("index.html"), its = [...front.matchAll(/ src="(pictures\/[^"?]+)\?c=([0-9a-f]{10})"/g)];
   assert.ok(its.length > known("EMKit").length);
   for (const [, file, mark] of its) assert.equal(mark, createHash("sha256").update(readFileSync("dist/" + file)).digest("hex").slice(0, 10), file);
   for (const page of ["index.html", "lab/radar/index.html"]) assert.match(read(page), /<script data-up="[./]*">[\s\S]*serviceWorker/, page);
   assert.ok(existsSync("dist/sw.js"));
+  const {all, wrong} = await held("dist");
+  assert.ok(all.length > its.length);
+  assert.deepEqual(wrong, [], "the worker gives each of them again without the network, a clip in ranges too");
 });
 
 test("Every lab's picture moves on the front page, over a still of it, and in the style that the page has", () => {
