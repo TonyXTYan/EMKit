@@ -31,6 +31,25 @@ r + u². The square root of f² − r² is then u times that of 2r + u². -/
 theorem root (r u : R) : (r+u^2)^2 - r^2 = u^2*(2*r+u^2) := by
   grind
 
+/-- In a fibre u² = a²(k²n₁² − β²) belongs to the core and w² = a²(β² − k²n₂²)
+to the cladding. Their sum is V², whatever β is. -/
+theorem circle (a k β n₁ n₂ : R) :
+    a^2*(k^2*n₁^2-β^2) + a^2*(β^2-k^2*n₂^2) = (a*k)^2*(n₁^2-n₂^2) := by
+  grind
+
+/-- With b V² = w² the wavenumber is β² = k²(n₂² + b(n₁² − n₂²)). Both sides
+stand here times a². -/
+theorem index (a k β n₁ n₂ b : R)
+    (h : b*((a*k)^2*(n₁^2-n₂^2)) = a^2*(β^2-k^2*n₂^2)) :
+    a^2*β^2 = a^2*(k^2*(n₂^2+b*(n₁^2-n₂^2))) := by
+  grind
+
+/-- Two patterns with amplitudes p and q whose phases differ by an angle with
+cosine c and sine s: the power is p² + q² + 2pqc, so it comes back whenever c does. -/
+theorem beat (p q c s : R) (unit : c^2+s^2 = 1) :
+    (p+q*c)^2 + (q*s)^2 = p^2+q^2+2*p*q*c := by
+  grind
+
 section Ordered
 variable [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R]
 
@@ -43,6 +62,14 @@ theorem cutoff (v β ω ωc : R) (positive : 0 ≤ ω) (below : ω < ωc) :
   have p := mul_pos a b
   have q : 0 ≤ (v*β)^2 := sq_nonneg
   grind
+
+/-- A pattern with 0 < b < 1 has an index between those of the two glasses. -/
+theorem between (n₁ n₂ b : R) (denser : n₂^2 < n₁^2) (low : 0 < b) (high : b < 1) :
+    n₂^2 < n₂^2+b*(n₁^2-n₂^2) ∧ n₂^2+b*(n₁^2-n₂^2) < n₁^2 := by
+  have d : 0 < n₁^2-n₂^2 := by grind
+  have p := mul_pos low d
+  have q : 0 < (1-b)*(n₁^2-n₂^2) := mul_pos (by grind) d
+  constructor <;> grind
 
 end Ordered
 end EMKit.Guided

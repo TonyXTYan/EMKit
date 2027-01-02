@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { burst, guided } from "@tonyxtyan/emkit/burst";
+import { dispersion, fibre, first, fundamental, kerr, launch, lone, patterns, silica, spot, travel } from "@tonyxtyan/emkit/fibre";
 import { waveguideMode } from "@tonyxtyan/emkit/modes";
 import { demos, run, still } from "@tonyxtyan/emkit/labs/guided";
 import { ladder } from "../labs/guided/waveguide.js";
@@ -75,6 +76,67 @@ test("a burst goes in as it was asked for, and nothing else is accepted", () => 
   for (const wrong of [{ ratio: -1, cycles: 8, span: 9 }, { ratio: 0.5, cycles: 1, span: 9 }, { ratio: 0.5, cycles: 8, span: 0 }, { ratio: NaN, cycles: 8, span: 9 }]) assert.throws(() => burst(wrong), RangeError);
 });
 
+const glass = ({ radius, aperture, wavelength }) => ({ radius: radius * 1e-6, aperture, wavelength: wavelength * 1e-9 });
+
+test("the patterns of a fibre agree with mpmath, and so do the width, the area and the dispersion of the first", () => {
+  for (const row of reference.fibres) {
+    const at = `${row.radius} μm, ${row.wavelength} nm`, its = glass(row), f = fibre(its), all = patterns(f.V), lp = first(f.V), { field, area } = spot(lp, f), d = dispersion(its);
+    close(f.V, row.V, 4e-16, at);
+    close(silica(its.wavelength), row.cladding, 4e-16, at);
+    assert.equal(all.length, row.patterns.length, at);
+    for (const { name, start, u, b } of row.patterns) {
+      const it = all.find((one) => one.name === name);
+      near(it.cutoff, start, 2e-14, name);
+      close(it.u, u, 2e-15, name);
+      close(it.b, b, 2e-14, name);
+      close(it.u ** 2 + it.w ** 2, f.V ** 2, 1e-15, name);
+      const { index } = travel(it, f);
+      assert.ok(index > f.cladding && index < f.core, name);
+      assert.equal(lone(f.V, it.l, it.m).u, it.u);
+    }
+    close(fundamental(f).b, row.vector, 1e-14, at);
+    near(fundamental(f).index, travel(lp, f).index, 1e-4, at);
+    close(lp.inCore, row.inCore, 1e-14, at);
+    close(field * 1e6, row.field, 1e-14, at);
+    close(area * 1e12, row.area, 1e-10, at);
+    close(d.groupIndex, row.groupIndex, 1e-11, at);
+    close(d.beta2 * 1e27, row.beta2, 1e-7, at);
+    close(d.beta3 * 1e39, row.beta3, 1e-6, at);
+  }
+});
+
+test("a fibre like the standard one has the width and the dispersion of its data sheet", () => {
+  const at = (wavelength) => { const its = glass({ radius: 4.1, aperture: 0.12, wavelength }), f = fibre(its); return { f, ...spot(first(f.V), f), ...dispersion(its) }; };
+  near(at(1310).field * 1e6, 9.2, 0.4);
+  near(at(1550).field * 1e6, 10.4, 0.5);
+  near(at(1550).D * 1e6, 17, 1);
+  near(at(1310).groupIndex, 1.4676, 6e-4);
+  near(at(1550).groupIndex, 1.4682, 6e-4);
+  assert.ok(at(1290).D < 0 && at(1310).D > 0);
+  assert.equal(patterns(at(1310).f.V).length, 1); // its cable cutoff is at most 1260 nm, and this one's 1285 nm in theory
+  near(kerr(at(1550).area, 1550e-9) * 1e3, 1.3, 0.1); // W⁻¹km⁻¹
+});
+
+test("a spot splits over the patterns as mpmath has it, and no fibre catches more than there is", () => {
+  for (const { taken, width, offset, ...row } of reference.spots) {
+    const f = fibre(glass(row)), all = patterns(f.V), amounts = launch(all, f, { width: width * 1e-6, offset: offset * 1e-6 });
+    for (const { name, amount } of taken) near(amounts[all.findIndex((it) => it.name === name)], amount, 1e-13, name);
+  }
+  const f = fibre(glass({ radius: 10, aperture: 0.22, wavelength: 500 })), all = patterns(f.V);
+  for (const [width, offset] of [[2, 5], [1, 0], [1, 9], [15, 12], [3, -2]]) {
+    const held = launch(all, f, { width: width * 1e-6, offset: offset * 1e-6 }).reduce((sum, v) => sum + v * v, 0);
+    assert.ok(held > 0 && held <= 1 + 1e-12, `${width} ${offset}: ${held}`);
+  }
+  near(launch(all, f, { width: 2e-6, offset: 5e-6 }).reduce((sum, v) => sum + v * v, 0), 1, 1e-5);
+});
+
+test("a fibre takes no nonsense", () => {
+  for (const wrong of [{ radius: 0, aperture: 0.1, wavelength: 1e-6 }, { radius: 1e-6, aperture: -1, wavelength: 1e-6 }, { radius: 1e-6, aperture: 0.1, wavelength: 9e-6 }]) assert.throws(() => fibre(wrong), RangeError);
+  assert.throws(() => patterns(0), RangeError);
+  assert.throws(() => patterns(99), RangeError);
+  assert.throws(() => lone(2.4, 1, 1), RangeError);
+});
+
 // --- the labs ---------------------------------------------------------------------------------------------------------------
 /** Settings at the ends of their ranges and between them, the same ones each time. */
 function* anywhere(demo, count) {
@@ -115,7 +177,7 @@ test("no setting breaks a lab, its picture or its words", () => {
       const { story, figure, rows } = demo.tell(it.frame, it.params);
       assert.doesNotMatch([story, ...figure, ...rows.flat()].join(" "), /NaN|undefined|Infinity/, what);
     }
-    const svg = still(demo.name, { params, width: 700, height: 440 });
+    const svg = still(demo.name, { params, width: 700, height: 440 }).replace(/base64,[^"]*/g, "");
     assert.doesNotMatch(svg, /NaN|undefined|Infinity/, what);
   }
 });
@@ -158,4 +220,30 @@ test("the walls and the frequency of the waveguide can be taken hold of, and the
   close(it.params.frequency, 20 - (plot[1] + 60) / 50, 5e-3);
   hand.up({}, state());
   assert.equal(hand.down({ x: scene[2] / 2, y: scene[3] / 2 }, state(), view), false);
+});
+
+test("the spot, the core, the wavelength and the distance of the fibre can be taken hold of", async () => {
+  const { default: demo, places } = await import("../labs/guided/fibre.js");
+  const { hand } = demo.pictures.stage, it = run("fibre"), size = { w: 1000, h: 720, room: 50 }, keep = { pick: (x) => 2 * x };
+  let paused = false;
+  const view = { demo, set: (params) => it.set(params), pause() { paused = true; }, seek(t) { it.seek(t); } };
+  const state = () => ({ frame: it.frame, params: it.params, keep, ...size });
+  const { map, face: [x, y, s], plot } = places(size), k = s / 2 / 2.4, middle = [x + s / 2, y + s / 2];
+  hand.down({ x: middle[0], y: middle[1] - k }, state(), view);
+  close(it.params.offset, it.params.radius, 5e-3);
+  hand.move({ x: middle[0], y: middle[1] + 1 }, state(), view);
+  assert.equal(it.params.offset, 0);
+  hand.up({}, state());
+  hand.down({ x: middle[0] + k, y: middle[1] }, state(), view);
+  hand.move({ x: middle[0] + 1.5 * k, y: middle[1] }, state(), view);
+  close(it.params.radius, 6.15, 5e-3);
+  hand.up({}, state());
+  hand.down({ x: plot[0] + 100, y: plot[1] + 50 }, state(), view);
+  assert.equal(it.params.nm, Math.round(2 * (plot[0] + 100)));
+  hand.up({}, state());
+  hand.down({ x: map[0] + map[2] / 2, y: map[1] + 20 }, state(), view);
+  assert.ok(paused);
+  close(it.t, it.end / 2, 1e-9);
+  hand.up({}, state());
+  assert.equal(hand.down({ x: 5, y: 5 }, state(), view), false);
 });

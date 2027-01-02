@@ -87,6 +87,153 @@ def bursts():
     return rows
 
 
+# core radius in μm, numerical aperture, wavelength in nm
+FIBRES = [[4.1, 0.12, 1550], [4.1, 0.12, 1310], [4.1, 0.12, 850], [2, 0.2, 1000], [5, 0.15, 633]]
+# the same, with the radius of a spot and its offset in μm
+SPOTS = [[4.1, 0.12, 1550, 5.2, 0], [4.1, 0.12, 850, 3.5, 2.2], [5, 0.15, 633, 2, -4]]
+
+
+def silica(wavelength):
+    """Malitson's fit, with the wavelength in metres."""
+    s = (wavelength * 10**6) ** 2
+    terms = [("0.6961663", "0.0684043"), ("0.4079426", "0.1162414"), ("0.8974794", "9.896161")]
+    return mp.sqrt(1 + sum(mp.mpf(a) * s / (s - mp.mpf(b) ** 2) for a, b in terms))
+
+
+def parts(radius, aperture, nm):
+    return mp.mpf(str(radius)) / 10**6, mp.mpf(str(aperture)), mp.mpf(str(nm)) / 10**9
+
+
+def solve(f, low, high):
+    return mp.findroot(f, (low, high), solver="anderson", tol=mp.mpf(10) ** -37, maxsteps=300, verify=False)
+
+
+def lp(l, V):
+    """u of every LP_lm the fibre holds, from the matching of the logarithmic slopes at the edge of the core."""
+    def f(u):
+        w = mp.sqrt(V * V - u * u)
+        return u * mp.besselj(l + 1, u) * mp.besselk(l, w) - w * mp.besselk(l + 1, w) * mp.besselj(l, u)
+
+    found = []
+    for m in range(1, 40):
+        start = mp.besseljzero(l - 1, m) if l > 1 else mp.besseljzero(0, m) if l else mp.besseljzero(1, m - 1) if m > 1 else mp.mpf(0)
+        if start >= V:
+            return found
+        stop = min(mp.besseljzero(l, m), V)
+        inset = (stop - start) * mp.mpf(10) ** -12
+        found.append((m, start, solve(f, start + inset, stop - inset)))
+    return found
+
+
+def exact(V, k, a, n1, n2):
+    """u of HE11 from the full vector equation, with no weak guidance."""
+    def f(u):
+        w = mp.sqrt(V * V - u * u)
+        inner = mp.besselj(1, u, derivative=1) / (u * mp.besselj(1, u))
+        outer = -(mp.besselk(0, w) + mp.besselk(2, w)) / 2 / (w * mp.besselk(1, w))
+        index = n1**2 - (u / (k * a)) ** 2
+        return (inner + outer) * (n1**2 * inner + n2**2 * outer) - index * (1 / u**2 + 1 / w**2) ** 2
+
+    guess = lp(0, V)[0][2]
+    return solve(f, guess * mp.mpf("0.9995"), guess * mp.mpf("1.01"))
+
+
+def fibres():
+    rows = []
+    for radius, aperture, nm in FIBRES:
+        a, na, wavelength = parts(radius, aperture, nm)
+        k, n2 = 2 * mp.pi / wavelength, silica(wavelength)
+        V, n1 = k * a * na, mp.sqrt(n2**2 + na**2)
+        held = []
+        for l in range(40):
+            its = lp(l, V)
+            if not its:
+                break
+            held += [{"name": f"LP{l}{m}", "start": float(start), "u": float(u), "b": float(1 - (u / V) ** 2)} for m, start, u in its]
+        u = lp(0, V)[0][2]
+        w = mp.sqrt(V * V - u * u)
+
+        def psi(r, u=u, w=w):
+            return mp.besselj(0, u * r) / mp.besselj(0, u) if r <= 1 else mp.besselk(0, w * r) / mp.besselk(0, w)
+
+        def slope(r, u=u, w=w):
+            return -u * mp.besselj(1, u * r) / mp.besselj(0, u) if r <= 1 else -w * mp.besselk(1, w * r) / mp.besselk(0, w)
+
+        tail = [1, 2, 4, 8, 16, 32]
+        core = mp.quad(lambda r: psi(r) ** 2 * r, [0, 1])
+        whole = core + mp.quad(lambda r: psi(r) ** 2 * r, tail)
+        bend = mp.quad(lambda r: slope(r) ** 2 * r, [0, 1]) + mp.quad(lambda r: slope(r) ** 2 * r, tail)
+        fourth = mp.quad(lambda r: psi(r) ** 4 * r, [0, 1]) + mp.quad(lambda r: psi(r) ** 4 * r, tail)
+
+        def beta(omega, a=a, na=na):
+            length = 2 * mp.pi * C / omega
+            k, n = 2 * mp.pi / length, silica(length)
+            V = k * a * na
+            return k * mp.sqrt(n**2 + na**2 * (1 - (lp(0, V)[0][2] / V) ** 2))
+
+        omega = 2 * mp.pi * C / wavelength
+        h = omega * mp.mpf(10) ** -6
+        line = [beta(omega + i * h) for i in range(-4, 5)]
+        first = sum(c * v for c, v in zip([3, -32, 168, -672, 0, 672, -168, 32, -3], line)) / (840 * h)
+        second = sum(c * v for c, v in zip([-9, 128, -1008, 8064, -14350, 8064, -1008, 128, -9], line)) / (5040 * h**2)
+        third = sum(c * v for c, v in zip([-7, 72, -338, 488, 0, -488, 338, -72, 7], line)) / (240 * h**3)
+        vector = exact(V, k, a, n1, n2)
+        rows.append({
+            "radius": radius, "aperture": aperture, "wavelength": nm, "V": float(V), "cladding": float(n2), "patterns": held,
+            "vector": float(1 - (vector / V) ** 2), "inCore": float(core / whole), "field": float(2 * a * mp.sqrt(2 * whole / bend) * 10**6),
+            "area": float(2 * mp.pi * a**2 * whole**2 / fourth * 10**12),
+            "groupIndex": float(C * first), "beta2": float(second * 10**27), "beta3": float(third * 10**39),
+        })
+    return rows
+
+
+def spots():
+    """Share of a Gaussian spot that each pattern takes up, by integrals over the plane in polar coordinates."""
+    rows = []
+    for radius, aperture, nm, width, offset in SPOTS:
+        a, na, wavelength = parts(radius, aperture, nm)
+        V = 2 * mp.pi * a * na / wavelength
+        s, x = mp.mpf(str(width)) / mp.mpf(str(radius)), mp.mpf(str(offset)) / mp.mpf(str(radius))
+        taken = []
+        for l in range(40):
+            its = lp(l, V)
+            if not its:
+                break
+            for m, _, u in its:
+                w = mp.sqrt(V * V - u * u)
+
+                def psi(r, l=l, u=u, w=w):
+                    return mp.besselj(l, u * r) / mp.besselj(l, u) if r <= 1 else mp.besselk(l, w * r) / mp.besselk(l, w)
+
+                # ∫cos(lφ)exp(2rx cos φ/s²)dφ = 2πI_l(2rx/s²)
+                def both(r, l=l, psi=psi):
+                    return psi(r) * mp.exp(-(r * r + x * x) / s**2) * 2 * mp.pi * mp.besseli(l, 2 * r * x / s**2) * r
+
+                cuts = [1, 2, 3, 4, 6, 8]
+                overlap = mp.quad(both, [0, 0.5, 1]) + mp.quad(both, cuts)
+                norm = mp.quad(lambda r: psi(r) ** 2 * r, [0, 1]) + mp.quad(lambda r: psi(r) ** 2 * r, [1, 2, 4, 8, 16, 32])
+                amount = overlap / mp.sqrt(mp.pi * s**2 / 2 * norm * (mp.pi if l else 2 * mp.pi))
+                taken.append({"name": f"LP{l}{m}", "amount": float(amount)})
+        rows.append({"radius": radius, "aperture": aperture, "wavelength": nm, "width": width, "offset": offset, "taken": taken})
+    return rows
+
+
+def bessel_identities():
+    """The closed forms of the norms in js/fibre.js, and the field equation that LP patterns obey."""
+    r, u, w = sp.symbols("r u w", positive=True)
+    for l in range(3):
+        J, K = sp.besselj, sp.besselk
+        inner = r**2 / 2 * (J(l, u * r) ** 2 - J(l - 1, u * r) * J(l + 1, u * r))
+        outer = r**2 / 2 * (K(l, w * r) ** 2 - K(l - 1, w * r) * K(l + 1, w * r))
+        for form, power in ((inner, J(l, u * r) ** 2 * r), (outer, K(l, w * r) ** 2 * r)):
+            rest = sp.diff(form, r) - power
+            assert all(abs(sp.N(rest.subs({r: p, u: q, w: q}), 30)) < 1e-25 for p, q in ((sp.Rational(7, 10), 2), (sp.Rational(13, 10), sp.Rational(7, 3))))
+        for psi, sign in ((J(l, u * r), 1), (K(l, w * r), -1)):
+            k = u if sign == 1 else w
+            rest = sp.diff(psi, r, 2) + sp.diff(psi, r) / r + (sign * k**2 - sp.Integer(l) ** 2 / r**2) * psi
+            assert abs(sp.N(rest.subs({r: sp.Rational(6, 5), u: 2, w: 2}), 30)) < 1e-25
+
+
 def same(a, b, path=""):
     if isinstance(a, dict):
         assert a.keys() == b.keys(), path
@@ -107,10 +254,11 @@ def main():
     parser.add_argument("--check", action="store_true")
     options = parser.parse_args()
     guide_identities()
-    data = {"guides": guides(), "bursts": bursts()}
+    bessel_identities()
+    data = {"guides": guides(), "bursts": bursts(), "fibres": fibres(), "spots": spots()}
     if options.check:
         same(data, json.loads(FIXTURE.read_text()))
-        print(f"{len(data['guides'])} guides and {len(data['bursts'])} bursts agree with the fixture")
+        print(", ".join(f"{len(rows)} {name}" for name, rows in data.items()), "agree with the fixture")
     else:
         FIXTURE.write_text(json.dumps(data, indent=1) + "\n")
 

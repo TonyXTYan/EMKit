@@ -1,0 +1,23 @@
+// A complex field as pixels: hue for its phase and brightness for its size, as everywhere in the kits, or its power in one colour.
+import { phaseColour } from "../kit/colour.js";
+
+const STEPS = 2048;
+const encode = Uint8ClampedArray.from({ length: 4097 }, (_, i) => { const v = i / 4096; return Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)); });
+let wheel = null, warm = null;
+/** Linear-light colours around the circle of phases, and from black through orange to white for a power from 0 to 1. */
+const hues = () => (wheel ??= Array.from({ length: STEPS }, (_, i) => { const a = (2 * Math.PI * i) / STEPS; return phaseColour(Math.cos(a), Math.sin(a)); }));
+const heat = () => (warm ??= Array.from({ length: STEPS }, (_, i) => { const v = i / (STEPS - 1); return [v ** 0.9 * 1.05, v ** 1.55 * 0.8, v ** 3.2 * 0.62]; }));
+
+/** Fills RGBA bytes from two arrays of the same order. `most` is the size that is drawn brightest. */
+export function paint(data, re, im, most, phase) {
+  const [ring, glow] = [hues(), heat()], turn = STEPS / (2 * Math.PI);
+  for (let i = 0; i < re.length; i++) {
+    const power = Math.min(1, (re[i] * re[i] + im[i] * im[i]) / (most * most));
+    const [r, g, b] = phase ? ring[(Math.round(Math.atan2(im[i], re[i]) * turn) + STEPS) % STEPS] : glow[Math.round(power * (STEPS - 1))];
+    const gain = phase ? power ** 0.75 : 1; // a little above the power itself, so that weak light beside the core is seen
+    data[4 * i] = encode[Math.min(4096, Math.round(4096 * r * gain))];
+    data[4 * i + 1] = encode[Math.min(4096, Math.round(4096 * g * gain))];
+    data[4 * i + 2] = encode[Math.min(4096, Math.round(4096 * b * gain))];
+    data[4 * i + 3] = 255;
+  }
+}

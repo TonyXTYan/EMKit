@@ -12,6 +12,7 @@
     "./poling": "./js/poling.js",
     "./crystals": "./js/crystals.js",
     "./burst": "./js/burst.js",
+    "./fibre": "./js/fibre.js",
     "./cavity": "./js/cavity.js",
     "./interferometer": "./js/interferometer.js",
     "./laser": "./js/laser.js",

@@ -1,5 +1,5 @@
 //! The same reference values as tests/guided.test.mjs, from oracle/guided/generate.py.
-use emkit_fields::guided::hollow;
+use emkit_fields::guided::{hollow, linear};
 
 const REFERENCE: &str = include_str!("../../../tests/reference/guided.json");
 
@@ -55,4 +55,28 @@ fn hollow_guides_by_the_bounce_angle() {
     }
     assert!(hollow(0.02, 0.01, 1., 0, 0, 1e10).is_err());
     assert!(hollow(-0.02, 0.01, 1., 1, 0, 1e10).is_err());
+}
+
+#[test]
+fn fibre_patterns_by_the_join_at_the_edge() {
+    let text = &REFERENCE[REFERENCE.find("\"fibres\": [").expect("the fibres")..];
+    let text = &text[..text.find("\"spots\"").expect("their end")];
+    let mut v = 0.;
+    let mut count = 0;
+    for row in text.split('{').skip(1) {
+        if row.contains("\"V\"") {
+            v = number(row, "V");
+            continue;
+        }
+        let name = field(row, "name");
+        let digit = |i: usize| name[i..=i].parse::<u32>().unwrap();
+        let (u, b) = linear(digit(2) as i32, digit(3), v).unwrap();
+        close(u, number(row, "u"), 2e-13, name);
+        close(b, number(row, "b"), 2e-11, name); // less of it is left near the start of a pattern
+        count += 1;
+    }
+    assert_eq!(count, 15);
+    assert!(linear(1, 1, 2.4).is_err());
+    assert!(linear(1, 1, 2.41).is_ok());
+    assert!(linear(0, 0, 2.).is_err());
 }

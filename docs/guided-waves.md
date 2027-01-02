@@ -7,6 +7,7 @@ a speed of its own. This guide belongs to the labs on guided waves.
 | Lab | The question | Try this |
 | --- | --- | --- |
 | [Microwave waveguide](https://tonyxtyan.github.io/EMKit/lab/waveguide/) | What gets through a metal pipe? | Drag the frequency down on the plot until the wave stops. Then send a burst and watch its crests overtake it. |
+| [Optical fibre](https://tonyxtyan.github.io/EMKit/lab/fibre/) | How many patterns fit into a thread of glass? | Drag the orange spot off the middle and watch the light swing. Then make the wavelength longer until only one pattern is left. |
 
 ## The metal guide
 
@@ -95,3 +96,72 @@ left out as well. One mode alone is sent in, all of it forwards. The burst
 has a smooth shape and no sharp front, so it says nothing of the first sign of
 a signal, which never comes before light would. Round guides and lossy
 walls are planned in [issue 32](https://github.com/TonyXTYan/EMKit/issues/32).
+
+## The glass fibre
+
+A core of radius $a$ and index $n_1$ lies in a cladding of index $n_2 < n_1$. The
+numerical aperture is $\mathrm{NA} = \sqrt{n_1^2 - n_2^2}$. In a pattern whose
+index is $n = \beta/k$ the field goes as $J_l(u r/a)$ in the core and as
+$K_l(w r/a)$ outside, with
+
+$$u^2 + w^2 = V^2, \qquad V = \frac{2\pi a\,\mathrm{NA}}{\lambda}.$$
+
+Where the two glasses are nearly alike, the field and its slope join at the edge.
+That gives one equation for each number $l$ of dark lines through the middle,
+
+$$\frac{u J_{l+1}(u)}{J_l(u)} = \frac{w K_{l+1}(w)}{K_l(w)},$$
+
+and its solutions are the patterns LP$_{lm}$. A pattern starts where $w = 0$, at the
+$m$th zero of $J_{l-1}$. LP₀₁ starts at $V = 0$ and LP₁₁ at 2.405, so below
+that only one pattern is left. The number $b = (w/V)^2$ tells where its index lies:
+$n^2 = n_2^2 + b(n_1^2 - n_2^2)$.
+
+### What goes in
+
+A round spot $\exp(-|\mathbf r - \mathbf r_0|^2/w_0^2)$ with a flat phase
+enters each pattern with an amplitude that is the overlap of the two. The squares of
+the amplitudes add up to the share that the fibre catches. Each pattern
+then runs at its own index, and the picture is their sum at each distance.
+
+### Dispersion and the Kerr effect
+
+The cladding is fused silica by
+[Malitson's fit](https://doi.org/10.1364/JOSA.55.001205), and the core has the same NA
+on top at all wavelengths. [`fibre.js`](../js/fibre.js) finds $\beta$ of LP₀₁ at seven
+frequencies 0.8% apart and takes its derivatives $\beta_1$, $\beta_2$ and $\beta_3$ from
+them. $D = -2\pi c\beta_2/\lambda^2$ is the delay for a longer wavelength, in
+picoseconds for each nanometre and kilometre. The width of LP₀₁ is Petermann's
+second definition, and its area $A = (\int\psi^2\,dA)^2/\int\psi^4\,dA$ gives
+$\gamma = 2\pi n_2/(\lambda A)$ with $n_2 = 2.6\times10^{-20}$ m²/W.
+
+### Checks of the fibre
+
+| Check | Largest difference | Limit |
+| --- | ---: | ---: |
+| $u$ and $b$ of 15 patterns in five fibres against [mpmath](../oracle/guided/generate.py), relative | 6 × 10⁻¹⁵ | 2 × 10⁻¹⁴ |
+| The same in [Rust](../rust/fields/src/guided.rs), with the Bessel functions as integrals | below 10⁻¹¹ | 2 × 10⁻¹¹ |
+| Exact HE₁₁, power in the core and width of LP₀₁ | 5 × 10⁻¹⁶ | 10⁻¹⁴ |
+| Area of LP₀₁ | 6 × 10⁻¹² | 10⁻¹⁰ |
+| $\beta_2$ and $\beta_3$ | 2 × 10⁻⁸ and 4 × 10⁻⁷ | 10⁻⁷ and 10⁻⁶ |
+| Share of a spot in each pattern, three spots | 4 × 10⁻¹⁶ | 10⁻¹³ |
+
+With $a$ = 4.1 μm and NA = 0.12 the widths are 8.97 μm at 1310 nm and 10.20 μm at 1550 nm,
+$D$ is 17.1 ps/(nm km) at 1550 nm, and the group index is 1.4672 and 1.4679. The data sheet of a standard single-mode
+fibre ([Corning SMF-28 Ultra](https://csmedia.corning.com/media/worldwide/coc/documents/Fiber/product-information-sheets/PI-1424-AEN.pdf))
+has 9.2 ± 0.4 μm, 10.4 ± 0.5 μm, at most 18, and 1.4676 and 1.4682.
+
+[Lean](../lean/EMKitChecks/Guided.lean) proves that $u^2 + w^2$ is $V^2$ whatever $\beta$
+is, that $b$ gives the index as above, that the index then lies between those of the
+two glasses, and that two patterns together come back whenever their phases do.
+The whole lab takes a few milliseconds for each new setting, so it has no kernel for
+a graphics card or for SIMD.
+
+### What is left out of the fibre
+
+Weak guidance shifts the index of LP₀₁ by 5 × 10⁻⁶ in the fibre above, and by less than
+10⁻⁴ anywhere in the lab. Loss, bends and the end of the cladding are left out. So is the
+light that isn't caught, which really leaves over the first millimetres. The
+glass that raises the index of a real core also shifts its dispersion: this
+model has its zero at 1298 nm, and the data sheet says 1304 to 1324 nm. Fibres
+that keep a polarisation are planned in
+[issue 32](https://github.com/TonyXTYan/EMKit/issues/32).

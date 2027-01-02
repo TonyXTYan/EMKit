@@ -65,6 +65,27 @@ carrier without walls. `at(z,times)` gives the analytic signal at one place and
 gives the velocities, the guide wavelength and the decay. See
 [how it is integrated](../../docs/guided-waves.md#the-burst).
 
+## Patterns of a glass fibre
+
+```js
+import { dispersion, fibre, first, kerr, launch, patterns, spot, travel }
+  from "@tonyxtyan/emkit/fibre";
+
+const its = {radius: 4.1e-6, aperture: 0.12, wavelength: 1550e-9};
+const glass = fibre(its), all = patterns(glass.V);
+all[0].name; // "LP01"
+travel(all[0], glass).index;
+spot(all[0], glass).field; // mode field diameter in m
+dispersion(its).beta2; // s²/m
+launch(all, glass, {width: 5.2e-6, offset: 1e-6}); // amplitudes, for a spot of power 1
+```
+
+[`fibre.js`](../fibre.js) has the LP patterns of a step in the index, with
+fused silica for the cladding. `fundamental(glass)` is the exact vector wave HE₁₁,
+to see what weak guidance leaves out. `aperture` is √(n₁² − n₂²), the same at
+every wavelength. `spot` and `dispersion` are for LP₀₁. See
+[the glass fibre](../../docs/guided-waves.md#the-glass-fibre).
+
 ## Dielectric cavity between parallel plates
 
 `layeredModes` solves −E″ = (ω/c)² εᵣ E for a tangential electric field,

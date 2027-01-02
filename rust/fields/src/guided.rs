@@ -49,3 +49,78 @@ pub fn hollow(
         }
     })
 }
+
+/// Bessel's J of whole order as the mean of cos(nθ − x sin θ) round a circle, exact to rounding once there are enough points.
+fn bessel_j(n: i32, x: f64) -> f64 {
+    let points = 64 + 4 * (x.abs() as usize + n.unsigned_abs() as usize);
+    (0..points)
+        .map(|i| {
+            let t = 2. * PI * i as f64 / points as f64;
+            (f64::from(n) * t - x * t.sin()).cos()
+        })
+        .sum::<f64>()
+        / points as f64
+}
+/// exp(x)Kₙ(x) as ∫exp(−x(cosh t − 1))cosh(nt)dt.
+fn bessel_k(n: i32, x: f64) -> f64 {
+    let h = 0.1_f64.min(0.4 / x.sqrt());
+    let mut sum = 0.5;
+    for i in 1.. {
+        let t = h * f64::from(i);
+        let part = (-x * (t.cosh() - 1.)).exp() * (f64::from(n) * t).cosh();
+        sum += part;
+        if part < 1e-18 * sum {
+            break;
+        }
+    }
+    sum * h
+}
+
+/// The m-th pattern LP_lm of a step-index fibre of normalised frequency V: its u, and b = 1 − (u/V)².
+/// It walks up in u until the field and its slope join at the edge of the core, and counts the joins.
+pub fn linear(l: i32, m: u32, v: f64) -> Result<(f64, f64)> {
+    if l < 0 || m == 0 || !(v.is_finite() && v > 0. && v <= 60.) {
+        return Err(Error::Domain);
+    }
+    // ψ′/ψ inside less that outside, times ψ: u J′ₗ(u) Kₗ(w) − w K′ₗ(w) Jₗ(u).
+    let join = |u: f64| {
+        let w = ((v - u) * (v + u)).sqrt();
+        let inner = u * (bessel_j(l - 1, u) - bessel_j(l + 1, u)) / 2.;
+        let outer = -w * (bessel_k(l - 1, w) + bessel_k(l + 1, w)) / 2.;
+        inner * bessel_k(l, w) - outer * bessel_j(l, u)
+    };
+    let steps = (v * 40.).ceil().max(200.);
+    // Every pattern with l lines through the middle has u above l.
+    let (low, high) = (f64::from(l).max(1e-6 * v), v * (1. - 1e-12));
+    if low >= high {
+        return Err(Error::Domain);
+    }
+    let at = |i: f64| low + (high - low) * i / steps;
+    let mut found = 0;
+    let mut i = 0.;
+    while i < steps {
+        let (mut a, mut b) = (at(i), at(i + 1.));
+        let mut left = join(a);
+        if left * join(b) < 0. {
+            found += 1;
+            if found == m {
+                while b - a > 4e-16 * b {
+                    let c = (a + b) / 2.;
+                    if c <= a || c >= b {
+                        break;
+                    }
+                    let value = join(c);
+                    if value * left > 0. {
+                        (a, left) = (c, value);
+                    } else {
+                        b = c;
+                    }
+                }
+                let u = (a + b) / 2.;
+                return Ok((u, 1. - (u / v).powi(2)));
+            }
+        }
+        i += 1.;
+    }
+    Err(Error::Domain)
+}
