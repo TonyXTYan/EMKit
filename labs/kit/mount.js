@@ -203,7 +203,7 @@ class Shown {
   }
   /** How this picture is drawn on a level of quality.js, on the screen that the page is on now. */
   fineness(level) {
-    return drawn(level, { screen: devicePixelRatio || 1, dense: this.picture.dense });
+    return drawn(level, { screen: devicePixelRatio || 1, dense: this.picture.dense, words: this.picture.words });
   }
   tick(seconds) {
     const { canvas, table, picture, view } = this;

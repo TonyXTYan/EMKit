@@ -209,7 +209,7 @@ export function shine(c, state, box, look, { used, table, view, reach, length, m
     try {
       if (keep.card?.lost) keep.card = undefined; // the browser took the graphics card away for a while
       keep.card ??= new Card();
-      const ratio = (state.ratio ?? 1) * (moves && fine !== "high" ? 0.7 : 1), image = keep.card.draw([w, h].map((v) => Math.max(1, Math.round(v * ratio))), its, air, values);
+      const ratio = (state.ratio ?? 1) * ({ lowest: 0.5, low: 0.75 }[fine] ?? 1) * (moves && fine !== "high" ? 0.7 : 1), image = keep.card.draw([w, h].map((v) => Math.max(1, Math.round(v * ratio))), its, air, values);
       if (!keep.card.lost) { c.drawImage(image, x, y, w, h); return; }
     } catch { keep.card = null; }
   }

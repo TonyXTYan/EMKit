@@ -404,7 +404,7 @@ export default define({
   hint: "Drag the walls of the small picture, or the frequency on the plot.",
   simulate: (params) => new Guide(params),
   pictures: {
-    stage: canvas(draw, {
+    stage: canvas(draw, { words: true,
       home: () => ({ yaw: 0.42, pitch: 0.5 }), low: 0.08, high: 1.45, hand,
       label: "A rectangular metal guide with its electric field as a moving sheet, its cross-section with arrows, and a plot. Drag the guide to turn it, a wall to move it, and the plot to set the frequency.",
     }),

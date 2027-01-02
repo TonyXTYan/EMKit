@@ -553,7 +553,7 @@ export default define({
   hint: "Drag the orange dot to move the beam, and the fibre to turn it.",
   simulate: (params) => new Fibre(params),
   pictures: {
-    stage: canvas(draw, {
+    stage: canvas(draw, { words: true,
       home: () => ({ yaw: 0.5, pitch: 0.34 }), low: 0.08, high: 1.45, hand,
       label: "A glass fibre with the light in it, the beam that meets its end, the light across it at the place that it has reached, and a plot. Drag the beam, its edge, the edge of the core, or the wavelength on the plot. Anywhere else a drag turns the fibre.",
     }),

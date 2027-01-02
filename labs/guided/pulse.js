@@ -327,7 +327,7 @@ export default define({
   hint: "Drag the orange dots to make the pulse longer, shorter or stronger.",
   simulate: (params) => new Pulse(params),
   pictures: {
-    stage: canvas(draw, { hand, label: "Two maps with the distance going down, one of the pulse in time and one of its spectrum, and under each the pulse as it is now with what went in dashed. Drag the dots on the pulse to change it, or drag down a map to go to another distance." }),
+    stage: canvas(draw, { words: true, hand, label: "Two maps with the distance going down, one of the pulse in time and one of its spectrum, and under each the pulse as it is now with what went in dashed. Drag the dots on the pulse to change it, or drag down a map to go to another distance." }),
   },
   /** Buttons that set the power for a soliton of a whole order, with everything else as it is. */
   tools(view, controls) {
