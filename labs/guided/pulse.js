@@ -329,7 +329,9 @@ export default define({
   },
   /** Buttons that set the power for a soliton of a whole order, with everything else as it is. */
   tools(view, controls) {
-    const row = make("div", "orders", controls), say = make("span", "", row);
+    const row = make("div", "orders", controls);
+    controls.querySelector('[data-param="power"]')?.closest(".slide")?.after(row);
+    const say = make("span", "", row);
     say.textContent = "Make it a soliton:";
     const all = [1, 2, 3].map((order) => {
       const button = make("button", "", row);
@@ -355,6 +357,7 @@ export default define({
   tell({ order, its, peak, width, band, start, left, energy, spreads, turns, rough, length }, p) {
     const on = chosen(p.effects), has = (name) => on.includes(name), more = ["third", "raman", "steep"].filter(has), [disperses, turning] = [has("dispersion"), has("kerr")];
     const against = its.beta2 < 0, one = p.shape === "sech" && Math.abs(p.chirp) < 0.05 && Math.abs(order - 1) < 0.04;
+    const whole = Math.abs(order - Math.round(order)) < 0.03 && p.shape === "sech" && Math.abs(p.chirp) < 0.05 && !has("loss");
     const cut = length < p.long * 0.999 ? ` Only the first ${say(length, metres)} are shown: beyond that it takes finer steps than this lab has.` : "";
     const story = (rough ? "This gets wider than the lab can follow finely, so take the picture as a sketch. A shorter fibre helps."
       : !disperses && !turning ? (more.includes("third") ? "Third-order dispersion alone puts ripples on one side of the pulse." : has("loss") ? "With loss alone the pulse keeps its shape and fades." : "Nothing acts on the pulse, so it stays as it is.")
@@ -366,7 +369,7 @@ export default define({
       : more.includes("raman") && order > 0.5 && order < 1.5 ? "The soliton gives some of its energy to vibrations of the glass. It gets redder, and since redder light is slower here, it falls behind."
       : more.length && order > 1.5 ? "The pulse narrows, and then the small effects break it into solitons of different strength, each with its own colour and speed."
       : has("loss") && one ? "Loss weakens the soliton, so it grows longer to stay in balance, until it is too weak for that."
-      : order > 1.5 ? `The Kerr effect is stronger at first, so the pulse narrows. Then it splits and comes back${Math.abs(order - Math.round(order)) < 0.03 ? " exactly as it was" : ""}, after ${say((Math.PI / 2) * spreads, metres)}.`
+      : order > 1.5 ? `The Kerr effect is stronger at first, so the pulse narrows. ${whole ? `Then it splits, and after ${say((Math.PI / 2) * spreads, metres)} it is back as it was.` : "Then it splits and draws together, again and again."}`
       : "The pulse settles towards a soliton and sheds the rest as weak light that spreads.") + cut;
     return {
       story,
@@ -401,7 +404,7 @@ export default define({
     ["The smaller effects", "Third-order dispersion skews a very short pulse. The Raman effect passes energy from the blue side to the red through vibrations of the glass, so a short soliton grows redder on the way. Self-steepening makes the strong top lag and the back steep. Together they break a strong pulse up, which is how white light is made from a laser in a fibre. All of them are off at first."],
     ["The colours", "Brightness is power in the left map and energy in the right one. With “Redder or bluer” the tint is the frequency at that moment against the middle one, −dφ/dt. It is not the colour that an eye would see: this light is infrared."],
     ["How it is worked out", "The envelope of the pulse obeys the generalised nonlinear Schrödinger equation, solved by split steps: dispersion exactly in frequency, the Kerr effect exactly in time, in turns. β₂, β₃ and γ come from the fibre's own pattern LP₀₁, the same as in the lab Optical fibre. On a page that can load it the steps run in Rust with SIMD, otherwise in JavaScript, to the same digits."],
-    ["What it was checked against", "The exact spreading of a Gaussian pulse, the widened spectrum of the Kerr effect alone, the soliton, the return of the pulse with N = 2, the energy, and a run with four times finer steps. The solver itself is also checked against SymPy, and the Rust against the JavaScript. Lean proves the balance of the soliton."],
+    ["What it was checked against", "The exact spreading of a Gaussian pulse, the widened spectrum of the Kerr effect alone, the soliton, the return of the pulse with N = 2, the energy, and a run with four times finer steps. The solver has tests of its own, and the Rust is held against the JavaScript. Lean proves the balance of the soliton."],
     ["What is left out", "Polarisation, noise, other patterns than LP₀₁, and everything that changes across the band beyond β₃. An envelope only makes sense while its spectrum is much narrower than the carrier's frequency, so take the widest ones as a sketch. n₂ of the glass is known to about a tenth, and γ with it."],
   ],
 });

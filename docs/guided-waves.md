@@ -204,9 +204,8 @@ Run `node --test tests/guided-pulse.test.mjs`.
 | Every example against a grid twice as fine with shorter steps | 1% |
 
 Gordon's formula takes the response of the glass as a straight line near zero, so some
-per cent are expected there. The solver is checked against
-[mpmath](../oracle/nonlinear/generate.py) as well, and its steps in Rust with SIMD
-against those in JavaScript. [Lean](../lean/EMKitChecks/Guided.lean) proves the
+per cent are expected there. The solver has [tests of its own](../js/docs/nlse.md),
+and its steps in Rust with SIMD are held against those in JavaScript. [Lean](../lean/EMKitChecks/Guided.lean) proves the
 balance of the soliton: dispersion and the Kerr effect add up to the same turn of the
 phase all over the pulse. On a page the steps run in Rust with SIMD, about three
 times as fast. They are short transforms one after another, and a graphics card
