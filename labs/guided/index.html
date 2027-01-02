@@ -15,6 +15,16 @@
 document.body.dataset.demo = location.hash.slice(1) || "waveguide";
 addEventListener("hashchange", () => location.reload());
 </script>
-<script type="module" src="main.js"></script>
+<script type="module">
+// The colours that labs/tools/look.mjs puts in front of the style sheet of the site.
+import { PAGE_FONTS, themes } from "../kit/style.js";
+const set = (name, value) => document.documentElement.style.setProperty(`--${name}`, value);
+for (const [name, font] of Object.entries(PAGE_FONTS)) set(name, font);
+for (const name of ["ink", "text", "soft", "line", "paper", "strong", "mid", "well", "panel", "code", "trough"]) if (themes.dark[name]) set(name, themes.dark[name]);
+set("edge", themes.dark.rule);
+set("gutter", "clamp(16px, 4vw, 48px)");
+set("corner", "6px");
+await import("./main.js");
+</script>
 </body>
 </html>
